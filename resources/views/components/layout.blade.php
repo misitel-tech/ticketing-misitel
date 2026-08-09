@@ -37,6 +37,10 @@
                            class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 {{ request()->routeIs('assets.*') ? 'bg-gray-800 text-white' : 'text-gray-300' }}">
                             <span>🖥️</span> Assets
                         </a>
+                        <a href="{{ route('users.index') }}"
+                            class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 {{ request()->routeIs('users.*') ? 'bg-gray-800 text-white' : 'text-gray-300' }}">
+                            <span>👥</span> Manage Users
+                        </a>
                     @endif
 
                     @if (in_array($role, ['it', 'procurement']))

@@ -6,8 +6,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorProcessController;
 use Illuminate\Support\Facades\Route;
+
 
 // Guest routes
 Route::middleware('guest')->group(function () {
@@ -58,6 +60,20 @@ Route::middleware('auth')->group(function () {
     // Assets - IT only manage, but viewable when creating tickets
     Route::middleware('role:it')->group(function () {
         Route::resource('assets', AssetController::class);
+    });
+    // User management - IT only
+    Route::middleware('role:it')->prefix('users')->name('users.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/create', [UserController::class, 'create'])->name('create');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');
+        Route::put('/{user}', [UserController::class, 'update'])->name('update');
+        Route::patch('/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('toggle-active');
+        Route::post('/{user}/reset-password', [UserController::class, 'resetPassword'])->name('reset-password');
+
+        Route::get('/import/form', [UserController::class, 'importForm'])->name('import.form');
+        Route::get('/import/template', [UserController::class, 'importTemplate'])->name('import.template');
+        Route::post('/import', [UserController::class, 'import'])->name('import');
     });
 
     // Exports - IT and Procurement
