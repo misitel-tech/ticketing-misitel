@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreTicketRequest;
+use App\Http\Requests\UpdateTicketStatusRequest;
+use App\Models\Asset;
+use App\Models\Attachment;
+use App\Models\Ticket;
+use App\Services\TicketService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class TicketController extends Controller
+{
+    public function __construct(protected TicketService $ticketService)
+    {
+    }
+
+    public function index(Request $request)
+    {
+        $query = Ticket::with(['user', 'asset']);
+
+        if (auth()->user()->isUser()) {
+            $query->where('user_id', auth()->id());
+        }
+
+        $tickets = $query
+            ->search($request->query('search'))
+            ->status($request->query('status'))
+            ->priority($request->query('priority'))
+            ->dateRange($request->query('from'), $request->query('to'))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('tickets.index', compact('tickets'));
+    }
+
+    public function create()
+    {
+        $assets = Asset::orderBy('asset_name')->get();
+
+        return view('tickets.create', compact('assets'));
+    }
+
+    public function store(StoreTicketRequest $request)
+    {
+        $ticket = $this->ticketService->createTicket($request->validated(), auth()->user());
+
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $path = $photo->store('tickets', 'public');
+
+                Attachment::create([
+                    'ticket_id' => $ticket->id,
+                    'uploaded_by' => auth()->id(),
+                    'file_name' => $photo->getClientOriginalName(),
+                    'file_path' => $path,
+                ]);
+            }
+        }
+
+        return redirect()->route('tickets.show', $ticket)
+            ->with('success', "Ticket {$ticket->ticket_number} created successfully.");
+    }
+
+    public function show(Ticket $ticket)
+    {
+        $this->authorizeView($ticket);
+
+        $ticket->load(['user', 'asset', 'attachments', 'vendorProcess', 'logs.user']);
+
+        return view('tickets.show', compact('ticket'));
+    }
+
+    public function edit(Ticket $ticket)
+    {
+        $this->authorizeView($ticket);
+        $assets = Asset::orderBy('asset_name')->get();
+
+        return view('tickets.edit', compact('ticket', 'assets'));
+    }
+
+    public function update(StoreTicketRequest $request, Ticket $ticket)
+    {
+        $this->authorizeView($ticket);
+
+        $ticket->update($request->safe()->only(['asset_id', 'title', 'description', 'priority']));
+
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $path = $photo->store('tickets', 'public');
+
+                Attachment::create([
+                    'ticket_id' => $ticket->id,
+                    'uploaded_by' => auth()->id(),
+                    'file_name' => $photo->getClientOriginalName(),
+                    'file_path' => $path,
+                ]);
+            }
+        }
+
+        return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket updated.');
+    }
+
+    /**
+     * Update ticket status - handles the full IT / Procurement workflow.
+     */
+    public function updateStatus(UpdateTicketStatusRequest $request, Ticket $ticket)
+    {
+        abort_unless(auth()->user()->isIt() || auth()->user()->isProcurement(), 403);
+
+        $data = $request->validated();
+
+        $extra = array_filter([
+            'is_warranty' => $data['is_warranty'] ?? null,
+            'diagnosis' => $data['diagnosis'] ?? null,
+            'resolution' => $data['resolution'] ?? null,
+        ], fn ($v) => ! is_null($v));
+
+        $this->ticketService->transition($ticket, $data['status'], auth()->user(), $data['notes'] ?? null, $extra);
+
+        return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket status updated.');
+    }
+
+    /**
+     * User confirms the ticket is done -> closed.
+     */
+    public function close(Request $request, Ticket $ticket)
+    {
+        abort_unless(auth()->id() === $ticket->user_id, 403);
+        abort_unless($ticket->status === 'completed', 400, 'Ticket must be completed before it can be closed.');
+
+        $this->ticketService->transition($ticket, 'closed', auth()->user(), 'Confirmed done by user.');
+
+        return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket closed. Thank you for confirming!');
+    }
+
+    protected function authorizeView(Ticket $ticket): void
+    {
+        $user = auth()->user();
+
+        if ($user->isUser() && $ticket->user_id !== $user->id) {
+            abort(403);
+        }
+    }
+}

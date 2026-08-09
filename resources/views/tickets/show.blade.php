@@ -1,0 +1,203 @@
+<x-layout title="Ticket {{ $ticket->ticket_number }}">
+
+    <div class="flex items-center justify-between mb-5">
+        <div>
+            <h2 class="text-xl font-bold text-gray-900">{{ $ticket->ticket_number }}</h2>
+            <p class="text-gray-500 text-sm">Created {{ $ticket->created_at->format('d M Y, H:i') }} by {{ $ticket->user->name ?? '-' }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <x-badge :color="$ticket->priorityBadgeColor()">{{ ucfirst($ticket->priority) }} priority</x-badge>
+            <x-badge :color="$ticket->statusBadgeColor()">{{ ucwords(str_replace('_',' ',$ticket->status)) }}</x-badge>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+
+            <x-card title="Ticket Details">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <dt class="text-gray-500">Title</dt>
+                        <dd class="font-medium text-gray-800">{{ $ticket->title }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-500">Asset</dt>
+                        <dd class="font-medium text-gray-800">{{ $ticket->asset->asset_name ?? '-' }}</dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <dt class="text-gray-500">Description</dt>
+                        <dd class="text-gray-800 whitespace-pre-line">{{ $ticket->description }}</dd>
+                    </div>
+                    @if ($ticket->diagnosis)
+                        <div class="sm:col-span-2">
+                            <dt class="text-gray-500">IT Diagnosis</dt>
+                            <dd class="text-gray-800 whitespace-pre-line">{{ $ticket->diagnosis }}</dd>
+                        </div>
+                    @endif
+                    @if (!is_null($ticket->is_warranty))
+                        <div>
+                            <dt class="text-gray-500">Warranty</dt>
+                            <dd class="font-medium text-gray-800">{{ $ticket->is_warranty ? 'Still under warranty' : 'Not under warranty' }}</dd>
+                        </div>
+                    @endif
+                    @if ($ticket->resolution)
+                        <div class="sm:col-span-2">
+                            <dt class="text-gray-500">Resolution</dt>
+                            <dd class="text-gray-800 whitespace-pre-line">{{ $ticket->resolution }}</dd>
+                        </div>
+                    @endif
+                </dl>
+
+                @if (auth()->id() === $ticket->user_id && in_array($ticket->status, ['open']))
+                    <div class="mt-4">
+                        <a href="{{ route('tickets.edit', $ticket) }}" class="text-primary-600 text-sm hover:underline">Edit ticket</a>
+                    </div>
+                @endif
+            </x-card>
+
+            @if ($ticket->attachments->count())
+                <x-card title="Attachments">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        @foreach ($ticket->attachments as $attachment)
+                            <a href="{{ $attachment->url() }}" target="_blank" class="block rounded-lg overflow-hidden border border-gray-200">
+                                <img src="{{ $attachment->url() }}" alt="{{ $attachment->file_name }}" class="w-full h-28 object-cover">
+                            </a>
+                        @endforeach
+                    </div>
+                </x-card>
+            @endif
+
+            {{-- Vendor process info --}}
+            @if ($ticket->vendorProcess)
+                <x-card title="Vendor Process">
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div><dt class="text-gray-500">Vendor Name</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_name }}</dd></div>
+                        <div><dt class="text-gray-500">Vendor Address</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_address ?? '-' }}</dd></div>
+                        <div><dt class="text-gray-500">Sent Date</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->sent_date)->format('d M Y') }}</dd></div>
+                        <div><dt class="text-gray-500">Estimated Days</dt><dd class="font-medium">{{ $ticket->vendorProcess->estimated_days }}</dd></div>
+                        <div><dt class="text-gray-500">Expected Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->expected_return_date)->format('d M Y') }}</dd></div>
+                        <div><dt class="text-gray-500">Actual Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->actual_return_date)->format('d M Y') ?? '-' }}</dd></div>
+                        @if ($ticket->vendorProcess->repair_cost)
+                            <div><dt class="text-gray-500">Repair Cost</dt><dd class="font-medium">Rp {{ number_format($ticket->vendorProcess->repair_cost, 0, ',', '.') }}</dd></div>
+                        @endif
+                        @if ($ticket->vendorProcess->vendor_notes)
+                            <div class="sm:col-span-2"><dt class="text-gray-500">Vendor Notes</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_notes }}</dd></div>
+                        @endif
+                    </dl>
+                </x-card>
+            @endif
+
+            {{-- Timeline --}}
+            <x-card title="Ticket Timeline">
+                <ol class="relative border-l border-gray-200 ml-2">
+                    @forelse ($ticket->logs as $log)
+                        <li class="mb-6 ml-4">
+                            <div class="absolute w-2.5 h-2.5 bg-primary-500 rounded-full -left-[5px] mt-1.5"></div>
+                            <time class="text-xs text-gray-400">{{ $log->created_at->format('d M Y, H:i') }}</time>
+                            <p class="text-sm font-medium text-gray-800">{{ $log->action }}</p>
+                            @if ($log->notes)
+                                <p class="text-sm text-gray-500">{{ $log->notes }}</p>
+                            @endif
+                            @if ($log->user)
+                                <p class="text-xs text-gray-400">by {{ $log->user->name }}</p>
+                            @endif
+                        </li>
+                    @empty
+                        <p class="text-sm text-gray-400">No activity yet.</p>
+                    @endforelse
+                </ol>
+            </x-card>
+        </div>
+
+        <div class="space-y-6">
+            {{-- IT actions --}}
+            @if (auth()->user()->isIt())
+                <x-card title="IT Actions">
+                    @if (in_array($ticket->status, ['open', 'in_progress']))
+                        <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="space-y-4">
+                            @csrf @method('PATCH')
+
+                            @if ($ticket->status === 'open')
+                                <input type="hidden" name="status" value="in_progress">
+                                <x-button type="submit" class="w-full">Start Diagnosis</x-button>
+                            @else
+                                <x-select label="Is it still under warranty?" name="is_warranty"
+                                    :options="[1 => 'Yes, under warranty', 0 => 'No, not under warranty']" required />
+
+                                <x-textarea label="Diagnosis" name="diagnosis" required rows="3" placeholder="What's wrong with the item?" />
+
+                                <x-select label="Decision" name="status" required
+                                    :options="['internal_repair' => 'Can be repaired internally', 'waiting_procurement' => 'Send to Procurement / Vendor']" />
+
+                                <x-textarea label="Notes (optional)" name="notes" rows="2" />
+
+                                <x-button type="submit" class="w-full">Save Diagnosis</x-button>
+                            @endif
+                        </form>
+                    @elseif ($ticket->status === 'internal_repair')
+                        <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="space-y-4">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="status" value="completed">
+                            <x-textarea label="Resolution" name="resolution" required rows="3" placeholder="Describe how it was fixed" />
+                            <x-button type="submit" class="w-full">Mark as Completed</x-button>
+                        </form>
+                    @elseif ($ticket->status === 'item_returned')
+                        <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="space-y-4">
+                            @csrf @method('PATCH')
+                            <input type="hidden" name="status" value="completed">
+                            <x-textarea label="Final Check Notes / Resolution" name="resolution" required rows="3" />
+                            <x-button type="submit" class="w-full">Confirm Final Check & Complete</x-button>
+                        </form>
+                    @else
+                        <p class="text-sm text-gray-400">No action required at this stage.</p>
+                    @endif
+                </x-card>
+            @endif
+
+            {{-- Procurement actions --}}
+            @if (auth()->user()->isProcurement())
+                <x-card title="Procurement Actions">
+                    @if ($ticket->status === 'waiting_procurement')
+                        <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4">
+                            @csrf
+                            <x-input label="Vendor Name" name="vendor_name" required />
+                            <x-textarea label="Vendor Address" name="vendor_address" rows="2" />
+                            <x-input label="Sent Date" name="sent_date" type="date" required value="{{ now()->format('Y-m-d') }}" />
+                            <x-input label="Estimated Days" name="estimated_days" type="number" min="1" required />
+                            <x-input label="Expected Return Date" name="expected_return_date" type="date" required />
+                            <x-textarea label="Notes" name="vendor_notes" rows="2" />
+                            <x-button type="submit" class="w-full">Send to Vendor</x-button>
+                        </form>
+                    @elseif (in_array($ticket->status, ['sent_to_vendor', 'waiting_vendor']))
+                        <form method="POST" action="{{ route('vendor.update', $ticket) }}" class="space-y-4">
+                            @csrf @method('PATCH')
+                            <x-input label="Actual Return Date" name="actual_return_date" type="date" required value="{{ now()->format('Y-m-d') }}" />
+                            <x-input label="Repair Cost (optional)" name="repair_cost" type="number" step="0.01" min="0" />
+                            <x-textarea label="Vendor Notes" name="vendor_notes" rows="2" />
+                            <x-button type="submit" class="w-full">Mark Item Returned</x-button>
+                        </form>
+                    @else
+                        <p class="text-sm text-gray-400">No action required at this stage.</p>
+                    @endif
+                </x-card>
+            @endif
+
+            {{-- User confirmation --}}
+            @if (auth()->id() === $ticket->user_id)
+                <x-card title="Your Action">
+                    @if ($ticket->status === 'completed')
+                        <form method="POST" action="{{ route('tickets.close', $ticket) }}">
+                            @csrf
+                            <p class="text-sm text-gray-600 mb-3">IT has marked this ticket as completed. Please confirm it's resolved.</p>
+                            <x-button type="submit" class="w-full">Confirm Ticket Resolved</x-button>
+                        </form>
+                    @elseif ($ticket->status === 'closed')
+                        <p class="text-sm text-green-600">✅ Ticket closed. Thank you!</p>
+                    @else
+                        <p class="text-sm text-gray-400">Your ticket is being processed. We'll update you here.</p>
+                    @endif
+                </x-card>
+            @endif
+        </div>
+    </div>
+</x-layout>
