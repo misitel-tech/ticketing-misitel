@@ -17,6 +17,7 @@
                     :options="[1 => 'Active', 0 => 'Inactive']"
                     :selected="(int) $user->status_active" required />
             </div>
+
             <div class="flex gap-3">
                 <x-button type="submit">Save Changes</x-button>
                 <a href="{{ route('users.index') }}"><x-button type="button" variant="secondary">Cancel</x-button></a>

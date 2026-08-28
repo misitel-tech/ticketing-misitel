@@ -74,6 +74,11 @@ class Ticket extends Model
         return $this->hasOne(VendorProcess::class);
     }
 
+    public function replacementRequest(): HasOne
+    {
+        return $this->hasOne(ReplacementRequest::class);
+    }
+
     // Scopes
     public function scopeStatus($query, ?string $status)
     {

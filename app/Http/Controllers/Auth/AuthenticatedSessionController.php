@@ -39,7 +39,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended($this->redirectPathFor($user->role));
+        return redirect()->intended($this->redirectPathFor($user));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -52,11 +52,11 @@ class AuthenticatedSessionController extends Controller
         return redirect('/login');
     }
 
-    protected function redirectPathFor(string $role): string
+    protected function redirectPathFor(\App\Models\User $user): string
     {
-        return match ($role) {
-            'it' => route('dashboard.it'),
-            'procurement' => route('dashboard.procurement'),
+        return match (true) {
+            $user->isIt() => route('dashboard.it'),
+            $user->isProcurement() => route('dashboard.procurement'),
             default => route('dashboard.user'),
         };
     }

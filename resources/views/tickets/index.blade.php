@@ -47,7 +47,14 @@
                                 <td class="px-5 py-3">{{ $ticket->user->name ?? '-' }}</td>
                             @endunless
                             <td class="px-5 py-3">{{ $ticket->title }}</td>
-                            <td class="px-5 py-3">{{ $ticket->asset->asset_name ?? '-' }}</td>
+                            <td class="px-5 py-3">
+                                @if ($ticket->asset)
+                                    <div class="font-medium text-gray-800">{{ $ticket->asset->asset_code }}</div>
+                                    <div class="text-xs text-gray-500">{{ $ticket->asset->brand }} {{ $ticket->asset->model }}</div>
+                                @else
+                                    -
+                                @endif
+                            </td>
                             <td class="px-5 py-3"><x-badge :color="$ticket->priorityBadgeColor()">{{ ucfirst($ticket->priority) }}</x-badge></td>
                             <td class="px-5 py-3"><x-badge :color="$ticket->statusBadgeColor()">{{ ucwords(str_replace('_',' ',$ticket->status)) }}</x-badge></td>
                             <td class="px-5 py-3 text-gray-500">{{ $ticket->created_at->format('d M Y') }}</td>

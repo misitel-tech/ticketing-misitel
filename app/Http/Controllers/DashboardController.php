@@ -10,11 +10,11 @@ class DashboardController extends Controller
 {
     public function redirect()
     {
-        $role = auth()->user()->role;
+        $user = auth()->user();
 
-        return match ($role) {
-            'it' => redirect()->route('dashboard.it'),
-            'procurement' => redirect()->route('dashboard.procurement'),
+        return match (true) {
+            $user->isIt() => redirect()->route('dashboard.it'),
+            $user->isProcurement() => redirect()->route('dashboard.procurement'),
             default => redirect()->route('dashboard.user'),
         };
     }

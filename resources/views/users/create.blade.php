@@ -15,7 +15,9 @@
             </div>
 
             <div class="bg-blue-50 border border-blue-200 text-blue-800 text-sm px-4 py-3 rounded-lg">
-                Password default akan dibuat otomatis dan ditampilkan sekali setelah disimpan.
+                A default password will be generated automatically based on the NIK/email.
+                It will be shown once after saving — share it with the employee. They'll be
+                required to change it on first login.
             </div>
 
             <div class="flex gap-3">

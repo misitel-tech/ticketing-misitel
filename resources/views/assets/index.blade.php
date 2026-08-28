@@ -19,11 +19,13 @@
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
                     <tr>
-                        <th class="px-5 py-3 text-left">Code</th>
+                        <th class="px-5 py-3 text-left">Code (codeGA)</th>
                         <th class="px-5 py-3 text-left">Name</th>
-                        <th class="px-5 py-3 text-left">Category</th>
+                        <th class="px-5 py-3 text-left">Brand / Model</th>
                         <th class="px-5 py-3 text-left">Location</th>
-                        <th class="px-5 py-3 text-left">Warranty Until</th>
+                        <th class="px-5 py-3 text-right">Purchase Price (Rp)</th>
+                        <th class="px-5 py-3 text-center">Useful Life (yrs)</th>
+                        <th class="px-5 py-3 text-right">Book Value (MBV)</th>
                         <th class="px-5 py-3 text-left">Status</th>
                         <th class="px-5 py-3"></th>
                     </tr>
@@ -31,23 +33,35 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($assets as $asset)
                         <tr class="hover:bg-gray-50">
-                            <td class="px-5 py-3 font-medium">{{ $asset->asset_code }}</td>
-                            <td class="px-5 py-3">{{ $asset->asset_name }}</td>
-                            <td class="px-5 py-3">{{ $asset->category ?? '-' }}</td>
+                            <td class="px-5 py-3 font-medium text-gray-900">{{ $asset->asset_code }}</td>
+                            <td class="px-5 py-3">
+                                {{ $asset->asset_name }}
+                                <span class="block text-xs text-gray-400">{{ $asset->category ?? '-' }}</span>
+                            </td>
+                            <td class="px-5 py-3">
+                                {{ $asset->brand ?? '-' }}
+                                <span class="block text-xs text-gray-400">{{ $asset->model ?? '' }}</span>
+                            </td>
                             <td class="px-5 py-3">{{ $asset->location ?? '-' }}</td>
-                            <td class="px-5 py-3">{{ optional($asset->warranty_end_date)->format('d M Y') ?? '-' }}</td>
+                            <td class="px-5 py-3 text-right">
+                                {{ $asset->purchase_price ? 'Rp ' . number_format($asset->purchase_price, 0, ',', '.') : '-' }}
+                            </td>
+                            <td class="px-5 py-3 text-center">{{ $asset->useful_life_years ?? '-' }}</td>
+                            <td class="px-5 py-3 text-right font-medium text-gray-800">
+                                {{ ! is_null($asset->bookValue()) ? 'Rp ' . number_format($asset->bookValue(), 0, ',', '.') : '-' }}
+                            </td>
                             <td class="px-5 py-3">
                                 <x-badge :color="$asset->status === 'active' ? 'green' : ($asset->status === 'in_repair' ? 'orange' : 'gray')">
                                     {{ ucwords(str_replace('_',' ',$asset->status)) }}
                                 </x-badge>
                             </td>
-                            <td class="px-5 py-3 text-right space-x-2">
+                            <td class="px-5 py-3 text-right space-x-2 whitespace-nowrap">
                                 <a href="{{ route('assets.show', $asset) }}" class="text-primary-600 hover:underline">View</a>
                                 <a href="{{ route('assets.edit', $asset) }}" class="text-gray-500 hover:underline">Edit</a>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-5 py-8 text-center text-gray-400">No assets found.</td></tr>
+                        <tr><td colspan="9" class="px-5 py-8 text-center text-gray-400">No assets found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -22,7 +22,14 @@
                     </div>
                     <div>
                         <dt class="text-gray-500">Asset</dt>
-                        <dd class="font-medium text-gray-800">{{ $ticket->asset->asset_name ?? '-' }}</dd>
+                        <dd class="font-medium text-gray-800">
+                            @if ($ticket->asset)
+                                {{ $ticket->asset->asset_code }} &mdash; {{ $ticket->asset->brand }} {{ $ticket->asset->model }}
+                                <span class="block text-xs font-normal text-gray-500">{{ $ticket->asset->asset_name }}</span>
+                            @else
+                                -
+                            @endif
+                        </dd>
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-gray-500">Description</dt>
@@ -84,6 +91,34 @@
                             <div class="sm:col-span-2"><dt class="text-gray-500">Vendor Notes</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_notes }}</dd></div>
                         @endif
                     </dl>
+
+                    @php
+                        $bookValue = $ticket->asset?->bookValue();
+                        $repairCost = $ticket->vendorProcess->repair_cost;
+                        $exceedsBookValue = $repairCost && ! is_null($bookValue) && (float) $repairCost > $bookValue;
+                    @endphp
+
+                    @if ($exceedsBookValue)
+                        <div class="mt-4 bg-orange-50 border border-orange-200 text-orange-800 text-sm px-4 py-3 rounded-lg">
+                            <p class="font-medium mb-1">⚠️ Repair cost exceeds this asset's book value</p>
+                            <p class="mb-3">
+                                Vendor quote: Rp {{ number_format($repairCost, 0, ',', '.') }} vs.
+                                book value: Rp {{ number_format($bookValue, 0, ',', '.') }}.
+                                Consider filing a replacement request instead of continuing repair.
+                            </p>
+                            @if (auth()->user()->isIt() || auth()->user()->isProcurement())
+                                @if ($ticket->replacementRequest)
+                                    <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-orange-900 font-medium hover:underline">
+                                        View existing replacement request →
+                                    </a>
+                                @else
+                                    <a href="{{ route('replacement-requests.create', $ticket) }}">
+                                        <x-button variant="secondary">Ajukan Penggantian (Replacement Request)</x-button>
+                                    </a>
+                                @endif
+                            @endif
+                        </div>
+                    @endif
                 </x-card>
             @endif
 

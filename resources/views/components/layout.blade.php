@@ -38,12 +38,17 @@
                             <span>🖥️</span> Assets
                         </a>
                         <a href="{{ route('users.index') }}"
-                            class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 {{ request()->routeIs('users.*') ? 'bg-gray-800 text-white' : 'text-gray-300' }}">
+                           class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 {{ request()->routeIs('users.*') ? 'bg-gray-800 text-white' : 'text-gray-300' }}">
                             <span>👥</span> Manage Users
                         </a>
                     @endif
 
                     @if (in_array($role, ['it', 'procurement']))
+                        <a href="{{ route('replacement-requests.index') }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 {{ request()->routeIs('replacement-requests.*') ? 'bg-gray-800 text-white' : 'text-gray-300' }}">
+                            <span>🔁</span> Replacement Requests
+                        </a>
+
                         <div class="pt-3 mt-3 border-t border-gray-800 text-xs uppercase tracking-wide text-gray-500 px-3">Reports</div>
                         <a href="{{ route('export.tickets') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-800 text-gray-300">
                             <span>📥</span> Export Tickets

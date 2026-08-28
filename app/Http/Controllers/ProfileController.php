@@ -38,8 +38,33 @@ class ProfileController extends Controller
 
         auth()->user()->update([
             'password' => Hash::make($request->password),
+            'must_change_password' => false,
         ]);
 
         return back()->with('success', 'Password changed successfully.');
+    }
+
+    /**
+     * Shown when ForcePasswordChange middleware redirects a user whose
+     * must_change_password flag is true (first login / after IT reset).
+     */
+    public function forceEdit()
+    {
+        return view('profile.force-password');
+    }
+
+    public function forceUpdate(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        auth()->user()->update([
+            'password' => Hash::make($request->password),
+            'must_change_password' => false,
+        ]);
+
+        return redirect()->route('dashboard')->with('success', 'Password updated. Welcome!');
     }
 }

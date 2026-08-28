@@ -13,8 +13,11 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Validators\Failure;
 
 /**
- * Kolom header Excel yang dibaca (huruf besar/kecil tidak masalah):
+ * Expected Excel columns (header row, case-insensitive, spaces become underscores):
  * nik | name | email | department | division | branch_id | role
+ *
+ * role must be one of: user, it, procurement
+ * Rows with an email that already exists are skipped automatically (see rules()).
  */
 class UsersImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
 {
@@ -23,14 +26,19 @@ class UsersImport implements ToCollection, WithHeadingRow, WithValidation, Skips
     protected array $createdUsers = [];
     protected array $failures = [];
 
-    public function __construct(protected UserAccountService $accounts) {}
+    public function __construct(protected UserAccountService $accounts)
+    {
+    }
 
     public function collection(Collection $rows): void
     {
         foreach ($rows as $row) {
+            // Skip completely empty rows
             if (empty($row['email'])) {
                 continue;
             }
+
+            $role = strtolower($row['role'] ?? 'user');
 
             $user = $this->accounts->createWithDefaultPassword([
                 'nik' => $row['nik'] ?? null,
@@ -39,7 +47,7 @@ class UsersImport implements ToCollection, WithHeadingRow, WithValidation, Skips
                 'department' => $row['department'] ?? null,
                 'division' => $row['division'] ?? null,
                 'branch_id' => $row['branch_id'] ?? null,
-                'role' => strtolower($row['role'] ?? 'user'),
+                'role' => $role,
             ]);
 
             $this->createdUsers[] = [

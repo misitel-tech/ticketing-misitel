@@ -23,6 +23,8 @@ class StoreAssetRequest extends FormRequest
             'location' => ['nullable', 'string', 'max:255'],
             'purchase_date' => ['nullable', 'date'],
             'warranty_end_date' => ['nullable', 'date', 'after_or_equal:purchase_date'],
+            'purchase_price' => ['nullable', 'numeric', 'min:0'],
+            'useful_life_years' => ['nullable', 'integer', 'min:1', 'max:20'],
             'status' => ['required', 'in:active,in_repair,retired'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

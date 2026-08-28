@@ -1,11 +1,12 @@
 <x-layout title="Manage Users">
 
+    {{-- Import result summary, if redirected back from an import --}}
     @if (session('import_created'))
         <x-card title="Import Results" class="mb-6">
             @php $created = session('import_created', []); $failures = session('import_failures', []); @endphp
 
             @if (count($created))
-                <p class="text-sm font-medium text-gray-700 mb-2">{{ count($created) }} user(s) created — default passwords:</p>
+                <p class="text-sm font-medium text-gray-700 mb-2">{{ count($created) }} user(s) created — default passwords (share securely, they must change it on first login):</p>
                 <div class="overflow-x-auto mb-4">
                     <table class="w-full text-sm border border-gray-100 rounded-lg">
                         <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
@@ -29,7 +30,7 @@
             @endif
 
             @if (count($failures))
-                <p class="text-sm font-medium text-red-600 mb-2">{{ count($failures) }} row(s) failed:</p>
+                <p class="text-sm font-medium text-red-600 mb-2">{{ count($failures) }} row(s) failed to import:</p>
                 <ul class="text-sm text-red-600 list-disc list-inside">
                     @foreach ($failures as $failure)
                         <li>Row {{ $failure['row'] }}: {{ implode(', ', $failure['errors']) }}</li>
@@ -63,6 +64,7 @@
                         <th class="px-5 py-3 text-left">NIK</th>
                         <th class="px-5 py-3 text-left">Name</th>
                         <th class="px-5 py-3 text-left">Email</th>
+                        <th class="px-5 py-3 text-left">Department</th>
                         <th class="px-5 py-3 text-left">Role</th>
                         <th class="px-5 py-3 text-left">Status</th>
                         <th class="px-5 py-3"></th>
@@ -74,6 +76,7 @@
                             <td class="px-5 py-3">{{ $user->nik ?? '-' }}</td>
                             <td class="px-5 py-3 font-medium">{{ $user->name }}</td>
                             <td class="px-5 py-3">{{ $user->email }}</td>
+                            <td class="px-5 py-3">{{ $user->department ?? '-' }}</td>
                             <td class="px-5 py-3"><x-badge color="blue">{{ ucfirst($user->role) }}</x-badge></td>
                             <td class="px-5 py-3">
                                 @if ($user->status_active)
@@ -81,14 +84,21 @@
                                 @else
                                     <x-badge color="red">Inactive</x-badge>
                                 @endif
+                                @if ($user->must_change_password)
+                                    <x-badge color="orange">Must change PW</x-badge>
+                                @endif
                             </td>
                             <td class="px-5 py-3 text-right space-x-2 whitespace-nowrap">
                                 <a href="{{ route('users.edit', $user) }}" class="text-primary-600 hover:underline">Edit</a>
-                                <form action="{{ route('users.reset-password', $user) }}" method="POST" class="inline" onsubmit="return confirm('Reset password?');">
+
+                                <form action="{{ route('users.reset-password', $user) }}" method="POST" class="inline"
+                                      onsubmit="return confirm('Reset password for {{ $user->name }}?');">
                                     @csrf
                                     <button type="submit" class="text-gray-500 hover:underline">Reset PW</button>
                                 </form>
-                                <form action="{{ route('users.toggle-active', $user) }}" method="POST" class="inline">
+
+                                <form action="{{ route('users.toggle-active', $user) }}" method="POST" class="inline"
+                                      onsubmit="return confirm('{{ $user->status_active ? 'Deactivate' : 'Activate' }} {{ $user->name }}?');">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="{{ $user->status_active ? 'text-red-600' : 'text-green-600' }} hover:underline">
                                         {{ $user->status_active ? 'Deactivate' : 'Activate' }}
@@ -97,7 +107,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">No users found.</td></tr>
+                        <tr><td colspan="7" class="px-5 py-8 text-center text-gray-400">No users found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

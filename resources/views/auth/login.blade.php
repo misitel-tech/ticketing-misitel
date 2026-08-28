@@ -10,7 +10,7 @@
     <div class="min-h-screen flex items-center justify-center px-4">
         <div class="w-full max-w-md">
             <div class="text-center mb-6">
-                <div class="w-14 h-14 mx-auto rounded-xl bg-primary-600 text-gray-800 flex items-center justify-center text-xl font-bold mb-3">IT</div>
+                <div class="w-14 h-14 mx-auto rounded-xl bg-primary-600 text-white flex items-center justify-center text-xl font-bold mb-3">IT</div>
                 <h1 class="text-xl font-bold text-gray-800">IT Helpdesk Ticketing</h1>
                 <p class="text-sm text-gray-500 mt-1">Sign in to manage and track your tickets</p>
             </div>

@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'it@misitel.com'],
+            ['email' => 'it@company.com'],
             [
                 'nik' => 'IT001',
                 'name' => 'IT Support',
@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'procurement@misitel.com'],
+            ['email' => 'procurement@company.com'],
             [
                 'nik' => 'PR001',
                 'name' => 'Procurement Staff',
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'user@misitel.com'],
+            ['email' => 'user@company.com'],
             [
                 'nik' => 'EMP001',
                 'name' => 'Regular Employee',
@@ -52,7 +52,7 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // Extra sample employees for demo/testing
-        // User::factory()->count(5)->create(['role' => 'user']);
+        // NOTE: intentionally no random demo employees here (see prior
+        // discussion — dummy Faker data should not ship to production seeders).
     }
 }

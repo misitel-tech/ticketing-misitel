@@ -11,6 +11,8 @@ class UserTemplateExport implements FromArray, WithHeadings, WithStyles
 {
     public function array(): array
     {
+        // Example rows to show the expected format; IT should delete these
+        // before uploading their real data.
         return [
             ['EMP1001', 'Budi Santoso', 'budi.santoso@company.com', 'Finance', 'Accounting', 'HO', 'user'],
             ['EMP1002', 'Siti Aminah', 'siti.aminah@company.com', 'HR', 'Recruitment', 'HO', 'user'],

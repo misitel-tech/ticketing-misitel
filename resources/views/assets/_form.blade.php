@@ -12,5 +12,9 @@
         :selected="$asset->status ?? 'active'" />
     <x-input label="Purchase Date" name="purchase_date" type="date" value="{{ old('purchase_date', optional($asset->purchase_date ?? null)->format('Y-m-d')) }}" />
     <x-input label="Warranty End Date" name="warranty_end_date" type="date" value="{{ old('warranty_end_date', optional($asset->warranty_end_date ?? null)->format('Y-m-d')) }}" />
+    <x-input label="Purchase Price (Rp)" name="purchase_price" type="number" step="0.01" min="0"
+        value="{{ old('purchase_price', $asset->purchase_price ?? '') }}" />
+    <x-input label="Useful Life (years)" name="useful_life_years" type="number" min="1" max="20"
+        value="{{ old('useful_life_years', $asset->useful_life_years ?? 4) }}" />
 </div>
 <x-textarea label="Notes" name="notes" rows="3">{{ old('notes', $asset->notes ?? '') }}</x-textarea>
