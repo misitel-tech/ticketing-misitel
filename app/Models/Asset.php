@@ -19,6 +19,7 @@ class Asset extends Model
         'model',
         'serial_number',
         'location',
+        'pic_name',
         'purchase_date',
         'purchase_price',
         'useful_life_years',

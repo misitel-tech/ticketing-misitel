@@ -2,8 +2,8 @@
 
     <div class="flex items-center justify-between mb-5">
         <div>
-            <h2 class="text-xl font-bold text-gray-900">{{ $ticket->ticket_number }}</h2>
-            <p class="text-gray-500 text-sm">Created {{ $ticket->created_at->format('d M Y, H:i') }} by {{ $ticket->user->name ?? '-' }}</p>
+            <h2 class="text-xl font-bold text-slate-900">{{ $ticket->ticket_number }}</h2>
+            <p class="text-slate-500 text-sm">Created {{ $ticket->created_at->format('d M Y, H:i') }} by {{ $ticket->user->name ?? '-' }}</p>
         </div>
         <div class="flex items-center gap-2">
             <x-badge :color="$ticket->priorityBadgeColor()">{{ ucfirst($ticket->priority) }} priority</x-badge>
@@ -17,40 +17,40 @@
             <x-card title="Ticket Details">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
-                        <dt class="text-gray-500">Title</dt>
-                        <dd class="font-medium text-gray-800">{{ $ticket->title }}</dd>
+                        <dt class="text-slate-500">Title</dt>
+                        <dd class="font-medium text-slate-800">{{ $ticket->title }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">Asset</dt>
-                        <dd class="font-medium text-gray-800">
+                        <dt class="text-slate-500">Asset</dt>
+                        <dd class="font-medium text-slate-800">
                             @if ($ticket->asset)
                                 {{ $ticket->asset->asset_code }} &mdash; {{ $ticket->asset->brand }} {{ $ticket->asset->model }}
-                                <span class="block text-xs font-normal text-gray-500">{{ $ticket->asset->asset_name }}</span>
+                                <span class="block text-xs font-normal text-slate-500">{{ $ticket->asset->asset_name }}</span>
                             @else
                                 -
                             @endif
                         </dd>
                     </div>
                     <div class="sm:col-span-2">
-                        <dt class="text-gray-500">Description</dt>
-                        <dd class="text-gray-800 whitespace-pre-line">{{ $ticket->description }}</dd>
+                        <dt class="text-slate-500">Description</dt>
+                        <dd class="text-slate-800 whitespace-pre-line">{{ $ticket->description }}</dd>
                     </div>
                     @if ($ticket->diagnosis)
                         <div class="sm:col-span-2">
-                            <dt class="text-gray-500">IT Diagnosis</dt>
-                            <dd class="text-gray-800 whitespace-pre-line">{{ $ticket->diagnosis }}</dd>
+                            <dt class="text-slate-500">IT Diagnosis</dt>
+                            <dd class="text-slate-800 whitespace-pre-line">{{ $ticket->diagnosis }}</dd>
                         </div>
                     @endif
                     @if (!is_null($ticket->is_warranty))
                         <div>
-                            <dt class="text-gray-500">Warranty</dt>
-                            <dd class="font-medium text-gray-800">{{ $ticket->is_warranty ? 'Still under warranty' : 'Not under warranty' }}</dd>
+                            <dt class="text-slate-500">Warranty</dt>
+                            <dd class="font-medium text-slate-800">{{ $ticket->is_warranty ? 'Still under warranty' : 'Not under warranty' }}</dd>
                         </div>
                     @endif
                     @if ($ticket->resolution)
                         <div class="sm:col-span-2">
-                            <dt class="text-gray-500">Resolution</dt>
-                            <dd class="text-gray-800 whitespace-pre-line">{{ $ticket->resolution }}</dd>
+                            <dt class="text-slate-500">Resolution</dt>
+                            <dd class="text-slate-800 whitespace-pre-line">{{ $ticket->resolution }}</dd>
                         </div>
                     @endif
                 </dl>
@@ -66,7 +66,7 @@
                 <x-card title="Attachments">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         @foreach ($ticket->attachments as $attachment)
-                            <a href="{{ $attachment->url() }}" target="_blank" class="block rounded-lg overflow-hidden border border-gray-200">
+                            <a href="{{ $attachment->url() }}" target="_blank" class="block rounded-lg overflow-hidden border border-slate-200">
                                 <img src="{{ $attachment->url() }}" alt="{{ $attachment->file_name }}" class="w-full h-28 object-cover">
                             </a>
                         @endforeach
@@ -78,17 +78,17 @@
             @if ($ticket->vendorProcess)
                 <x-card title="Vendor Process">
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        <div><dt class="text-gray-500">Vendor Name</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_name }}</dd></div>
-                        <div><dt class="text-gray-500">Vendor Address</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_address ?? '-' }}</dd></div>
-                        <div><dt class="text-gray-500">Sent Date</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->sent_date)->format('d M Y') }}</dd></div>
-                        <div><dt class="text-gray-500">Estimated Days</dt><dd class="font-medium">{{ $ticket->vendorProcess->estimated_days }}</dd></div>
-                        <div><dt class="text-gray-500">Expected Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->expected_return_date)->format('d M Y') }}</dd></div>
-                        <div><dt class="text-gray-500">Actual Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->actual_return_date)->format('d M Y') ?? '-' }}</dd></div>
+                        <div><dt class="text-slate-500">Vendor Name</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_name }}</dd></div>
+                        <div><dt class="text-slate-500">Vendor Address</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_address ?? '-' }}</dd></div>
+                        <div><dt class="text-slate-500">Sent Date</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->sent_date)->format('d M Y') }}</dd></div>
+                        <div><dt class="text-slate-500">Estimated Days</dt><dd class="font-medium">{{ $ticket->vendorProcess->estimated_days }}</dd></div>
+                        <div><dt class="text-slate-500">Expected Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->expected_return_date)->format('d M Y') }}</dd></div>
+                        <div><dt class="text-slate-500">Actual Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->actual_return_date)->format('d M Y') ?? '-' }}</dd></div>
                         @if ($ticket->vendorProcess->repair_cost)
-                            <div><dt class="text-gray-500">Repair Cost</dt><dd class="font-medium">Rp {{ number_format($ticket->vendorProcess->repair_cost, 0, ',', '.') }}</dd></div>
+                            <div><dt class="text-slate-500">Repair Cost</dt><dd class="font-medium">Rp {{ number_format($ticket->vendorProcess->repair_cost, 0, ',', '.') }}</dd></div>
                         @endif
                         @if ($ticket->vendorProcess->vendor_notes)
-                            <div class="sm:col-span-2"><dt class="text-gray-500">Vendor Notes</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_notes }}</dd></div>
+                            <div class="sm:col-span-2"><dt class="text-slate-500">Vendor Notes</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_notes }}</dd></div>
                         @endif
                     </dl>
 
@@ -124,21 +124,21 @@
 
             {{-- Timeline --}}
             <x-card title="Ticket Timeline">
-                <ol class="relative border-l border-gray-200 ml-2">
+                <ol class="relative border-l border-slate-200 ml-2">
                     @forelse ($ticket->logs as $log)
                         <li class="mb-6 ml-4">
                             <div class="absolute w-2.5 h-2.5 bg-primary-500 rounded-full -left-[5px] mt-1.5"></div>
-                            <time class="text-xs text-gray-400">{{ $log->created_at->format('d M Y, H:i') }}</time>
-                            <p class="text-sm font-medium text-gray-800">{{ $log->action }}</p>
+                            <time class="text-xs text-slate-400">{{ $log->created_at->format('d M Y, H:i') }}</time>
+                            <p class="text-sm font-medium text-slate-800">{{ $log->action }}</p>
                             @if ($log->notes)
-                                <p class="text-sm text-gray-500">{{ $log->notes }}</p>
+                                <p class="text-sm text-slate-500">{{ $log->notes }}</p>
                             @endif
                             @if ($log->user)
-                                <p class="text-xs text-gray-400">by {{ $log->user->name }}</p>
+                                <p class="text-xs text-slate-400">by {{ $log->user->name }}</p>
                             @endif
                         </li>
                     @empty
-                        <p class="text-sm text-gray-400">No activity yet.</p>
+                        <p class="text-sm text-slate-400">No activity yet.</p>
                     @endforelse
                 </ol>
             </x-card>
@@ -156,17 +156,55 @@
                                 <input type="hidden" name="status" value="in_progress">
                                 <x-button type="submit" class="w-full">Start Diagnosis</x-button>
                             @else
-                                <x-select label="Is it still under warranty?" name="is_warranty"
-                                    :options="[1 => 'Yes, under warranty', 0 => 'No, not under warranty']" required />
+                                @php $assetUnderWarranty = $ticket->asset?->isUnderWarranty(); @endphp
+                                <div x-data="{ isWarranty: '{{ old('is_warranty', ! is_null($assetUnderWarranty) ? ($assetUnderWarranty ? '1' : '0') : '') }}' }" class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">Is it still under warranty? <span class="text-red-500">*</span></label>
+                                        <select name="is_warranty" x-model="isWarranty" required
+                                            class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                            <option value="" disabled>-- Select --</option>
+                                            <option value="1">Yes, under warranty</option>
+                                            <option value="0">No, not under warranty</option>
+                                        </select>
+                                        @if ($ticket->asset && ! is_null($assetUnderWarranty))
+                                            <p class="text-xs {{ $assetUnderWarranty ? 'text-emerald-600' : 'text-slate-400' }} mt-1">
+                                                Asset record: {{ $assetUnderWarranty ? '✓ still covered until' : 'expired' }} {{ $ticket->asset->warranty_end_date->format('d M Y') }}.
+                                            </p>
+                                        @endif
+                                    </div>
 
-                                <x-textarea label="Diagnosis" name="diagnosis" required rows="3" placeholder="What's wrong with the item?" />
+                                    <x-textarea label="Diagnosis" name="diagnosis" required rows="3" placeholder="What's wrong with the item?" />
 
-                                <x-select label="Decision" name="status" required
-                                    :options="['internal_repair' => 'Can be repaired internally', 'waiting_procurement' => 'Send to Procurement / Vendor']" />
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">Decision <span class="text-red-500">*</span></label>
 
-                                <x-textarea label="Notes (optional)" name="notes" rows="2" />
+                                        {{-- Still under warranty: only one sensible path, hand it straight to Procurement/Vendor --}}
+                                        <template x-if="isWarranty === '1'">
+                                            <div>
+                                                <input type="hidden" name="status" value="waiting_procurement">
+                                                <div class="rounded-lg border border-primary-100 bg-primary-50 px-3 py-2.5 text-sm text-slate-700">
+                                                    Still under warranty → will be <span class="font-medium">forwarded to Procurement / Vendor</span>.
+                                                </div>
+                                            </div>
+                                        </template>
 
-                                <x-button type="submit" class="w-full">Save Diagnosis</x-button>
+                                        <template x-if="isWarranty === '0'">
+                                            <select name="status" required
+                                                class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                                <option value="internal_repair">Can be repaired internally</option>
+                                                <option value="waiting_procurement">Send to Procurement / Vendor</option>
+                                            </select>
+                                        </template>
+
+                                        <template x-if="isWarranty === ''">
+                                            <p class="text-xs text-slate-400">Choose the warranty status above first.</p>
+                                        </template>
+                                    </div>
+
+                                    <x-textarea label="Notes (optional)" name="notes" rows="2" />
+
+                                    <x-button type="submit" class="w-full">Save Diagnosis</x-button>
+                                </div>
                             @endif
                         </form>
                     @elseif ($ticket->status === 'internal_repair')
@@ -184,7 +222,7 @@
                             <x-button type="submit" class="w-full">Confirm Final Check & Complete</x-button>
                         </form>
                     @else
-                        <p class="text-sm text-gray-400">No action required at this stage.</p>
+                        <p class="text-sm text-slate-400">No action required at this stage.</p>
                     @endif
                 </x-card>
             @endif
@@ -212,7 +250,7 @@
                             <x-button type="submit" class="w-full">Mark Item Returned</x-button>
                         </form>
                     @else
-                        <p class="text-sm text-gray-400">No action required at this stage.</p>
+                        <p class="text-sm text-slate-400">No action required at this stage.</p>
                     @endif
                 </x-card>
             @endif
@@ -223,13 +261,13 @@
                     @if ($ticket->status === 'completed')
                         <form method="POST" action="{{ route('tickets.close', $ticket) }}">
                             @csrf
-                            <p class="text-sm text-gray-600 mb-3">IT has marked this ticket as completed. Please confirm it's resolved.</p>
+                            <p class="text-sm text-slate-600 mb-3">IT has marked this ticket as completed. Please confirm it's resolved.</p>
                             <x-button type="submit" class="w-full">Confirm Ticket Resolved</x-button>
                         </form>
                     @elseif ($ticket->status === 'closed')
                         <p class="text-sm text-green-600">✅ Ticket closed. Thank you!</p>
                     @else
-                        <p class="text-sm text-gray-400">Your ticket is being processed. We'll update you here.</p>
+                        <p class="text-sm text-slate-400">Your ticket is being processed. We'll update you here.</p>
                     @endif
                 </x-card>
             @endif

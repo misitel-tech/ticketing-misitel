@@ -6,17 +6,17 @@
             @php $created = session('import_created', []); $failures = session('import_failures', []); @endphp
 
             @if (count($created))
-                <p class="text-sm font-medium text-gray-700 mb-2">{{ count($created) }} user(s) created — default passwords (share securely, they must change it on first login):</p>
+                <p class="text-sm font-medium text-slate-700 mb-2">{{ count($created) }} user(s) created — default passwords (share securely, they must change it on first login):</p>
                 <div class="overflow-x-auto mb-4">
-                    <table class="w-full text-sm border border-gray-100 rounded-lg">
-                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                    <table class="w-full text-sm border border-slate-100 rounded-lg">
+                        <thead class="bg-slate-50/80 text-slate-500 text-xs font-semibold uppercase tracking-wide">
                             <tr>
                                 <th class="px-4 py-2 text-left">Name</th>
                                 <th class="px-4 py-2 text-left">Email</th>
                                 <th class="px-4 py-2 text-left">Default Password</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
+                        <tbody class="divide-y divide-slate-100">
                             @foreach ($created as $row)
                                 <tr>
                                     <td class="px-4 py-2">{{ $row['name'] }}</td>
@@ -41,10 +41,10 @@
     @endif
 
     <x-card padding="false">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
             <form method="GET" class="flex flex-wrap gap-3">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search name, email, NIK..." class="rounded-lg border-gray-300 text-sm">
-                <select name="role" class="rounded-lg border-gray-300 text-sm">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search name, email, NIK..." class="rounded-lg border-slate-300 text-sm">
+                <select name="role" class="rounded-lg border-slate-300 text-sm">
                     <option value="">All Roles</option>
                     <option value="user" @selected(request('role')=='user')>User</option>
                     <option value="it" @selected(request('role')=='it')>IT</option>
@@ -59,7 +59,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead class="bg-slate-50/80 text-slate-500 text-xs font-semibold uppercase tracking-wide">
                     <tr>
                         <th class="px-5 py-3 text-left">NIK</th>
                         <th class="px-5 py-3 text-left">Name</th>
@@ -70,9 +70,9 @@
                         <th class="px-5 py-3"></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody class="divide-y divide-slate-100">
                     @forelse ($users as $user)
-                        <tr class="hover:bg-gray-50">
+                        <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="px-5 py-3">{{ $user->nik ?? '-' }}</td>
                             <td class="px-5 py-3 font-medium">{{ $user->name }}</td>
                             <td class="px-5 py-3">{{ $user->email }}</td>
@@ -94,7 +94,7 @@
                                 <form action="{{ route('users.reset-password', $user) }}" method="POST" class="inline"
                                       onsubmit="return confirm('Reset password for {{ $user->name }}?');">
                                     @csrf
-                                    <button type="submit" class="text-gray-500 hover:underline">Reset PW</button>
+                                    <button type="submit" class="text-slate-500 hover:underline">Reset PW</button>
                                 </form>
 
                                 <form action="{{ route('users.toggle-active', $user) }}" method="POST" class="inline"
@@ -107,7 +107,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-5 py-8 text-center text-gray-400">No users found.</td></tr>
+                        <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">No users found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

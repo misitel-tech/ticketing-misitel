@@ -18,9 +18,9 @@
             <x-input label="Title" name="title" required value="{{ old('title', $ticket->title) }}" />
 
             <div>
-                <label for="asset_id" class="block text-sm font-medium text-gray-700 mb-1">Related Asset</label>
+                <label for="asset_id" class="block text-sm font-medium text-slate-700 mb-1">Related Asset</label>
                 <select name="asset_id" id="asset_id" x-model="assetId"
-                    class="w-full rounded-lg border-gray-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                    class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
                     <option value="">-- Select asset (optional) --</option>
                     @foreach ($assets as $asset)
                         <option value="{{ $asset->id }}" @selected(old('asset_id', $ticket->asset_id) == $asset->id)>
@@ -30,11 +30,11 @@
                 </select>
                 @error('asset_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
 
-                <div x-show="asset" x-cloak class="mt-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2.5 text-xs text-gray-700 grid grid-cols-2 gap-x-4 gap-y-1">
-                    <div><span class="text-gray-500">Kode Aset (codeGA):</span> <span class="font-semibold text-gray-900" x-text="asset?.code"></span></div>
-                    <div><span class="text-gray-500">Merk / Model:</span> <span class="font-semibold text-gray-900" x-text="(asset?.brand || '-') + ' ' + (asset?.model || '')"></span></div>
-                    <div><span class="text-gray-500">Kategori:</span> <span class="font-medium text-gray-800" x-text="asset?.category || '-'"></span></div>
-                    <div><span class="text-gray-500">Status:</span> <span class="font-medium text-gray-800" x-text="asset?.status"></span></div>
+                <div x-show="asset" x-cloak class="mt-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2.5 text-xs text-slate-700 grid grid-cols-2 gap-x-4 gap-y-1">
+                    <div><span class="text-slate-500">Kode Aset (codeGA):</span> <span class="font-semibold text-slate-900" x-text="asset?.code"></span></div>
+                    <div><span class="text-slate-500">Merk / Model:</span> <span class="font-semibold text-slate-900" x-text="(asset?.brand || '-') + ' ' + (asset?.model || '')"></span></div>
+                    <div><span class="text-slate-500">Kategori:</span> <span class="font-medium text-slate-800" x-text="asset?.category || '-'"></span></div>
+                    <div><span class="text-slate-500">Status:</span> <span class="font-medium text-slate-800" x-text="asset?.status"></span></div>
                 </div>
             </div>
 
@@ -45,8 +45,8 @@
             <x-textarea label="Description" name="description" required rows="5">{{ old('description', $ticket->description) }}</x-textarea>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Add more photos</label>
-                <input type="file" name="photos[]" multiple accept="image/*" class="w-full text-sm rounded-lg border-gray-300">
+                <label class="block text-sm font-medium text-slate-700 mb-1">Add more photos</label>
+                <input type="file" name="photos[]" multiple accept="image/*" class="w-full text-sm rounded-lg border-slate-300">
             </div>
 
             <div class="flex gap-3">

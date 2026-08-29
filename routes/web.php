@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AssetAssignmentController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetImportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
@@ -73,6 +74,9 @@ Route::middleware('auth')->group(function () {
 
     // Assets - IT only manage, but viewable when creating tickets
     Route::middleware('role:it')->group(function () {
+        Route::get('/assets-import', [AssetImportController::class, 'show'])->name('assets.import');
+        Route::post('/assets-import', [AssetImportController::class, 'store'])->name('assets.import.store');
+        Route::get('/assets-import/template', [AssetImportController::class, 'template'])->name('assets.import.template');
         Route::resource('assets', AssetController::class);
         Route::post('/assets/{asset}/assign', [AssetAssignmentController::class, 'store'])->name('assets.assign');
         Route::post('/assets/{asset}/return', [AssetAssignmentController::class, 'return'])->name('assets.return');

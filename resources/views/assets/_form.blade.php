@@ -7,6 +7,7 @@
     <x-input label="Model" name="model" value="{{ old('model', $asset->model ?? '') }}" />
     <x-input label="Serial Number" name="serial_number" value="{{ old('serial_number', $asset->serial_number ?? '') }}" />
     <x-input label="Location" name="location" value="{{ old('location', $asset->location ?? '') }}" />
+    <x-input label="PIC (Nama Penerima)" name="pic_name" value="{{ old('pic_name', $asset->pic_name ?? '') }}" placeholder="Nama yang menerima/memegang aset ini" />
     <x-select label="Status" name="status" required
         :options="['active' => 'Active', 'in_repair' => 'In Repair', 'retired' => 'Retired']"
         :selected="$asset->status ?? 'active'" />

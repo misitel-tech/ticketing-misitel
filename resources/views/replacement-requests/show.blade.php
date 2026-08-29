@@ -3,18 +3,18 @@
         <div class="lg:col-span-2 space-y-6">
             <x-card title="Request Details">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div><dt class="text-gray-500">Ticket</dt><dd class="font-medium">
+                    <div><dt class="text-slate-500">Ticket</dt><dd class="font-medium">
                         <a href="{{ route('tickets.show', $replacementRequest->ticket) }}" class="text-primary-600 hover:underline">{{ $replacementRequest->ticket->ticket_number }}</a>
                     </dd></div>
-                    <div><dt class="text-gray-500">Asset</dt><dd class="font-medium">{{ $replacementRequest->asset->asset_name }}</dd></div>
-                    <div><dt class="text-gray-500">Requested By</dt><dd class="font-medium">{{ $replacementRequest->requestedBy->name }}</dd></div>
-                    <div><dt class="text-gray-500">Requested At</dt><dd class="font-medium">{{ $replacementRequest->created_at->format('d M Y, H:i') }}</dd></div>
-                    <div><dt class="text-gray-500">Book Value (at request)</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->book_value_at_request ?? 0, 0, ',', '.') }}</dd></div>
-                    <div><dt class="text-gray-500">Vendor Quote</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->vendor_quote_cost ?? 0, 0, ',', '.') }}</dd></div>
+                    <div><dt class="text-slate-500">Asset</dt><dd class="font-medium">{{ $replacementRequest->asset->asset_name }}</dd></div>
+                    <div><dt class="text-slate-500">Requested By</dt><dd class="font-medium">{{ $replacementRequest->requestedBy->name }}</dd></div>
+                    <div><dt class="text-slate-500">Requested At</dt><dd class="font-medium">{{ $replacementRequest->created_at->format('d M Y, H:i') }}</dd></div>
+                    <div><dt class="text-slate-500">Book Value (at request)</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->book_value_at_request ?? 0, 0, ',', '.') }}</dd></div>
+                    <div><dt class="text-slate-500">Vendor Quote</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->vendor_quote_cost ?? 0, 0, ',', '.') }}</dd></div>
                     @if ($replacementRequest->estimated_replacement_cost)
-                        <div><dt class="text-gray-500">Est. Replacement Cost</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->estimated_replacement_cost, 0, ',', '.') }}</dd></div>
+                        <div><dt class="text-slate-500">Est. Replacement Cost</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->estimated_replacement_cost, 0, ',', '.') }}</dd></div>
                     @endif
-                    <div class="sm:col-span-2"><dt class="text-gray-500">Reason</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->reason }}</dd></div>
+                    <div class="sm:col-span-2"><dt class="text-slate-500">Reason</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->reason }}</dd></div>
                 </dl>
             </x-card>
 
@@ -25,7 +25,7 @@
                         {{ $replacementRequest->approvedBy->name }} on {{ $replacementRequest->approved_at->format('d M Y, H:i') }}
                     </p>
                     @if ($replacementRequest->notes)
-                        <p class="text-sm text-gray-500 mt-2">{{ $replacementRequest->notes }}</p>
+                        <p class="text-sm text-slate-500 mt-2">{{ $replacementRequest->notes }}</p>
                     @endif
                 </x-card>
             @endif

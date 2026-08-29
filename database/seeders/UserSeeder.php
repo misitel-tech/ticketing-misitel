@@ -11,7 +11,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'it@company.com'],
+            ['email' => 'it@misitel.com'],
             [
                 'nik' => 'IT001',
                 'name' => 'IT Support',
@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'procurement@company.com'],
+            ['email' => 'procurement@misitel.com'],
             [
                 'nik' => 'PR001',
                 'name' => 'Procurement Staff',
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'user@company.com'],
+            ['email' => 'user@misitel.com'],
             [
                 'nik' => 'EMP001',
                 'name' => 'Regular Employee',

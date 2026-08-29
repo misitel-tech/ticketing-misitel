@@ -1,8 +1,8 @@
 <x-layout title="Replacement Requests">
     <x-card padding="false">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
             <form method="GET" class="flex flex-wrap gap-3">
-                <select name="status" class="rounded-lg border-gray-300 text-sm" onchange="this.form.submit()">
+                <select name="status" class="rounded-lg border-slate-300 text-sm" onchange="this.form.submit()">
                     <option value="">All Status</option>
                     @foreach (\App\Models\ReplacementRequest::STATUSES as $status)
                         <option value="{{ $status }}" @selected(request('status') == $status)>{{ ucfirst($status) }}</option>
@@ -12,7 +12,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
-                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                <thead class="bg-slate-50/80 text-slate-500 text-xs font-semibold uppercase tracking-wide">
                     <tr>
                         <th class="px-5 py-3 text-left">Ticket #</th>
                         <th class="px-5 py-3 text-left">Asset</th>
@@ -23,9 +23,9 @@
                         <th class="px-5 py-3"></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody class="divide-y divide-slate-100">
                     @forelse ($requests as $req)
-                        <tr class="hover:bg-gray-50">
+                        <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="px-5 py-3 font-medium">{{ $req->ticket->ticket_number }}</td>
                             <td class="px-5 py-3">{{ $req->asset->asset_name }}</td>
                             <td class="px-5 py-3">{{ $req->requestedBy->name }}</td>
@@ -37,7 +37,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-5 py-8 text-center text-gray-400">No replacement requests found.</td></tr>
+                        <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">No replacement requests found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

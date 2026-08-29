@@ -1,18 +1,11 @@
 @props(['type' => 'button', 'variant' => 'primary'])
 @php
     $variants = [
-        // Solid blue, clear shadow so it always pops off any background.
         'primary' => 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white shadow-sm shadow-primary-900/10 border border-primary-600',
-
-        // Was plain white-on-white. Now a filled slate chip with a real border
-        // and shadow so it stays visible next to white cards/panels.
-        'secondary' => 'bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 border border-gray-300 shadow-sm',
-
-        'danger' => 'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white shadow-sm shadow-red-900/10 border border-red-600',
-
-        'success' => 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-sm shadow-emerald-900/10 border border-emerald-600',
-
-        'ghost' => 'bg-transparent hover:bg-gray-100 active:bg-gray-200 text-gray-600 border border-transparent',
+        'secondary' => 'bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-ink-700 border border-slate-300 shadow-sm',
+        'danger' => 'bg-danger-600 hover:bg-danger-700 active:bg-danger-800 text-white shadow-sm shadow-danger-900/10 border border-danger-600',
+        'success' => 'bg-success-600 hover:bg-success-700 active:bg-success-800 text-white shadow-sm shadow-success-900/10 border border-success-600',
+        'ghost' => 'bg-transparent hover:bg-slate-100 active:bg-slate-200 text-ink-600 border border-transparent',
     ];
 @endphp
 <button type="{{ $type }}"
