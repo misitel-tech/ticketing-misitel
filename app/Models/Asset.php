@@ -12,11 +12,11 @@ class Asset extends Model
     use HasFactory;
 
     protected $fillable = [
-        'asset_code',
+        'code_ga',
         'asset_name',
         'category',
-        'brand',
-        'model',
+        'ram',
+        'storage',
         'serial_number',
         'location',
         'pic_name',

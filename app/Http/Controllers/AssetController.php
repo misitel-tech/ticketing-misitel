@@ -15,7 +15,7 @@ class AssetController extends Controller
             ->when($request->query('search'), function ($q, $term) {
                 $q->where(function ($sub) use ($term) {
                     $sub->where('asset_name', 'like', "%{$term}%")
-                        ->orWhere('asset_code', 'like', "%{$term}%")
+                        ->orWhere('code_ga', 'like', "%{$term}%")
                         ->orWhere('serial_number', 'like', "%{$term}%")
                         ->orWhere('pic_name', 'like', "%{$term}%");
                 });

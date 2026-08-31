@@ -24,9 +24,9 @@
             <table class="w-full text-sm">
                 <thead class="bg-slate-50/80 text-slate-500 text-xs font-semibold uppercase tracking-wide">
                     <tr>
-                        <th class="px-5 py-3 text-left">Code (codeGA)</th>
-                        <th class="px-5 py-3 text-left">Name</th>
-                        <th class="px-5 py-3 text-left">Brand / Model</th>
+                        <th class="px-5 py-3 text-left">Code GA</th>
+                        <th class="px-5 py-3 text-left">Asset Name</th>
+                        <th class="px-5 py-3 text-left">RAM / Storage</th>
                         <th class="px-5 py-3 text-left">Serial Number</th>
                         <th class="px-5 py-3 text-left">PIC</th>
                         <th class="px-5 py-3 text-left">Location</th>
@@ -41,15 +41,18 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($assets as $asset)
                         <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="px-5 py-3 font-medium text-slate-900">{{ $asset->asset_code }}</td>
+                            <td class="px-5 py-3 font-medium text-slate-900">{{ $asset->code_ga }}</td>
                             <td class="px-5 py-3">
                                 {{ $asset->asset_name }}
                                 <span class="block text-xs text-slate-400">{{ $asset->category ?? '-' }}</span>
                             </td>
+
+                            {{-- RAM & Storage --}}
                             <td class="px-5 py-3">
-                                {{ $asset->brand ?? '-' }}
-                                <span class="block text-xs text-slate-400">{{ $asset->model ?? '' }}</span>
+                                <span class="font-medium text-slate-800">RAM: {{ $asset->ram ?? '-' }}</span>
+                                <span class="block text-xs text-slate-500">Storage: {{ $asset->storage ?? '-' }}</span>
                             </td>
+
                             <td class="px-5 py-3 text-slate-600">{{ $asset->serial_number ?? '-' }}</td>
                             <td class="px-5 py-3">
                                 @if ($asset->pic_name)
@@ -91,7 +94,7 @@
                                     <a href="{{ route('assets.show', $asset) }}" class="text-primary-600 hover:underline">View</a>
                                     <a href="{{ route('assets.edit', $asset) }}" class="text-slate-500 hover:underline">Edit</a>
                                     <form action="{{ route('assets.destroy', $asset) }}" method="POST" class="inline"
-                                        onsubmit="return confirm('Hapus aset {{ $asset->asset_code }} - {{ $asset->asset_name }}? Tindakan ini tidak bisa dibatalkan.');">
+                                        onsubmit="return confirm('Hapus aset {{ $asset->code_ga }} - {{ $asset->asset_name }}? Tindakan ini tidak bisa dibatalkan.');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-red-600 hover:underline">Delete</button>

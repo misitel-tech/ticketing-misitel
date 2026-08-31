@@ -1,10 +1,12 @@
 @php $asset = $asset ?? null; @endphp
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-    <x-input label="Asset Code" name="asset_code" required value="{{ old('asset_code', $asset->asset_code ?? '') }}" />
+    <x-input label="Code GA" name="code_ga" required value="{{ old('code_ga', $asset->code_ga ?? '') }}" />
     <x-input label="Asset Name" name="asset_name" required value="{{ old('asset_name', $asset->asset_name ?? '') }}" />
     <x-input label="Category" name="category" value="{{ old('category', $asset->category ?? '') }}" />
-    <x-input label="Brand" name="brand" value="{{ old('brand', $asset->brand ?? '') }}" />
-    <x-input label="Model" name="model" value="{{ old('model', $asset->model ?? '') }}" />
+        {{-- hardware --}}
+    <x-input label="RAM" name="ram" placeholder="8GB/16GB" value="{{ old('ram', $asset->ram ?? '') }}" />
+    <x-input label="Storage" name="storage" placeholder="250GB/512GB" value="{{ old('storage', $asset->storage ?? '') }}" />
+        {{-- detail lainnya --}}
     <x-input label="Serial Number" name="serial_number" value="{{ old('serial_number', $asset->serial_number ?? '') }}" />
     <x-input label="Location" name="location" value="{{ old('location', $asset->location ?? '') }}" />
     <x-input label="PIC (Nama Penerima)" name="pic_name" value="{{ old('pic_name', $asset->pic_name ?? '') }}" placeholder="Nama yang menerima/memegang aset ini" />

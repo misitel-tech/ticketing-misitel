@@ -1,13 +1,17 @@
-<x-layout title="Asset {{ $asset->asset_code }}">
+<x-layout title="Asset {{ $asset->code_ga }}">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-1 space-y-6">
             <x-card title="Asset Details">
                 <dl class="space-y-3 text-sm">
-                    <div><dt class="text-slate-500">Code (codeGA)</dt><dd class="font-medium">{{ $asset->asset_code }}</dd></div>
-                    <div><dt class="text-slate-500">Name</dt><dd class="font-medium">{{ $asset->asset_name }}</dd></div>
+                    {{-- ASSET --}}
+                    <div><dt class="text-slate-500">Code GA</dt><dd class="font-medium">{{ $asset->code_ga }}</dd></div>
+                    <div><dt class="text-slate-500">Asset Name</dt><dd class="font-medium">{{ $asset->asset_name }}</dd></div>
                     <div><dt class="text-slate-500">Category</dt><dd class="font-medium">{{ $asset->category ?? '-' }}</dd></div>
-                    <div><dt class="text-slate-500">Brand / Model</dt><dd class="font-medium">{{ $asset->brand }} {{ $asset->model }}</dd></div>
+                    {{-- Detail RAM & Storage --}}
+                    <div><dt class="text-slate-500">RAM</dt><dd class="font-medium text-slate-800">{{ $asset->ram ?? '-' }}</dd></div>
+                    <div><dt class="text-slate-500">Storage</dt><dd class="font-medium text-slate-800">{{ $asset->storage ?? '-' }}</dd></div>
                     <div><dt class="text-slate-500">Serial Number</dt><dd class="font-medium">{{ $asset->serial_number ?? '-' }}</dd></div>
+                    {{-- DETAIL --}}
                     <div><dt class="text-slate-500">PIC (Penerima Barang)</dt>
                         <dd class="font-medium">
                             {{ $asset->pic_name ?: '-' }}
@@ -39,7 +43,7 @@
 
             <x-modal id="delete-asset" title="Delete this asset?">
                 <p class="text-sm text-slate-600 mb-5">
-                    You're about to permanently delete <span class="font-medium text-slate-900">{{ $asset->asset_code }} — {{ $asset->asset_name }}</span>.
+                    You're about to permanently delete <span class="font-medium text-slate-900">{{ $asset->code_ga }} — {{ $asset->asset_name }}</span>.
                     This can't be undone, and any linked tickets will keep referencing a deleted asset.
                 </p>
                 <form method="POST" action="{{ route('assets.destroy', $asset) }}" class="flex justify-end gap-3">

@@ -10,13 +10,6 @@ use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
-/**
- * Imports assets from the template downloaded via "Import Excel".
- *
- * Matching is done by asset_code: an existing code is updated in place,
- * a new code creates a new asset. This means the same file can safely be
- * re-uploaded later (e.g. after fixing a typo) without creating duplicates.
- */
 class AssetsImport implements ToCollection, WithHeadingRow
 {
     public int $created = 0;
@@ -32,12 +25,16 @@ class AssetsImport implements ToCollection, WithHeadingRow
             $rowNumber = $index + 2; // +1 for zero-index, +1 for the heading row
             $data = $row->toArray();
 
-            if (blank($data['asset_code'] ?? null) && blank($data['asset_name'] ?? null)) {
+            // Support jika header di Excel menggunakan 'code_ga' ATAU 'asset_code'
+            $codeGa = $data['code_ga'] ?? $data['asset_code'] ?? null;
+            $data['code_ga'] = $codeGa; // Masukkan kembali ke $data agar dibaca validator
+
+            if (blank($codeGa) && blank($data['asset_name'] ?? null)) {
                 continue; // fully empty row, skip silently
             }
 
             $validator = Validator::make($data, [
-                'asset_code' => ['required', 'string', 'max:100'],
+                'code_ga' => ['required', 'string', 'max:100'],
                 'asset_name' => ['required', 'string', 'max:255'],
                 'status' => ['nullable', 'in:active,in_repair,retired'],
                 'purchase_price' => ['nullable', 'numeric', 'min:0'],
@@ -51,12 +48,12 @@ class AssetsImport implements ToCollection, WithHeadingRow
 
             try {
                 $asset = Asset::updateOrCreate(
-                    ['asset_code' => trim($data['asset_code'])],
+                    ['code_ga' => trim($codeGa)],
                     [
                         'asset_name' => $data['asset_name'],
                         'category' => $data['category'] ?? null,
-                        'brand' => $data['brand'] ?? null,
-                        'model' => $data['model'] ?? null,
+                        'ram' => $data['ram'] ?? null,
+                        'storage' => $data['storage'] ?? null,
                         'serial_number' => $data['serial_number'] ?? null,
                         'location' => $data['location'] ?? null,
                         'pic_name' => $data['pic_name'] ?? null,
@@ -76,10 +73,6 @@ class AssetsImport implements ToCollection, WithHeadingRow
         }
     }
 
-    /**
-     * Accepts either an Excel serial date number or a normal date string
-     * (e.g. "2024-01-15", "15/01/2024") and normalizes it to Y-m-d.
-     */
     private function parseDate(mixed $value): ?string
     {
         if (blank($value)) {

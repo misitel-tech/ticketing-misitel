@@ -3,10 +3,10 @@
         <form method="POST" action="{{ route('tickets.update', $ticket) }}" enctype="multipart/form-data" class="space-y-5 max-w-2xl"
             x-data="{
                 assets: {{ Illuminate\Support\Js::from($assets->mapWithKeys(fn ($a) => [$a->id => [
-                    'code' => $a->asset_code,
+                    'code_ga' => $a->code_ga,
                     'name' => $a->asset_name,
-                    'brand' => $a->brand,
-                    'model' => $a->model,
+                    'ram' => $a->ram,
+                    'storage' => $a->storage,
                     'category' => $a->category,
                     'status' => $a->status,
                 ]])) }},
@@ -24,15 +24,17 @@
                     <option value="">-- Select asset (optional) --</option>
                     @foreach ($assets as $asset)
                         <option value="{{ $asset->id }}" @selected(old('asset_id', $ticket->asset_id) == $asset->id)>
-                            {{ $asset->asset_code }} &mdash; {{ $asset->brand ?? 'No Brand' }}{{ $asset->model ? ' ' . $asset->model : '' }} ({{ $asset->asset_name }})
+                            {{ $asset->code_ga }} &mdash; {{ $asset->ram ?? 'RAM' }}{{ $asset->storage ? ' ' . $asset->storage : '' }} ({{ $asset->asset_name }})
+                            {{-- {{ $asset->code_ga }} &mdash; ({{ $asset->asset_name }}) --}}
                         </option>
                     @endforeach
                 </select>
                 @error('asset_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
 
+                {{-- Live preview of the selected asset's codeGA / brand, pulled from the dropdown above --}}
                 <div x-show="asset" x-cloak class="mt-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2.5 text-xs text-slate-700 grid grid-cols-2 gap-x-4 gap-y-1">
-                    <div><span class="text-slate-500">Kode Aset (codeGA):</span> <span class="font-semibold text-slate-900" x-text="asset?.code"></span></div>
-                    <div><span class="text-slate-500">Merk / Model:</span> <span class="font-semibold text-slate-900" x-text="(asset?.brand || '-') + ' ' + (asset?.model || '')"></span></div>
+                    <div><span class="text-slate-500">Code GA:</span> <span class="font-semibold text-slate-900" x-text="asset?.code_ga"></span></div>
+                    <div><span class="text-slate-500">RAM/Storage:</span> <span class="font-semibold text-slate-900" x-text="(asset?.ram || '-') + ' ' + (asset?.storage || '')"></span></div>
                     <div><span class="text-slate-500">Kategori:</span> <span class="font-medium text-slate-800" x-text="asset?.category || '-'"></span></div>
                     <div><span class="text-slate-500">Status:</span> <span class="font-medium text-slate-800" x-text="asset?.status"></span></div>
                 </div>

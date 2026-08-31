@@ -14,11 +14,11 @@ class StoreAssetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'asset_code' => ['required', 'string', 'max:100', 'unique:assets,asset_code'],
+            'code_ga' => ['required', 'string', 'max:100', 'unique:assets,code_ga'],
             'asset_name' => ['required', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:100'],
-            'brand' => ['nullable', 'string', 'max:100'],
-            'model' => ['nullable', 'string', 'max:100'],
+            'ram' => ['nullable', 'string', 'max:100'],
+            'storage' => ['nullable', 'string', 'max:100'],
             'serial_number' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:255'],
             'purchase_date' => ['nullable', 'date'],
