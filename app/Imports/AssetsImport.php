@@ -74,19 +74,42 @@ class AssetsImport implements ToCollection, WithHeadingRow
     }
 
     private function parseDate(mixed $value): ?string
+    // {
+    //     if (blank($value)) {
+    //         return null;
+    //     }
+
+    //     if (is_numeric($value)) {
+    //         return ExcelDate::excelToDateTimeObject((float) $value)->format('Y-m-d');
+    //     }
+
+    //     try {
+    //         return Carbon::parse((string) $value)->format('Y-m-d');
+    //     } catch (\Throwable $e) {
+    //         return null;
+    //     }
+    // }
     {
-        if (blank($value)) {
+        if (blank ($value)) {
             return null;
         }
-
         if (is_numeric($value)) {
-            return ExcelDate::excelToDateTimeObject((float) $value)->format('Y-m-d');
+            return ExcelDate::excelToDateTimeObject((float) $value) ->format('Y-m-d');
         }
-
+        $value = trim((string) $value);
+        $formats = ['d/m/Y', 'd-m-Y', 'Y-m-d', 'd/m/y', 'd-m-y'];
+        foreach ($formats as $format) {
+            try {
+                return carbon::createFromFormat ($format, $value)->format ('Y-m-d');
+            }catch (\Trowable $e){
+                continue;
+            }
+        } 
         try {
-            return Carbon::parse((string) $value)->format('Y-m-d');
-        } catch (\Throwable $e) {
+            return carbon::parse ($value)->format ('Y-m-d');
+        }catch (\Trowable $e){
             return null;
         }
     }
+  
 }
