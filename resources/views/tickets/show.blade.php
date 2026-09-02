@@ -24,7 +24,7 @@
                         <dt class="text-slate-500">Asset</dt>
                         <dd class="font-medium text-slate-800">
                             @if ($ticket->asset)
-                                {{ $ticket->asset->asset_code }} &mdash; {{ $ticket->asset->brand }} {{ $ticket->asset->model }}
+                                {{ $ticket->asset->code_ga }} &mdash; {{ $ticket->asset->ram }} {{ $ticket->asset->storage }}
                                 <span class="block text-xs font-normal text-slate-500">{{ $ticket->asset->asset_name }}</span>
                             @else
                                 -

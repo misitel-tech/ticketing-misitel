@@ -49,8 +49,8 @@
                             <td class="px-5 py-3">{{ $ticket->title }}</td>
                             <td class="px-5 py-3">
                                 @if ($ticket->asset)
-                                    <div class="font-medium text-slate-800">{{ $ticket->asset->asset_code }}</div>
-                                    <div class="text-xs text-slate-500">{{ $ticket->asset->brand }} {{ $ticket->asset->model }}</div>
+                                    <div class="font-medium text-slate-800">{{ $ticket->asset->code_ga }}</div>
+                                    <div class="text-xs text-slate-500">{{ $ticket->asset->ram }} {{ $ticket->asset->storage }}</div>
                                 @else
                                     -
                                 @endif
