@@ -4,6 +4,10 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Used for both the FIRST submission and RESUBMISSION (after "needs_revision")
+ * of the formal replacement request form — filled by the ticket's owner.
+ */
 class StoreReplacementRequestRequest extends FormRequest
 {
     public function authorize(): bool
@@ -14,8 +18,10 @@ class StoreReplacementRequestRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reason' => ['required', 'string', 'max:2000'],
-            'estimated_replacement_cost' => ['nullable', 'numeric', 'min:0'],
+            'purpose' => ['required', 'string', 'max:2000'],
+            'proposed_spec' => ['required', 'string', 'max:2000'],
+            'reference_link' => ['nullable', 'url', 'max:500'],
+            'reference_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
         ];
     }
 }

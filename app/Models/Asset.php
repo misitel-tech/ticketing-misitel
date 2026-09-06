@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -26,6 +27,9 @@ class Asset extends Model
         'warranty_end_date',
         'status',
         'notes',
+        'disposed_at',
+        'disposal_reason',
+        'disposed_by',
     ];
 
     protected function casts(): array
@@ -34,7 +38,18 @@ class Asset extends Model
             'purchase_date' => 'date',
             'warranty_end_date' => 'date',
             'purchase_price' => 'decimal:2',
+            'disposed_at' => 'datetime',
         ];
+    }
+
+    public function disposedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disposed_by');
+    }
+
+    public function isDisposed(): bool
+    {
+        return $this->status === 'retired';
     }
 
     public function tickets(): HasMany

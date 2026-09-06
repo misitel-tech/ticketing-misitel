@@ -2,16 +2,21 @@
 
 namespace App\Services;
 
+use App\Mail\TicketCreatedMail;
+use App\Mail\TicketForwardedToProcurementMail;
+use App\Mail\TicketStatusChangedMail;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class TicketService
 {
     public function createTicket(array $data, User $creator): Ticket
     {
-        return DB::transaction(function () use ($data, $creator) {
+        $ticket = DB::transaction(function () use ($data, $creator) {
             $ticket = Ticket::create([
                 'ticket_number' => TicketNumberGenerator::generate(),
                 'user_id' => $creator->id,
@@ -26,6 +31,10 @@ class TicketService
 
             return $ticket;
         });
+
+        $this->notifyItOfNewTicket($ticket);
+
+        return $ticket;
     }
 
     /**
@@ -33,7 +42,7 @@ class TicketService
      */
     public function transition(Ticket $ticket, string $newStatus, User $actor, ?string $notes = null, array $extra = []): Ticket
     {
-        return DB::transaction(function () use ($ticket, $newStatus, $actor, $notes, $extra) {
+        $ticket = DB::transaction(function () use ($ticket, $newStatus, $actor, $notes, $extra) {
             $oldStatus = $ticket->status;
 
             $ticket->fill(array_merge($extra, ['status' => $newStatus]));
@@ -48,6 +57,16 @@ class TicketService
 
             return $ticket->fresh();
         });
+
+        // Notify the ticket owner about every status change.
+        $this->notifyOwnerOfStatusChange($ticket);
+
+        // Additionally notify all Procurement staff when a ticket is forwarded to them.
+        if ($newStatus === 'waiting_procurement') {
+            $this->notifyProcurementOfNewCase($ticket);
+        }
+
+        return $ticket;
     }
 
     protected function log(Ticket $ticket, ?User $actor, string $action, ?string $oldStatus, ?string $newStatus, ?string $notes = null): TicketLog
@@ -75,5 +94,53 @@ class TicketService
             'closed' => 'Ticket closed by user',
             default => "Status changed from {$old} to {$new}",
         };
+    }
+
+    /**
+     * Email every IT account about a freshly submitted ticket.
+     * Wrapped in try/catch so a mail server hiccup never breaks ticket
+     * creation itself — failures are logged instead of thrown.
+     */
+    protected function notifyItOfNewTicket(Ticket $ticket): void
+    {
+        try {
+            $itUsers = User::where('role', 'it')->where('status_active', true)->get();
+
+            foreach ($itUsers as $itUser) {
+                Mail::to($itUser->email)->send(new TicketCreatedMail($ticket));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to send new-ticket notification email: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Email every Procurement account when a ticket is forwarded to them.
+     */
+    protected function notifyProcurementOfNewCase(Ticket $ticket): void
+    {
+        try {
+            $procurementUsers = User::where('role', 'procurement')->where('status_active', true)->get();
+
+            foreach ($procurementUsers as $procurementUser) {
+                Mail::to($procurementUser->email)->send(new TicketForwardedToProcurementMail($ticket));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to send procurement notification email: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Email the ticket owner whenever their ticket's status changes.
+     */
+    protected function notifyOwnerOfStatusChange(Ticket $ticket): void
+    {
+        try {
+            if ($ticket->user && $ticket->user->email) {
+                Mail::to($ticket->user->email)->send(new TicketStatusChangedMail($ticket));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to send ticket status-change email: ' . $e->getMessage());
+        }
     }
 }

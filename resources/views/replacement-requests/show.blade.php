@@ -1,59 +1,144 @@
 <x-layout title="Replacement Request #{{ $replacementRequest->id }}">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">
-            <x-card title="Request Details">
+
+            <x-card title="Formal Request Details">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div><dt class="text-slate-500">Document Number</dt><dd class="font-medium">{{ $replacementRequest->documentNumber() }}</dd></div>
                     <div><dt class="text-slate-500">Ticket</dt><dd class="font-medium">
                         <a href="{{ route('tickets.show', $replacementRequest->ticket) }}" class="text-primary-600 hover:underline">{{ $replacementRequest->ticket->ticket_number }}</a>
                     </dd></div>
-                    <div><dt class="text-slate-500">Asset</dt><dd class="font-medium">{{ $replacementRequest->asset->asset_name }}</dd></div>
-                    <div><dt class="text-slate-500">Requested By</dt><dd class="font-medium">{{ $replacementRequest->requestedBy->name }}</dd></div>
+                    <div><dt class="text-slate-500">Requested By</dt><dd class="font-medium">{{ $replacementRequest->requestedBy->name }} ({{ $replacementRequest->requestedBy->department }})</dd></div>
+                    <div><dt class="text-slate-500">Old Asset</dt><dd class="font-medium">{{ $replacementRequest->asset->asset_name ?? '-' }}</dd></div>
                     <div><dt class="text-slate-500">Requested At</dt><dd class="font-medium">{{ $replacementRequest->created_at->format('d M Y, H:i') }}</dd></div>
                     <div><dt class="text-slate-500">Book Value (at request)</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->book_value_at_request ?? 0, 0, ',', '.') }}</dd></div>
-                    <div><dt class="text-slate-500">Vendor Quote</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->vendor_quote_cost ?? 0, 0, ',', '.') }}</dd></div>
                     @if ($replacementRequest->estimated_replacement_cost)
                         <div><dt class="text-slate-500">Est. Replacement Cost</dt><dd class="font-medium">Rp {{ number_format($replacementRequest->estimated_replacement_cost, 0, ',', '.') }}</dd></div>
                     @endif
-                    <div class="sm:col-span-2"><dt class="text-slate-500">Reason</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->reason }}</dd></div>
+
+                    <div class="sm:col-span-2"><dt class="text-slate-500">Tujuan / Alasan</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->purpose ?? $replacementRequest->reason }}</dd></div>
+                    <div class="sm:col-span-2"><dt class="text-slate-500">Spesifikasi Diminta</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->proposed_spec }}</dd></div>
+
+                    @if ($replacementRequest->reference_link)
+                        <div class="sm:col-span-2">
+                            <dt class="text-slate-500">Link Referensi</dt>
+                            <dd class="font-medium"><a href="{{ $replacementRequest->reference_link }}" target="_blank" class="text-primary-600 hover:underline break-all">{{ $replacementRequest->reference_link }}</a></dd>
+                        </div>
+                    @endif
                 </dl>
+
+                @if ($replacementRequest->reference_image)
+                    <div class="mt-4">
+                        <p class="text-sm text-slate-500 mb-2">Foto Referensi</p>
+                        <a href="{{ $replacementRequest->referenceImageUrl() }}" target="_blank">
+                            <img src="{{ $replacementRequest->referenceImageUrl() }}" class="w-48 h-48 object-cover rounded-lg border border-slate-200">
+                        </a>
+                    </div>
+                @endif
             </x-card>
 
-            @if ($replacementRequest->approvedBy)
-                <x-card title="Approval">
+            @if ($replacementRequest->itReviewedBy)
+                <x-card title="IT Review">
                     <p class="text-sm">
-                        <span class="font-medium">{{ ucfirst($replacementRequest->status) }}</span> by
-                        {{ $replacementRequest->approvedBy->name }} on {{ $replacementRequest->approved_at->format('d M Y, H:i') }}
+                        <span class="font-medium">{{ $replacementRequest->status === 'needs_revision' ? 'Sent back for revision' : 'Approved' }}</span>
+                        by {{ $replacementRequest->itReviewedBy->name }} on {{ $replacementRequest->it_reviewed_at->format('d M Y, H:i') }}
                     </p>
-                    @if ($replacementRequest->notes)
-                        <p class="text-sm text-slate-500 mt-2">{{ $replacementRequest->notes }}</p>
+                    @if ($replacementRequest->it_review_notes)
+                        <p class="text-sm text-slate-500 mt-2">{{ $replacementRequest->it_review_notes }}</p>
                     @endif
+                </x-card>
+            @endif
+
+            @if (auth()->user()->isIt() && $replacementRequest->status !== 'purchased')
+                <x-card title="Edit Detail Permintaan (IT)">
+                    <p class="text-xs text-slate-500 mb-3">Finalisasi spek/jumlah kalau perlu, dan isi harga (user biasanya tidak tahu harganya). Ini yang dipakai di dokumen PDF.</p>
+                    <form method="POST" action="{{ route('replacement-requests.update-detail', $replacementRequest) }}" class="space-y-3">
+                        @csrf @method('PATCH')
+                        <x-textarea label="Kebutuhan Alat IT" name="proposed_spec" required rows="3">{{ old('proposed_spec', $replacementRequest->proposed_spec) }}</x-textarea>
+                        <div class="grid grid-cols-2 gap-3">
+                            <x-input label="Jumlah" name="jumlah" type="number" min="1" required value="{{ old('jumlah', $replacementRequest->jumlah ?? 1) }}" />
+                            <x-input label="Harga Satuan (Rp)" name="estimated_replacement_cost" type="number" min="0" step="0.01" value="{{ old('estimated_replacement_cost', $replacementRequest->estimated_replacement_cost) }}" />
+                        </div>
+                        <p class="text-xs text-slate-500">Total Harga: <span class="font-medium">Rp {{ number_format($replacementRequest->totalHarga(), 0, ',', '.') }}</span> (jumlah × harga satuan, otomatis)</p>
+                        <x-button type="submit" variant="secondary">Simpan Detail</x-button>
+                    </form>
+                </x-card>
+            @endif
+
+            @if ($replacementRequest->newAsset)
+                <x-card title="New Asset Assigned">
+                    <p class="text-sm">
+                        <a href="{{ route('assets.show', $replacementRequest->newAsset) }}" class="text-primary-600 font-medium hover:underline">
+                            {{ $replacementRequest->newAsset->asset_name }} ({{ $replacementRequest->newAsset->code_ga ?? $replacementRequest->newAsset->asset_code ?? '-' }})
+                        </a>
+                        — assigned to {{ $replacementRequest->requestedBy->name }}
+                        @if ($replacementRequest->confirmedBy)
+                            <br><span class="text-slate-500">Confirmed received by {{ $replacementRequest->confirmedBy->name }} on {{ $replacementRequest->approved_at->format('d M Y, H:i') }}</span>
+                        @endif
+                    </p>
                 </x-card>
             @endif
         </div>
 
         <div class="space-y-6">
             <x-card title="Status">
-                <x-badge :color="$replacementRequest->statusBadgeColor()">{{ ucfirst($replacementRequest->status) }}</x-badge>
+                <x-badge :color="$replacementRequest->statusBadgeColor()">{{ $replacementRequest->statusLabel() }}</x-badge>
 
-                @if ($replacementRequest->status === 'pending' && (auth()->user()->isIt() || auth()->user()->isProcurement()))
+                {{-- IT reviews the spec — final approval, no Procurement stage --}}
+                @if ($replacementRequest->status === 'pending_it_review' && auth()->user()->isIt())
                     <div class="mt-4 space-y-3">
                         <form method="POST" action="{{ route('replacement-requests.approve', $replacementRequest) }}">
                             @csrf @method('PATCH')
                             <x-button type="submit" class="w-full">Approve</x-button>
                         </form>
-                        <form method="POST" action="{{ route('replacement-requests.reject', $replacementRequest) }}">
+                        <form method="POST" action="{{ route('replacement-requests.request-revision', $replacementRequest) }}">
                             @csrf @method('PATCH')
-                            <x-textarea label="Reason for rejection (optional)" name="notes" rows="2" class="mb-2" />
-                            <x-button type="submit" variant="danger" class="w-full">Reject</x-button>
+                            <x-textarea label="Catatan revisi (wajib diisi)" name="it_review_notes" required rows="3" class="mb-2" />
+                            <x-button type="submit" variant="danger" class="w-full">Kirim Balik untuk Revisi</x-button>
                         </form>
                     </div>
+                @elseif ($replacementRequest->status === 'pending_it_review')
+                    <p class="text-sm text-slate-400 mt-4">Waiting for IT to review the requested spec.</p>
                 @endif
 
-                @if ($replacementRequest->status === 'approved' && auth()->user()->isProcurement())
-                    <form method="POST" action="{{ route('replacement-requests.purchased', $replacementRequest) }}" class="mt-4">
-                        @csrf @method('PATCH')
-                        <x-button type="submit" class="w-full">Mark as Purchased</x-button>
-                    </form>
+                @if ($replacementRequest->status === 'needs_revision')
+                    <p class="text-sm text-slate-400 mt-4">Waiting for the requester to resubmit a revised request.</p>
+                @endif
+
+                {{-- Once approved: formal document + wait for physical purchase --}}
+                @if ($replacementRequest->status === 'approved')
+                    <div class="mt-4 space-y-2">
+                        <a href="{{ route('replacement-requests.pdf.preview', $replacementRequest) }}" target="_blank">
+                            <x-button variant="secondary" class="w-full">Preview Form Request (PDF)</x-button>
+                        </a>
+                        <a href="{{ route('replacement-requests.pdf.download', $replacementRequest) }}">
+                            <x-button variant="secondary" class="w-full">Download Form Request (PDF)</x-button>
+                        </a>
+                    </div>
+
+                    @if (auth()->user()->isIt())
+                        <form method="POST" action="{{ route('replacement-requests.confirm-received', $replacementRequest) }}" class="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                            @csrf @method('PATCH')
+                            <x-select label="Konfirmasi Asset Baru Diterima" name="new_asset_id" required
+                                :options="\App\Models\Asset::orderByDesc('id')->limit(50)->pluck('asset_name', 'id')"
+                                placeholder="-- Pilih asset yang sudah didaftarkan --" />
+                            <p class="text-xs text-slate-400">Daftarkan dulu unit baru lewat menu Assets → Add Asset kalau belum ada.</p>
+                            <x-button type="submit" class="w-full">Konfirmasi Diterima & Assign</x-button>
+                        </form>
+                    @else
+                        <p class="text-sm text-slate-400 mt-4">Waiting for IT to confirm the new unit has physically arrived.</p>
+                    @endif
+                @endif
+
+                @if ($replacementRequest->status === 'purchased')
+                    <div class="mt-4 space-y-2">
+                        <a href="{{ route('replacement-requests.pdf.preview', $replacementRequest) }}" target="_blank">
+                            <x-button variant="secondary" class="w-full">Preview Form Request (PDF)</x-button>
+                        </a>
+                        <a href="{{ route('replacement-requests.pdf.download', $replacementRequest) }}">
+                            <x-button variant="secondary" class="w-full">Download Form Request (PDF)</x-button>
+                        </a>
+                    </div>
                 @endif
             </x-card>
         </div>

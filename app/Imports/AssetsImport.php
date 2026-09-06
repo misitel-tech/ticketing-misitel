@@ -36,7 +36,7 @@ class AssetsImport implements ToCollection, WithHeadingRow
             $validator = Validator::make($data, [
                 'code_ga' => ['required', 'string', 'max:100'],
                 'asset_name' => ['required', 'string', 'max:255'],
-                'status' => ['nullable', 'in:active,in_repair,retired'],
+                'status' => ['nullable', 'in:active,in_repair,disposal'],
                 'purchase_price' => ['nullable', 'numeric', 'min:0'],
                 'useful_life_years' => ['nullable', 'integer', 'min:1', 'max:20'],
             ]);
@@ -61,7 +61,8 @@ class AssetsImport implements ToCollection, WithHeadingRow
                         'warranty_end_date' => $this->parseDate($data['warranty_end_date'] ?? null),
                         'purchase_price' => $data['purchase_price'] ?? null,
                         'useful_life_years' => $data['useful_life_years'] ?? 4,
-                        'status' => $data['status'] ?? 'active',
+                        // 'status' => $data['status'] ?? 'active',
+                        'status' => ($data['status'] ?? 'active') === 'disposal' ? 'retired' : $data['status'] ?? 'active',
                         'notes' => $data['notes'] ?? null,
                     ]
                 );
@@ -74,42 +75,19 @@ class AssetsImport implements ToCollection, WithHeadingRow
     }
 
     private function parseDate(mixed $value): ?string
-    // {
-    //     if (blank($value)) {
-    //         return null;
-    //     }
-
-    //     if (is_numeric($value)) {
-    //         return ExcelDate::excelToDateTimeObject((float) $value)->format('Y-m-d');
-    //     }
-
-    //     try {
-    //         return Carbon::parse((string) $value)->format('Y-m-d');
-    //     } catch (\Throwable $e) {
-    //         return null;
-    //     }
-    // }
     {
-        if (blank ($value)) {
+        if (blank($value)) {
             return null;
         }
+
         if (is_numeric($value)) {
-            return ExcelDate::excelToDateTimeObject((float) $value) ->format('Y-m-d');
+            return ExcelDate::excelToDateTimeObject((float) $value)->format('Y-m-d');
         }
-        $value = trim((string) $value);
-        $formats = ['d/m/Y', 'd-m-Y', 'Y-m-d', 'd/m/y', 'd-m-y'];
-        foreach ($formats as $format) {
-            try {
-                return carbon::createFromFormat ($format, $value)->format ('Y-m-d');
-            }catch (\Trowable $e){
-                continue;
-            }
-        } 
+
         try {
-            return carbon::parse ($value)->format ('Y-m-d');
-        }catch (\Trowable $e){
+            return Carbon::parse((string) $value)->format('Y-m-d');
+        } catch (\Throwable $e) {
             return null;
         }
     }
-  
 }

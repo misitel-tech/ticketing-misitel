@@ -39,7 +39,7 @@ class TicketController extends Controller
 
     public function create()
     {
-        $assets = Asset::orderBy('asset_name')->get();
+        $assets = Asset::where('status', '!=', 'retired')->orderBy('asset_name')->get();
 
         return view('tickets.create', compact('assets'));
     }
@@ -77,7 +77,7 @@ class TicketController extends Controller
     public function edit(Ticket $ticket)
     {
         $this->authorizeView($ticket);
-        $assets = Asset::orderBy('asset_name')->get();
+        $assets = Asset::where('status', '!=', 'retired')->orderBy('asset_name')->get();
 
         return view('tickets.edit', compact('ticket', 'assets'));
     }

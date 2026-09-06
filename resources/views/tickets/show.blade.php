@@ -106,16 +106,22 @@
                                 book value: Rp {{ number_format($bookValue, 0, ',', '.') }}.
                                 Consider filing a replacement request instead of continuing repair.
                             </p>
-                            @if (auth()->user()->isIt() || auth()->user()->isProcurement())
+                            @if (auth()->user()->isIt())
                                 @if ($ticket->replacementRequest)
                                     <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-orange-900 font-medium hover:underline">
                                         View existing replacement request →
                                     </a>
                                 @else
-                                    <a href="{{ route('replacement-requests.create', $ticket) }}">
-                                        <x-button variant="secondary">Ajukan Penggantian (Replacement Request)</x-button>
-                                    </a>
+                                    <form method="POST" action="{{ route('tickets.status', $ticket) }}">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="status" value="waiting_replacement_form">
+                                        <x-button type="submit" variant="secondary">Minta User Ajukan Penggantian</x-button>
+                                    </form>
                                 @endif
+                            @elseif ($ticket->replacementRequest)
+                                <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-orange-900 font-medium hover:underline">
+                                    View replacement request →
+                                </a>
                             @endif
                         </div>
                     @endif
@@ -148,7 +154,14 @@
             {{-- IT actions --}}
             @if (auth()->user()->isIt())
                 <x-card title="IT Actions">
-                    @if (in_array($ticket->status, ['open', 'in_progress']))
+                    @if ($ticket->replacementRequest && $ticket->replacementRequest->status === 'approved')
+                        <div class="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+                            <p class="font-medium mb-1">Replacement approved by Procurement</p>
+                            <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="font-medium hover:underline">
+                                Confirm receipt & assign new asset →
+                            </a>
+                        </div>
+                    @elseif (in_array($ticket->status, ['open', 'in_progress']))
                         <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="space-y-4">
                             @csrf @method('PATCH')
 
@@ -156,7 +169,24 @@
                                 <input type="hidden" name="status" value="in_progress">
                                 <x-button type="submit" class="w-full">Start Diagnosis</x-button>
                             @else
-                                @php $assetUnderWarranty = $ticket->asset?->isUnderWarranty(); @endphp
+                                @php
+                                    $assetUnderWarranty = $ticket->asset?->isUnderWarranty();
+                                    $bookValueAtDiagnosis = $ticket->asset?->bookValue();
+                                    $isFullyDepreciated = ! is_null($bookValueAtDiagnosis) && $bookValueAtDiagnosis <= 0;
+                                @endphp
+
+                                @if ($isFullyDepreciated && ! $ticket->replacementRequest)
+                                    <div class="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 mb-4">
+                                        <p class="font-medium">⚠️ This asset's book value is Rp 0 (fully depreciated)</p>
+                                        <p>You can select "Ajukan Request Penggantian" as the decision below instead of repair.</p>
+                                    </div>
+                                @elseif ($ticket->replacementRequest)
+                                    <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 mb-4">
+                                        A replacement request has already been filed for this ticket.
+                                        <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-primary-600 font-medium hover:underline">View it →</a>
+                                    </div>
+                                @endif
+
                                 <div x-data="{ isWarranty: '{{ old('is_warranty', ! is_null($assetUnderWarranty) ? ($assetUnderWarranty ? '1' : '0') : '') }}' }" class="space-y-4">
                                     <div>
                                         <label class="block text-sm font-medium text-slate-700 mb-1">Is it still under warranty? <span class="text-red-500">*</span></label>
@@ -193,6 +223,9 @@
                                                 class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
                                                 <option value="internal_repair">Can be repaired internally</option>
                                                 <option value="waiting_procurement">Send to Procurement / Vendor</option>
+                                                @if ($isFullyDepreciated)
+                                                    <option value="waiting_replacement_form">Ajukan Request Penggantian (Asset fully depreciated)</option>
+                                                @endif
                                             </select>
                                         </template>
 
@@ -207,6 +240,16 @@
                                 </div>
                             @endif
                         </form>
+                    @elseif ($ticket->status === 'waiting_replacement_form')
+                        @if (! $ticket->replacementRequest)
+                            <p class="text-sm text-slate-400">Waiting for the requester to submit the formal replacement request form.</p>
+                        @elseif ($ticket->replacementRequest->status === 'pending_it_review')
+                            <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}">
+                                <x-button class="w-full">Review Submitted Request →</x-button>
+                            </a>
+                        @elseif ($ticket->replacementRequest->status === 'needs_revision')
+                            <p class="text-sm text-slate-400">Waiting for the requester to resubmit a revised request.</p>
+                        @endif
                     @elseif ($ticket->status === 'internal_repair')
                         <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="space-y-4">
                             @csrf @method('PATCH')
@@ -230,7 +273,14 @@
             {{-- Procurement actions --}}
             @if (auth()->user()->isProcurement())
                 <x-card title="Procurement Actions">
-                    @if ($ticket->status === 'waiting_procurement')
+                    @if ($ticket->replacementRequest)
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            This ticket is being handled as an asset replacement, approved directly by IT — no Procurement action needed here.
+                            <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-primary-600 font-medium hover:underline block mt-1">View Details →</a>
+                        </div>
+                    @elseif ($ticket->status === 'waiting_replacement_form')
+                        <p class="text-sm text-slate-400">Waiting for IT/requester to finalize the replacement request.</p>
+                    @elseif ($ticket->status === 'waiting_procurement')
                         <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4">
                             @csrf
                             <x-input label="Vendor Name" name="vendor_name" required />
@@ -258,7 +308,29 @@
             {{-- User confirmation --}}
             @if (auth()->id() === $ticket->user_id)
                 <x-card title="Your Action">
-                    @if ($ticket->status === 'completed')
+                    @if ($ticket->status === 'waiting_replacement_form' && ! $ticket->replacementRequest)
+                        <p class="text-sm text-slate-600 mb-3">IT has determined this asset should be replaced. Please fill out the formal replacement request form.</p>
+                        <a href="{{ route('replacement-requests.create', $ticket) }}">
+                            <x-button class="w-full">Isi Form Permohonan Penggantian</x-button>
+                        </a>
+                    @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'needs_revision')
+                        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 mb-3">
+                            <p class="font-medium mb-1">Permohonan Anda perlu direvisi</p>
+                            <p>{{ $ticket->replacementRequest->it_review_notes }}</p>
+                        </div>
+                        <a href="{{ route('replacement-requests.edit', $ticket->replacementRequest) }}">
+                            <x-button class="w-full">Revisi & Submit Ulang</x-button>
+                        </a>
+                    @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'pending_it_review')
+                        <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sedang diproses.</p>
+                        <x-badge :color="$ticket->replacementRequest->statusBadgeColor()">{{ $ticket->replacementRequest->statusLabel() }}</x-badge>
+                    @elseif ($ticket->replacementRequest && in_array($ticket->replacementRequest->status, ['approved', 'purchased']))
+                        <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sudah disetujui.</p>
+                        <x-badge :color="$ticket->replacementRequest->statusBadgeColor()">{{ $ticket->replacementRequest->statusLabel() }}</x-badge>
+                        <a href="{{ route('replacement-requests.pdf.preview', $ticket->replacementRequest) }}" target="_blank" class="block mt-3">
+                            <x-button variant="secondary" class="w-full">Lihat Form Request (PDF)</x-button>
+                        </a>
+                    @elseif ($ticket->status === 'completed')
                         <form method="POST" action="{{ route('tickets.close', $ticket) }}">
                             @csrf
                             <p class="text-sm text-slate-600 mb-3">IT has marked this ticket as completed. Please confirm it's resolved.</p>

@@ -14,7 +14,7 @@ class UpdateTicketStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', 'in:open,in_progress,internal_repair,waiting_procurement,sent_to_vendor,waiting_vendor,item_returned,completed,closed'],
+            'status' => ['required', 'in:open,in_progress,internal_repair,waiting_replacement_form,waiting_procurement,sent_to_vendor,waiting_vendor,item_returned,completed,closed'],
             'is_warranty' => ['nullable', 'boolean'],
             'diagnosis' => ['nullable', 'string', 'max:5000'],
             'resolution' => ['nullable', 'string', 'max:5000'],

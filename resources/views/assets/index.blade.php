@@ -1,13 +1,21 @@
 <x-layout title="Assets">
     <x-card padding="false">
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('assets.index') }}" class="text-sm font-medium {{ ! request('status') ? 'text-primary-600' : 'text-slate-500 hover:text-slate-700' }}">
+                    In Use
+                </a>
+                <a href="{{ route('assets.index', ['status' => 'retired']) }}" class="text-sm font-medium {{ request('status') === 'retired' ? 'text-primary-600' : 'text-slate-500 hover:text-slate-700' }}">
+                    Disposal ({{ $disposedCount }})
+                </a>
+            </div>
             <form method="GET" class="flex flex-wrap gap-3">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search asset..." class="rounded-lg border-slate-300 text-sm">
                 <select name="status" class="rounded-lg border-slate-300 text-sm">
                     <option value="">All Status</option>
                     <option value="active" @selected(request('status')=='active')>Active</option>
                     <option value="in_repair" @selected(request('status')=='in_repair')>In Repair</option>
-                    <option value="retired" @selected(request('status')=='retired')>Retired</option>
+                    <option value="retired" @selected(request('status')=='retired')>Disposal</option>
                 </select>
                 <x-button type="submit" variant="secondary">Filter</x-button>
             </form>
@@ -85,20 +93,32 @@
                                 {{ ! is_null($asset->bookValue()) ? 'Rp ' . number_format($asset->bookValue(), 0, ',', '.') : '-' }}
                             </td>
                             <td class="px-5 py-3">
-                                <x-badge :color="$asset->status === 'active' ? 'green' : ($asset->status === 'in_repair' ? 'orange' : 'gray')">
-                                    {{ ucwords(str_replace('_',' ',$asset->status)) }}
+                                <x-badge :color="$asset->status === 'active' ? 'green' : ($asset->status === 'in_repair' ? 'orange' : 'red')">
+                                    {{ $asset->status === 'retired' ? 'Disposal' : ucwords(str_replace('_',' ',$asset->status)) }}
                                 </x-badge>
+                                @if ($asset->isDisposed() && $asset->disposed_at)
+                                    <span class="block text-xs text-slate-400 mt-1">{{ $asset->disposed_at->format('d M Y') }}</span>
+                                @endif
                             </td>
                             <td class="px-5 py-3 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('assets.show', $asset) }}" class="text-primary-600 hover:underline">View</a>
                                     <a href="{{ route('assets.edit', $asset) }}" class="text-slate-500 hover:underline">Edit</a>
-                                    <form action="{{ route('assets.destroy', $asset) }}" method="POST" class="inline"
-                                        onsubmit="return confirm('Hapus aset {{ $asset->code_ga }} - {{ $asset->asset_name }}? Tindakan ini tidak bisa dibatalkan.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:underline">Delete</button>
-                                    </form>
+                                    @if ($asset->isDisposed())
+                                        <form action="{{ route('assets.restore', $asset) }}" method="POST" class="inline"
+                                            onsubmit="return confirm('Restore {{ $asset->code_ga }} back to Active?');">
+                                            @csrf
+                                            <button type="submit" class="text-teal-600 hover:underline">Restore</button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('assets.show', $asset) }}#dispose" class="text-orange-600 hover:underline">Dispose</a>
+                                        <form action="{{ route('assets.destroy', $asset) }}" method="POST" class="inline"
+                                            onsubmit="return confirm('Hapus aset {{ $asset->code_ga }} - {{ $asset->asset_name }}? Tindakan ini tidak bisa dibatalkan.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:underline">Delete</button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

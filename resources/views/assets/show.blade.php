@@ -33,7 +33,11 @@
                             @endif
                         </dd>
                     </div>
-                    <div><dt class="text-slate-500">Status</dt><dd><x-badge color="green">{{ ucwords(str_replace('_',' ',$asset->status)) }}</x-badge></dd></div>
+                    <div><dt class="text-slate-500">Status</dt><dd>
+                        <x-badge :color="$asset->status === 'active' ? 'green' : ($asset->status === 'in_repair' ? 'orange' : 'red')">
+                            {{ $asset->status === 'retired' ? 'Disposal' : ucwords(str_replace('_',' ',$asset->status)) }}
+                        </x-badge>
+                    </dd></div>
                 </dl>
                 <div class="flex items-center gap-4 mt-4">
                     <a href="{{ route('assets.edit', $asset) }}" class="text-primary-600 text-sm hover:underline">Edit Asset</a>
@@ -122,6 +126,28 @@
                     </div>
                 </x-card>
             @endif
+
+            <x-card title="Disposal" id="dispose">
+                @if ($asset->isDisposed())
+                    <dl class="space-y-3 text-sm">
+                        <div><dt class="text-slate-500">Disposed On</dt><dd class="font-medium">{{ $asset->disposed_at?->format('d M Y, H:i') ?? '-' }}</dd></div>
+                        <div><dt class="text-slate-500">Disposed By</dt><dd class="font-medium">{{ $asset->disposedBy->name ?? '-' }}</dd></div>
+                        <div><dt class="text-slate-500">Reason</dt><dd class="font-medium whitespace-pre-line">{{ $asset->disposal_reason ?? '-' }}</dd></div>
+                    </dl>
+                    <form method="POST" action="{{ route('assets.restore', $asset) }}" class="mt-4"
+                        onsubmit="return confirm('Restore this asset back to Active status?');">
+                        @csrf
+                        <x-button type="submit" variant="secondary" class="w-full">Restore to Active</x-button>
+                    </form>
+                @else
+                    <p class="text-sm text-slate-500 mb-4">Mark this asset as disposed if it's broken beyond repair or no longer usable outside the normal ticket/replacement flow.</p>
+                    <form method="POST" action="{{ route('assets.dispose', $asset) }}" class="space-y-3">
+                        @csrf
+                        <x-textarea label="Disposal Reason" name="disposal_reason" required rows="3" placeholder="e.g. Rusak berat, biaya perbaikan tidak ekonomis" />
+                        <x-button type="submit" variant="danger" class="w-full">Mark as Disposal</x-button>
+                    </form>
+                @endif
+            </x-card>
         </div>
 
         <x-card title="Ticket History" class="lg:col-span-2" padding="false">
