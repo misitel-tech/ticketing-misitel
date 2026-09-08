@@ -148,7 +148,7 @@
     <table class="sign-table">
         <tr>
             <th colspan="2">Diajukan Oleh</th>
-            <th colspan="2">Mengetahui</th>
+            <th colspan="3">Mengetahui</th>
             <th colspan="2">Disetujui</th>
         </tr>
         <tr>

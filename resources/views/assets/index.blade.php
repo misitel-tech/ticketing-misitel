@@ -41,7 +41,7 @@
                         <th class="px-5 py-3 text-left">Warranty</th>
                         <th class="px-5 py-3 text-right">Purchase Price (Rp)</th>
                         <th class="px-5 py-3 text-center">Useful Life (yrs)</th>
-                        <th class="px-5 py-3 text-right">Book Value (MBV)</th>
+                        <th class="px-5 py-3 text-right">Book Value (NBV)</th>
                         <th class="px-5 py-3 text-left">Status</th>
                         <th class="px-5 py-3"></th>
                     </tr>

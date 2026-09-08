@@ -2,10 +2,10 @@
 
 return [
     // "Mengetahui" column signers
-    'procurement' => 'Nama Procurement',
-    'ga' => 'Nama GA',
+    'procurement' => 'Hilmi',
+    'ga' => 'Saut',
 
     // "Disetujui" column signers
-    'gm' => 'Nama GM',
-    'direktur' => 'Nama Direktur',
+    'gm' => 'Iranto',
+    'direktur' => 'Jhon',
 ];
