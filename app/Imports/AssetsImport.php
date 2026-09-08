@@ -33,6 +33,9 @@ class AssetsImport implements ToCollection, WithHeadingRow
                 continue; // fully empty row, skip silently
             }
 
+            // ↓↓↓ TAMBAHKAN BARIS INI — bersihkan harga SEBELUM divalidasi
+            $data['purchase_price'] = $this->cleanPrice($data['purchase_price'] ?? null);
+
             $validator = Validator::make($data, [
                 'code_ga' => ['required', 'string', 'max:100'],
                 'asset_name' => ['required', 'string', 'max:255'],
@@ -80,14 +83,77 @@ class AssetsImport implements ToCollection, WithHeadingRow
             return null;
         }
 
+        // Excel menyimpan tanggal asli sebagai angka serial
         if (is_numeric($value)) {
             return ExcelDate::excelToDateTimeObject((float) $value)->format('Y-m-d');
         }
 
+        $value = trim((string) $value);
+
+        // Coba format eksplisit dulu (day-first, sesuai format Indonesia).
+        // Carbon::parse() menganggap tanggal dengan slash (/) sebagai
+        // format Amerika (bulan-duluan), jadi harus dipaksa eksplisit.
+        $formats = ['d/m/Y', 'd-m-Y', 'Y-m-d', 'd/m/y', 'd-m-y'];
+
+        foreach ($formats as $format) {
+            try {
+                return Carbon::createFromFormat($format, $value)->format('Y-m-d');
+            } catch (\Throwable $e) {
+                continue;
+            }
+        }
+
+        // Terakhir, coba generic parse untuk format lain
         try {
-            return Carbon::parse((string) $value)->format('Y-m-d');
+            return Carbon::parse($value)->format('Y-m-d');
         } catch (\Throwable $e) {
             return null;
         }
+    }
+    /**
+     * Dipanggil otomatis oleh Laravel Excel SEBELUM validasi jalan.
+     * Di sinilah kita "bersihkan" nilai purchase_price dari format
+     * Rupiah (baik ada "Rp." atau tidak) jadi angka murni.
+     */
+    // public function prepareForValidation($data, $index)
+    // {
+    //     if (isset($data['purchase_price'])) {
+    //         $data['purchase_price'] = $this->cleanPrice($data['purchase_price']);
+    //     }
+
+    //     return $data;
+    // }
+
+    /**
+     * Terima input dalam format APAPUN dan ubah jadi angka murni:
+     * - "Rp.11.150.000"  -> "11150000"
+     * - "Rp 11.150.000"  -> "11150000"
+     * - "11.150.000"     -> "11150000"   (tanpa "Rp", masih ada titik ribuan)
+     * - "11150000"       -> "11150000"   (sudah polos, dibiarkan)
+     * - kosong / null     -> null
+     */
+    private function cleanPrice($value): ?string
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        // Kalau memang sudah angka murni, langsung pakai, tidak perlu diutak-atik
+        if (is_numeric($value)) {
+            return (string) $value;
+        }
+
+        $value = (string) $value;
+
+        // Buang semua karakter selain digit, titik, dan koma
+        // (otomatis membuang "Rp", "Rp.", spasi, dll — apapun bentuknya)
+        $cleaned = preg_replace('/[^\d,.]/', '', $value);
+
+        // Format Indonesia: titik = pemisah ribuan (buang semua titik),
+        // koma = desimal (ganti jadi titik biar PHP paham sebagai desimal)
+        $cleaned = str_replace('.', '', $cleaned);
+        $cleaned = str_replace(',', '.', $cleaned);
+
+        return $cleaned === '' ? null : $cleaned;
     }
 }
