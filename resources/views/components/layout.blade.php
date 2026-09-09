@@ -56,6 +56,10 @@
                             <x-icon name="users" :class="request()->routeIs('users.*') ? $iconActive : $iconInactive" />
                             Manage Users
                         </a>
+                        <a href="{{ route('settings.replacement-signers.edit') }}" class="{{ request()->routeIs('settings.replacement-signers.*') ? $active : $inactive }}">
+                            <x-icon name="pencil" :class="request()->routeIs('settings.replacement-signers.*') ? $iconActive : $iconInactive" />
+                            Nama Penandatangan
+                        </a>
                     @endif
 
                     @if (in_array($role, ['it', 'procurement']))

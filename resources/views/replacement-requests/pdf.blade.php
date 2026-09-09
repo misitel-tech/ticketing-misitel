@@ -52,8 +52,7 @@
     <table class="header-table">
         <tr>
             <td>
-                {{-- <div class="logo-box">MSL</div> --}}
-                <img src="{{ public_path('images/logo_misitel.png') }}" style="width: 46px; height: 46px; object-fit: cover;">
+                <div class="logo-box">MSL</div>
                 <div class="brand-name">PT MISITEL</div>
             </td>
         </tr>
@@ -143,47 +142,50 @@
 
     {{-- Signatures --}}
     @php
-        $signers = config('replacement_signers');
+        $mengetahui = $replacementRequest->requires_signature ? \App\Models\ReplacementSigner::group('mengetahui') : collect();
+        $disetujui = $replacementRequest->requires_signature ? \App\Models\ReplacementSigner::group('disetujui') : collect();
+        $totalCols = 2 + $mengetahui->count() + $disetujui->count();
+        $colWidth = round(100 / max($totalCols, 1), 2);
     @endphp
     <table class="sign-table">
         <tr>
             <th colspan="2">Diajukan Oleh</th>
-            <th colspan="3">Mengetahui</th>
-            <th colspan="2">Disetujui</th>
+            @if ($mengetahui->count())
+                <th colspan="{{ $mengetahui->count() }}">Mengetahui</th>
+            @endif
+            @if ($disetujui->count())
+                <th colspan="{{ $disetujui->count() }}">Disetujui</th>
+            @endif
         </tr>
         <tr>
-            <td class="sign-space"></td>
-            <td class="sign-space"></td>
-            <td class="sign-space"></td>
-            <td class="sign-space"></td>
-            <td class="sign-space"></td>
-            <td class="sign-space"></td>
+            <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+            <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+            @foreach ($mengetahui as $signer)
+                <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+            @endforeach
+            @foreach ($disetujui as $signer)
+                <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+            @endforeach
         </tr>
         <tr>
-            <td>
+            <td style="width: {{ $colWidth }}%;">
                 <p class="sign-name">{{ $replacementRequest->requestedBy->name }}</p>
                 <p class="sign-role">User</p>
             </td>
-            <td>
-                <p class="sign-name">{{ $replacementRequest->itReviewedBy->name ?? '-' }}</p>
+            <td style="width: {{ $colWidth }}%;">
+                <p class="sign-name">{{ $replacementRequest->it_signer_name ?: ($replacementRequest->itReviewedBy->name ?? '-') }}</p>
                 <p class="sign-role">IT</p>
             </td>
-            <td>
-                <p class="sign-name">{{ $signers['procurement'] }}</p>
-                <p class="sign-role">Procurement</p>
-            </td>
-            <td>
-                <p class="sign-name">{{ $signers['ga'] }}</p>
-                <p class="sign-role">GA</p>
-            </td>
-            <td>
-                <p class="sign-name">{{ $signers['gm'] }}</p>
-                <p class="sign-role">GM</p>
-            </td>
-            <td>
-                <p class="sign-name">{{ $signers['direktur'] }}</p>
-                <p class="sign-role">Direktur</p>
-            </td>
+            @foreach ($mengetahui as $signer)
+                <td style="width: {{ $colWidth }}%;">
+                    <p class="sign-name">{{ $signer->name }}</p>
+                </td>
+            @endforeach
+            @foreach ($disetujui as $signer)
+                <td style="width: {{ $colWidth }}%;">
+                    <p class="sign-name">{{ $signer->name }}</p>
+                </td>
+            @endforeach
         </tr>
     </table>
 

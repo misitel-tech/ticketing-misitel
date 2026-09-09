@@ -25,11 +25,11 @@
                 <div class="grid grid-cols-2 gap-4 mb-6 text-sm border-b border-slate-200 pb-6">
                     <div>
                         <p class="text-slate-500">Nama Pemohon</p>
-                        <p class="font-medium text-slate-800">{{ auth()->user()->name }}</p>
+                        <p class="font-medium text-slate-800">{{ $ticket->user->name }}</p>
                     </div>
                     <div>
                         <p class="text-slate-500">Departemen</p>
-                        <p class="font-medium text-slate-800">{{ auth()->user()->department ?? '-' }} / {{ auth()->user()->division ?? '-' }}</p>
+                        <p class="font-medium text-slate-800">{{ $ticket->user->department ?? '-' }} / {{ $ticket->user->division ?? '-' }}</p>
                     </div>
                     <div>
                         <p class="text-slate-500">Aset Lama</p>
@@ -39,15 +39,36 @@
                         <p class="text-slate-500">Tanggal Pengajuan</p>
                         <p class="font-medium text-slate-800">{{ now()->format('d M Y') }}</p>
                     </div>
+                    <div>
+                        <p class="text-slate-500">Diisi oleh (IT)</p>
+                        <p class="font-medium text-slate-800">{{ auth()->user()->name }}</p>
+                    </div>
                 </div>
 
                 <form method="POST" action="{{ route('replacement-requests.store', $ticket) }}" enctype="multipart/form-data" class="space-y-5">
                     @csrf
 
+                    <div class="grid grid-cols-2 gap-4">
+                        <x-select label="Jenis Permintaan" name="request_type" required
+                            :options="['laptop' => 'Laptop', 'barang' => 'Barang Lainnya (Keyboard, RAM, dll)']"
+                            selected="laptop" />
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5">Perlu Tanda Tangan Approval?</label>
+                            <label class="flex items-center gap-2 mt-2.5 text-sm text-slate-700">
+                                <input type="checkbox" name="requires_signature" value="1"
+                                    {{ old('requires_signature', true) ? 'checked' : '' }}
+                                    class="rounded border-slate-300 text-primary-600 focus:ring-primary-500">
+                                Ya, perlu tanda tangan/approval di dokumen
+                            </label>
+                            <p class="text-xs text-slate-400 mt-1">Uncheck kalau ini permintaan barang kecil yang tidak perlu approval berjenjang.</p>
+                        </div>
+                    </div>
+
                     <x-textarea label="Tujuan / Alasan Permohonan" name="purpose" required rows="3"
                         placeholder="Jelaskan mengapa aset ini perlu diganti">{{ old('purpose') }}</x-textarea>
 
-                    <x-textarea label="Spesifikasi Laptop yang Diinginkan" name="proposed_spec" required rows="4"
+                    <x-textarea label="Spesifikasi / Kebutuhan Alat IT" name="proposed_spec" required rows="4"
                         placeholder="Contoh: Lenovo ThinkPad E14, RAM 16GB, SSD 512GB, Processor Intel Core i5">{{ old('proposed_spec') }}</x-textarea>
 
                     <div>

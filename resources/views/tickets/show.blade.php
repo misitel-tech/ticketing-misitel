@@ -242,7 +242,10 @@
                         </form>
                     @elseif ($ticket->status === 'waiting_replacement_form')
                         @if (! $ticket->replacementRequest)
-                            <p class="text-sm text-slate-400">Waiting for the requester to submit the formal replacement request form.</p>
+                            <p class="text-sm text-slate-600 mb-3">Isi form permohonan penggantian ini langsung — begitu disubmit, otomatis approved & dokumen PDF siap dibuat.</p>
+                            <a href="{{ route('replacement-requests.create', $ticket) }}">
+                                <x-button class="w-full">Isi Form Permohonan Penggantian</x-button>
+                            </a>
                         @elseif ($ticket->replacementRequest->status === 'pending_it_review')
                             <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}">
                                 <x-button class="w-full">Review Submitted Request →</x-button>
@@ -309,18 +312,12 @@
             @if (auth()->id() === $ticket->user_id)
                 <x-card title="Your Action">
                     @if ($ticket->status === 'waiting_replacement_form' && ! $ticket->replacementRequest)
-                        <p class="text-sm text-slate-600 mb-3">IT has determined this asset should be replaced. Please fill out the formal replacement request form.</p>
-                        <a href="{{ route('replacement-requests.create', $ticket) }}">
-                            <x-button class="w-full">Isi Form Permohonan Penggantian</x-button>
-                        </a>
+                        <p class="text-sm text-slate-400">IT sedang menyiapkan dokumen permohonan penggantian aset Anda.</p>
                     @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'needs_revision')
                         <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 mb-3">
-                            <p class="font-medium mb-1">Permohonan Anda perlu direvisi</p>
+                            <p class="font-medium mb-1">Permohonan perlu direvisi</p>
                             <p>{{ $ticket->replacementRequest->it_review_notes }}</p>
                         </div>
-                        <a href="{{ route('replacement-requests.edit', $ticket->replacementRequest) }}">
-                            <x-button class="w-full">Revisi & Submit Ulang</x-button>
-                        </a>
                     @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'pending_it_review')
                         <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sedang diproses.</p>
                         <x-badge :color="$ticket->replacementRequest->statusBadgeColor()">{{ $ticket->replacementRequest->statusLabel() }}</x-badge>

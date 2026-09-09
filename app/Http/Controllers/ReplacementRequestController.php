@@ -28,12 +28,13 @@ class ReplacementRequestController extends Controller
     }
 
     /**
-     * The formal request form — filled by the TICKET OWNER, reachable once
-     * IT has moved the ticket to 'waiting_replacement_form'.
+     * The formal request form — filled directly by IT (per updated flow),
+     * reachable once IT has moved the ticket to 'waiting_replacement_form'.
+     * Submitting is final: it's auto-approved immediately (see store()).
      */
     public function create(Ticket $ticket)
     {
-        abort_unless(auth()->id() === $ticket->user_id, 403, 'Only the ticket owner can submit this form.');
+        abort_unless(auth()->user()->isIt(), 403, 'Only IT can fill out this form.');
         abort_unless($ticket->status === 'waiting_replacement_form', 400, 'This ticket is not waiting for a replacement request form.');
         abort_if($ticket->replacementRequest, 400, 'A request has already been submitted for this ticket.');
 
@@ -42,10 +43,11 @@ class ReplacementRequestController extends Controller
 
     public function store(StoreReplacementRequestRequest $request, Ticket $ticket)
     {
-        abort_unless(auth()->id() === $ticket->user_id, 403, 'Only the ticket owner can submit this form.');
+        abort_unless(auth()->user()->isIt(), 403, 'Only IT can fill out this form.');
         abort_unless($ticket->status === 'waiting_replacement_form', 400, 'This ticket is not waiting for a replacement request form.');
 
         $data = $request->validated();
+        $data['requires_signature'] = $request->boolean('requires_signature');
 
         if ($request->hasFile('reference_image')) {
             $data['reference_image'] = $request->file('reference_image')->store('replacement-requests', 'public');
@@ -54,14 +56,23 @@ class ReplacementRequestController extends Controller
         ReplacementRequest::create(array_merge($data, [
             'ticket_id' => $ticket->id,
             'asset_id' => $ticket->asset_id,
-            'requested_by' => auth()->id(),
+            'requested_by' => $ticket->user_id,
             'book_value_at_request' => $ticket->asset?->bookValue(),
             'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
-            'status' => 'pending_it_review',
+            'status' => 'approved',
+            'it_reviewed_by' => auth()->id(),
+            'it_reviewed_at' => now(),
         ]));
 
+        $this->ticketService->transition(
+            $ticket,
+            'waiting_procurement',
+            auth()->user(),
+            'Replacement request filled & approved by IT. Waiting for physical purchase.'
+        );
+
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Replacement request submitted. IT will review the spec.');
+            ->with('success', 'Replacement request submitted & approved. You can now preview/download the formal request document.');
     }
 
     /**
@@ -179,20 +190,6 @@ class ReplacementRequestController extends Controller
             'notes' => 'Auto-assigned via Replacement Request #' . $replacementRequest->id,
         ]);
 
-        // The OLD asset is now superseded — automatically move it to
-        // disposal so it stops showing up as an in-use item, while its
-        // full ticket/assignment history stays intact on the same row.
-        $oldAsset = $replacementRequest->asset;
-        if ($oldAsset && ! $oldAsset->isDisposed()) {
-            $oldAsset->currentAssignment?->update(['returned_at' => now()]);
-            $oldAsset->update([
-                'status' => 'retired',
-                'disposed_at' => now(),
-                'disposal_reason' => 'Replaced via Replacement Request #' . $replacementRequest->id . ' (' . $replacementRequest->documentNumber() . ')',
-                'disposed_by' => auth()->id(),
-            ]);
-        }
-
         $this->ticketService->transition(
             $replacementRequest->ticket,
             'completed',
@@ -218,6 +215,7 @@ class ReplacementRequestController extends Controller
             'proposed_spec' => ['required', 'string', 'max:2000'],
             'jumlah' => ['required', 'integer', 'min:1'],
             'estimated_replacement_cost' => ['nullable', 'numeric', 'min:0'],
+            'document_number' => ['nullable', 'string', 'max:100'],
         ]);
 
         $replacementRequest->update($data);

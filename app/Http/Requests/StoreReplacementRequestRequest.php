@@ -18,6 +18,8 @@ class StoreReplacementRequestRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'request_type' => ['required', 'in:laptop,barang'],
+            'requires_signature' => ['nullable', 'boolean'],
             'purpose' => ['required', 'string', 'max:2000'],
             'proposed_spec' => ['required', 'string', 'max:2000'],
             'reference_link' => ['nullable', 'url', 'max:500'],

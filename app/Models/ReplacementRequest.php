@@ -22,11 +22,14 @@ class ReplacementRequest extends Model
         'ticket_id',
         'asset_id',
         'new_asset_id',
+        'request_type',
+        'requires_signature',
         'requested_by',
         'reason',
         'purpose',
         'proposed_spec',
         'jumlah',
+        'document_number',
         'reference_image',
         'reference_link',
         'book_value_at_request',
@@ -45,6 +48,7 @@ class ReplacementRequest extends Model
     {
         return [
             'jumlah' => 'integer',
+            'requires_signature' => 'boolean',
             'book_value_at_request' => 'decimal:2',
             'vendor_quote_cost' => 'decimal:2',
             'estimated_replacement_cost' => 'decimal:2',
@@ -137,8 +141,16 @@ class ReplacementRequest extends Model
      * roman-numeral month / year, following the company's existing
      * paper form numbering convention.
      */
+    /**
+     * Manually entered by IT (see updateDetail()) if set; otherwise
+     * falls back to the auto-generated "FR/{id}/{dept}/MST/{roman}/{year}" pattern.
+     */
     public function documentNumber(): string
     {
+        if ($this->document_number) {
+            return $this->document_number;
+        }
+
         $deptCode = strtoupper(substr($this->requestedBy->department ?? 'GA', 0, 3));
         $romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
         $roman = $romanMonths[$this->created_at->month - 1];

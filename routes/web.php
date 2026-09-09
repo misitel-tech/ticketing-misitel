@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReplacementRequestController;
+use App\Http\Controllers\ReplacementSignerController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorProcessController;
@@ -78,8 +79,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/assets-import', [AssetImportController::class, 'store'])->name('assets.import.store');
         Route::get('/assets-import/template', [AssetImportController::class, 'template'])->name('assets.import.template');
         Route::resource('assets', AssetController::class);
-        Route::post('/assets/{asset}/dispose', [AssetController::class, 'dispose'])->name('assets.dispose');
-        Route::post('/assets/{asset}/restore', [AssetController::class, 'restore'])->name('assets.restore');
         Route::post('/assets/{asset}/assign', [AssetAssignmentController::class, 'store'])->name('assets.assign');
         Route::post('/assets/{asset}/return', [AssetAssignmentController::class, 'return'])->name('assets.return');
     });
@@ -93,6 +92,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/replacement-requests/{replacementRequest}/edit', [ReplacementRequestController::class, 'edit'])->name('replacement-requests.edit');
     Route::put('/replacement-requests/{replacementRequest}', [ReplacementRequestController::class, 'update'])->name('replacement-requests.update');
     Route::get('/replacement-requests/{replacementRequest}/pdf/preview', [ReplacementRequestController::class, 'previewPdf'])->name('replacement-requests.pdf.preview');
+    Route::get('/settings/replacement-signers', [ReplacementSignerController::class, 'edit'])->name('settings.replacement-signers.edit');
+    Route::patch('/settings/replacement-signers', [ReplacementSignerController::class, 'update'])->name('settings.replacement-signers.update');
     Route::get('/replacement-requests/{replacementRequest}/pdf/download', [ReplacementRequestController::class, 'downloadPdf'])->name('replacement-requests.pdf.download');
 
     Route::middleware('role:it,procurement')->prefix('replacement-requests')->name('replacement-requests.')->group(function () {
