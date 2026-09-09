@@ -162,45 +162,29 @@ class ReplacementRequestController extends Controller
     }
 
     /**
-     * IT confirms the physical new laptop has arrived, links it to an
-     * already-registered Asset record, auto-assigns it to the requester,
-     * and marks the ticket completed.
+     * IT confirms the physical new item has been received and handed over to user.
+     * Simple confirmation without linking to a specific asset record.
      */
     public function confirmReceived(Request $request, ReplacementRequest $replacementRequest)
     {
         abort_unless(auth()->user()->isIt(), 403);
         abort_unless($replacementRequest->status === 'approved', 400);
 
-        $request->validate([
-            'new_asset_id' => ['required', 'exists:assets,id'],
-        ]);
-
         $replacementRequest->update([
-            'new_asset_id' => $request->input('new_asset_id'),
             'status' => 'purchased',
             'approved_by' => auth()->id(),
             'approved_at' => now(),
-        ]);
-
-        $asset = Asset::findOrFail($request->input('new_asset_id'));
-        $asset->currentAssignment?->update(['returned_at' => now()]);
-        $asset->assignments()->create([
-            'user_id' => $replacementRequest->ticket->user_id,
-            'assigned_by' => auth()->id(),
-            'assigned_at' => now(),
-            'condition_out' => 'New replacement unit',
-            'notes' => 'Auto-assigned via Replacement Request #' . $replacementRequest->id,
         ]);
 
         $this->ticketService->transition(
             $replacementRequest->ticket,
             'completed',
             auth()->user(),
-            'New asset received and assigned. Ticket resolved via replacement.'
+            'New item received and handed over to user. Ticket resolved via replacement.'
         );
 
         return redirect()->route('tickets.show', $replacementRequest->ticket)
-            ->with('success', 'New asset linked and assigned. Ticket marked completed.');
+            ->with('success', 'Replacement confirmed as received. Ticket marked completed.');
     }
 
     /**

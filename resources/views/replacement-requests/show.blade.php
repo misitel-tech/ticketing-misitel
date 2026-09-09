@@ -67,15 +67,12 @@
                 </x-card>
             @endif
 
-            @if ($replacementRequest->newAsset)
-                <x-card title="New Asset Assigned">
-                    <p class="text-sm">
-                        <a href="{{ route('assets.show', $replacementRequest->newAsset) }}" class="text-primary-600 font-medium hover:underline">
-                            {{ $replacementRequest->newAsset->asset_name }} ({{ $replacementRequest->newAsset->code_ga ?? $replacementRequest->newAsset->asset_code ?? '-' }})
-                        </a>
-                        — assigned to {{ $replacementRequest->requestedBy->name }}
+            @if ($replacementRequest->status === 'purchased')
+                <x-card title="Replacement Completed">
+                    <p class="text-sm text-slate-600">
+                        New item confirmed received and handed over to {{ $replacementRequest->requestedBy->name }}
                         @if ($replacementRequest->confirmedBy)
-                            <br><span class="text-slate-500">Confirmed received by {{ $replacementRequest->confirmedBy->name }} on {{ $replacementRequest->approved_at->format('d M Y, H:i') }}</span>
+                            <br><span class="text-slate-500">Confirmed by {{ $replacementRequest->confirmedBy->name }} on {{ $replacementRequest->approved_at->format('d M Y, H:i') }}</span>
                         @endif
                     </p>
                 </x-card>
@@ -119,13 +116,10 @@
                     </div>
 
                     @if (auth()->user()->isIt())
-                        <form method="POST" action="{{ route('replacement-requests.confirm-received', $replacementRequest) }}" class="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                        <form method="POST" action="{{ route('replacement-requests.confirm-received', $replacementRequest) }}" class="mt-4 border-t border-slate-200 pt-4">
                             @csrf @method('PATCH')
-                            <x-select label="Konfirmasi Asset Baru Diterima" name="new_asset_id" required
-                                :options="\App\Models\Asset::orderByDesc('id')->limit(50)->pluck('asset_name', 'id')"
-                                placeholder="-- Pilih asset yang sudah didaftarkan --" />
-                            <p class="text-xs text-slate-400">Daftarkan dulu unit baru lewat menu Assets → Add Asset kalau belum ada.</p>
-                            <x-button type="submit" class="w-full">Konfirmasi Diterima & Assign</x-button>
+                            <p class="text-sm text-slate-600 mb-3">Konfirmasi bahwa barang pengganti sudah diterima dan diserahkan ke user.</p>
+                            <x-button type="submit" class="w-full">Barang Telah Diterima</x-button>
                         </form>
                     @else
                         <p class="text-sm text-slate-400 mt-4">Waiting for IT to confirm the new unit has physically arrived.</p>

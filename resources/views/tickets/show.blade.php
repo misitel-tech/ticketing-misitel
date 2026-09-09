@@ -171,16 +171,9 @@
                             @else
                                 @php
                                     $assetUnderWarranty = $ticket->asset?->isUnderWarranty();
-                                    $bookValueAtDiagnosis = $ticket->asset?->bookValue();
-                                    $isFullyDepreciated = ! is_null($bookValueAtDiagnosis) && $bookValueAtDiagnosis <= 0;
                                 @endphp
 
-                                @if ($isFullyDepreciated && ! $ticket->replacementRequest)
-                                    <div class="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 mb-4">
-                                        <p class="font-medium">⚠️ This asset's book value is Rp 0 (fully depreciated)</p>
-                                        <p>You can select "Ajukan Request Penggantian" as the decision below instead of repair.</p>
-                                    </div>
-                                @elseif ($ticket->replacementRequest)
+                                @if ($ticket->replacementRequest)
                                     <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 mb-4">
                                         A replacement request has already been filed for this ticket.
                                         <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-primary-600 font-medium hover:underline">View it →</a>
@@ -223,9 +216,7 @@
                                                 class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
                                                 <option value="internal_repair">Can be repaired internally</option>
                                                 <option value="waiting_procurement">Send to Procurement / Vendor</option>
-                                                @if ($isFullyDepreciated)
-                                                    <option value="waiting_replacement_form">Ajukan Request Penggantian (Asset fully depreciated)</option>
-                                                @endif
+                                                <option value="waiting_replacement_form">Ajukan Request Penggantian</option>
                                             </select>
                                         </template>
 
