@@ -3,47 +3,64 @@
 <head>
     <meta charset="utf-8">
     <style>
-        @page { margin: 30px 35px; }
-        body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #1e293b; }
+        :root {
+            /* PDF Layout Variables */
+            --pdf-margin-vertical: 2rem;
+            --pdf-margin-horizontal: 2.2rem;
+            --signature-space-height: 3.4375rem;
+            --reference-image-size: 2.8125rem;
+            
+            /* Color Variables */
+            --primary-blue: #1d4ed8;
+            --text-dark: #1e293b;
+            --text-medium: #475569;
+            --border-color: #94a3b8;
+            --table-header-bg: #e2e8f0;
+        }
+        
+        @page { margin: var(--pdf-margin-vertical) var(--pdf-margin-horizontal); }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 0.6875rem; color: var(--text-dark); line-height: 1.4; }
         table { border-collapse: collapse; width: 100%; }
 
         .header-table td { vertical-align: middle; padding: 0; text-align: center; }
         .logo-box {
-            width: 46px; height: 46px; background: #1d4ed8; color: #ffffff;
-            text-align: center; vertical-align: middle; font-weight: bold; font-size: 13px;
-            border-radius: 6px; margin: 0 auto;
+            width: 2.875rem; height: 2.875rem; background: var(--primary-blue); color: #ffffff;
+            text-align: center; vertical-align: middle; font-weight: bold; font-size: 0.8125rem;
+            border-radius: 0.375rem; margin: 0 auto;
         }
-        .brand-name { font-weight: bold; font-size: 13px; color: #1d4ed8; padding-top: 6px; }
+        .brand-name { font-weight: bold; font-size: 0.8125rem; color: var(--primary-blue); padding-top: 0.375rem; }
 
-        .form-title { text-align: center; margin-top: 6px; margin-bottom: 4px; }
-        .form-title h1 { font-size: 15px; margin: 0; letter-spacing: 1px; }
-        .form-title p { font-size: 10px; margin: 2px 0 0; color: #475569; }
+        .form-title { text-align: center; margin-top: 0.375rem; margin-bottom: 0.25rem; }
+        .form-title h1 { font-size: 0.9375rem; margin: 0; letter-spacing: 0.0625rem; }
+        .form-title p { font-size: 0.625rem; margin: 0.125rem 0 0; color: #475569; }
 
-        .meta-table { border: 1px solid #1e293b; margin-top: 14px; }
-        .meta-table td { border: none; padding: 4px 8px; font-size: 10.5px; }
-        .meta-label { width: 110px; font-weight: bold; }
+        .meta-table { border: 1px solid var(--text-dark); margin-top: 0.875rem; }
+        .meta-table td { border: none; padding: 0.25rem 0.5rem; font-size: 0.65625rem; }
+        .meta-label { width: 6.875rem; font-weight: bold; }
 
         .section-title {
-            background: #1d4ed8; color: #ffffff; font-weight: bold; font-size: 10.5px;
-            padding: 4px 8px; margin-top: 14px;
+            background: var(--primary-blue); color: #ffffff; font-weight: bold; font-size: 0.65625rem;
+            padding: 0.25rem 0.5rem; margin-top: 0.875rem;
         }
 
-        .detail-table { border: 1px solid #1e293b; margin-top: 0; }
+        .detail-table { border: 1px solid var(--text-dark); margin-top: 0; }
         .detail-table th, .detail-table td {
-            border: 1px solid #94a3b8; padding: 5px 6px; font-size: 10px; text-align: left;
+            border: 1px solid var(--border-color); padding: 0.3125rem 0.375rem; font-size: 0.625rem; text-align: left;
         }
-        .detail-table th { background: #e2e8f0; text-align: center; font-size: 10px; }
+        .detail-table th { background: var(--table-header-bg); text-align: center; font-size: 0.625rem; }
         .detail-table td.center { text-align: center; }
         .detail-table td.right { text-align: right; }
 
-        .sign-table { margin-top: 30px; border: 1px solid #1e293b; }
+        .sign-table { margin-top: 1.875rem; border: 1px solid var(--text-dark); }
         .sign-table th, .sign-table td {
-            border: 1px solid #94a3b8; text-align: center; font-size: 10px; padding: 5px 4px;
+            border: 1px solid var(--border-color); text-align: center; font-size: 0.625rem; padding: 0.3125rem 0.25rem;
         }
-        .sign-table th { background: #e2e8f0; font-size: 10.5px; }
-        .sign-space { height: 55px; }
-        .sign-role { color: #64748b; font-size: 8.5px; }
-        .sign-name { font-weight: bold; padding-top: 2px; }
+        .sign-table th { background: var(--table-header-bg); font-size: 0.65625rem; }
+        .sign-space { height: var(--signature-space-height); }
+        .sign-name { font-weight: bold; padding-top: 0.125rem; }
+        
+        /* Utility class for dynamic column widths */
+        .dynamic-col { width: var(--col-width); }
     </style>
 </head>
 <body>
@@ -52,7 +69,8 @@
     <table class="header-table">
         <tr>
             <td>
-                <div class="logo-box">MSL</div>
+                {{-- <div class="logo-box">MSL</div> --}}
+                <img src="{{ public_path('images/logo_misitel.png')}}" style="height: 64px; width: auto; margin: 0 auto; display:block">
                 <div class="brand-name">PT MISITEL</div>
             </td>
         </tr>
@@ -71,11 +89,11 @@
         </tr>
         <tr>
             <td class="meta-label">Request By</td>
-            <td>: {{ $replacementRequest->requestedBy->name }}</td>
+            <td>: {{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
         </tr>
         <tr>
             <td class="meta-label">Dept</td>
-            <td>: {{ $replacementRequest->requestedBy->department ?? '-' }}</td>
+            <td>: {{ $replacementRequest->requestedBy?->department ?? '-' }}</td>
         </tr>
     </table>
 
@@ -105,11 +123,13 @@
         <tbody>
             <tr>
                 <td class="center">1</td>
-                <td>{{ $replacementRequest->requestedBy->name }}</td>
+                <td>{{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
                 <td>{{ $replacementRequest->proposed_spec }}</td>
                 <td class="center">
                     @if ($replacementRequest->reference_image)
-                        <img src="{{ public_path('storage/' . $replacementRequest->reference_image) }}" style="width: 45px; height: 45px; object-fit: cover; border: 1px solid #94a3b8;">
+                        <img src="{{ public_path('storage/' . $replacementRequest->reference_image) }}" 
+                             style="width: var(--reference-image-size); height: var(--reference-image-size); object-fit: cover; border: 1px solid var(--border-color);"
+                             alt="Reference image for {{ $replacementRequest->proposed_spec ?? 'requested item' }}">
                     @else
                         -
                     @endif
@@ -142,14 +162,17 @@
 
     {{-- Signatures --}}
     @php
-        $mengetahui = $replacementRequest->requires_signature ? \App\Models\ReplacementSigner::group('mengetahui') : collect();
-        $disetujui = $replacementRequest->requires_signature ? \App\Models\ReplacementSigner::group('disetujui') : collect();
-        $totalCols = 2 + $mengetahui->count() + $disetujui->count();
-        $colWidth = round(100 / max($totalCols, 1), 2);
+        // Get signature layout data from model (better practice - business logic in model)
+        $signatureLayout = $replacementRequest->getSignatureLayout();
+        $penandatanganIT = $signatureLayout['penandatanganIT'];
+        $mengetahui = $signatureLayout['mengetahui'];
+        $disetujui = $signatureLayout['disetujui'];
+        $colWidth = $signatureLayout['colWidth'];
     @endphp
+    
     <table class="sign-table">
         <tr>
-            <th colspan="2">Diajukan Oleh</th>
+            <th colspan="{{ 1 + $penandatanganIT->count() }}">Diajukan Oleh</th>
             @if ($mengetahui->count())
                 <th colspan="{{ $mengetahui->count() }}">Mengetahui</th>
             @endif
@@ -158,29 +181,45 @@
             @endif
         </tr>
         <tr>
+            {{-- Kolom User --}}
             <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
-            <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+            
+            {{-- Kolom IT --}}
+            @foreach ($penandatanganIT as $signer)
+                <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+            @endforeach
+            
+            {{-- Kolom Mengetahui --}}
             @foreach ($mengetahui as $signer)
                 <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
             @endforeach
+            
+            {{-- Kolom Disetujui --}}
             @foreach ($disetujui as $signer)
                 <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
             @endforeach
         </tr>
         <tr>
+            {{-- Nama User (otomatis) --}}
             <td style="width: {{ $colWidth }}%;">
-                <p class="sign-name">{{ $replacementRequest->requestedBy->name }}</p>
-                <p class="sign-role">User</p>
+                <p class="sign-name">{{ $replacementRequest->requestedBy?->name ?? '-' }}</p>
             </td>
-            <td style="width: {{ $colWidth }}%;">
-                <p class="sign-name">{{ $replacementRequest->it_signer_name ?: ($replacementRequest->itReviewedBy->name ?? '-') }}</p>
-                <p class="sign-role">IT</p>
-            </td>
+            
+            {{-- Nama IT (dari settings) --}}
+            @foreach ($penandatanganIT as $signer)
+                <td style="width: {{ $colWidth }}%;">
+                    <p class="sign-name">{{ $signer->name }}</p>
+                </td>
+            @endforeach
+            
+            {{-- Nama Mengetahui --}}
             @foreach ($mengetahui as $signer)
                 <td style="width: {{ $colWidth }}%;">
                     <p class="sign-name">{{ $signer->name }}</p>
                 </td>
             @endforeach
+            
+            {{-- Nama Disetujui --}}
             @foreach ($disetujui as $signer)
                 <td style="width: {{ $colWidth }}%;">
                     <p class="sign-name">{{ $signer->name }}</p>

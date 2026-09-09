@@ -42,6 +42,7 @@ class ReplacementRequest extends Model
         'approved_by',
         'approved_at',
         'notes',
+        'it_signer_name',
     ];
 
     protected function casts(): array
@@ -156,5 +157,67 @@ class ReplacementRequest extends Model
         $roman = $romanMonths[$this->created_at->month - 1];
 
         return "FR/{$this->id}/{$deptCode}/MST/{$roman}/{$this->created_at->format('Y')}";
+    }
+
+    /**
+     * Get IT signers from replacement_signers table for PDF generation.
+     * Returns empty collection if requires_signature is false.
+     */
+    public function getPenandatanganIT(): \Illuminate\Support\Collection
+    {
+        if (!$this->requires_signature) {
+            return collect();
+        }
+
+        return \App\Models\ReplacementSigner::group('diajukan');
+    }
+
+    /**
+     * Get mengetahui signers from replacement_signers table for PDF generation.
+     */
+    public function getMengetahuiSigners(): \Illuminate\Support\Collection
+    {
+        if (!$this->requires_signature) {
+            return collect();
+        }
+
+        return \App\Models\ReplacementSigner::group('mengetahui');
+    }
+
+    /**
+     * Get disetujui signers from replacement_signers table for PDF generation.
+     */
+    public function getDisetujuiSigners(): \Illuminate\Support\Collection
+    {
+        if (!$this->requires_signature) {
+            return collect();
+        }
+
+        return \App\Models\ReplacementSigner::group('disetujui');
+    }
+
+    /**
+     * Calculate signature column layout for PDF.
+     * Returns array with [totalCols, colWidth] for signature table layout.
+     */
+    public function getSignatureLayout(): array
+    {
+        $penandatanganIT = $this->getPenandatanganIT();
+        $mengetahui = $this->getMengetahuiSigners();
+        $disetujui = $this->getDisetujuiSigners();
+
+        // Total columns: User (1) + IT (x) + Mengetahui (y) + Disetujui (z)
+        $totalCols = 1 + $penandatanganIT->count() + $mengetahui->count() + $disetujui->count();
+        
+        // Prevent division by zero and calculate column width percentage
+        $colWidth = $totalCols > 0 ? round(100 / $totalCols, 2) : 100;
+
+        return [
+            'totalCols' => $totalCols,
+            'colWidth' => $colWidth,
+            'penandatanganIT' => $penandatanganIT,
+            'mengetahui' => $mengetahui,
+            'disetujui' => $disetujui,
+        ];
     }
 }

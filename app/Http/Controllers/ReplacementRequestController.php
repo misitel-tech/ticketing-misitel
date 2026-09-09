@@ -62,6 +62,7 @@ class ReplacementRequestController extends Controller
             'status' => 'approved',
             'it_reviewed_by' => auth()->id(),
             'it_reviewed_at' => now(),
+            'it_signer_name' => auth()->user()->name,
         ]));
 
         $this->ticketService->transition(
@@ -130,6 +131,7 @@ class ReplacementRequestController extends Controller
             'status' => 'approved',
             'it_reviewed_by' => auth()->id(),
             'it_reviewed_at' => now(),
+            'it_signer_name' => auth()->user()->name,
         ]);
 
         $this->ticketService->transition(
@@ -216,11 +218,29 @@ class ReplacementRequestController extends Controller
             'jumlah' => ['required', 'integer', 'min:1'],
             'estimated_replacement_cost' => ['nullable', 'numeric', 'min:0'],
             'document_number' => ['nullable', 'string', 'max:100'],
+            'it_signer_name' => ['nullable', 'string', 'max:255'],
         ]);
 
         $replacementRequest->update($data);
 
         return back()->with('success', 'Detail permintaan diperbarui.');
+    }
+
+    /**
+     * Update IT signer name (customizable)
+     */
+    public function updateItSigner(Request $request, ReplacementRequest $replacementRequest)
+    {
+        abort_unless(auth()->user()->isIt(), 403);
+        abort_if($replacementRequest->status === 'purchased', 400, 'This request has already been purchased and finalized.');
+
+        $data = $request->validate([
+            'it_signer_name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $replacementRequest->update($data);
+
+        return back()->with('success', 'Nama penandatangan IT diperbarui.');
     }
 
     /**

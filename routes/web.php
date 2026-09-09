@@ -102,6 +102,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{replacementRequest}/approve', [ReplacementRequestController::class, 'approve'])->name('approve');
         Route::patch('/{replacementRequest}/request-revision', [ReplacementRequestController::class, 'requestRevision'])->name('request-revision');
         Route::patch('/{replacementRequest}/detail', [ReplacementRequestController::class, 'updateDetail'])->name('update-detail');
+        Route::patch('/{replacementRequest}/it-signer', [ReplacementRequestController::class, 'updateItSigner'])->name('update-it-signer');
         Route::patch('/{replacementRequest}/confirm-received', [ReplacementRequestController::class, 'confirmReceived'])->name('confirm-received');
     });
 

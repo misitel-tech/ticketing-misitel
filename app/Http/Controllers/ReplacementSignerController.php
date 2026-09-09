@@ -13,6 +13,7 @@ class ReplacementSignerController extends Controller
         abort_unless(auth()->user()->isIt(), 403);
 
         return view('settings.replacement-signers', [
+            'diajukan' => ReplacementSigner::group('diajukan'),
             'mengetahui' => ReplacementSigner::group('mengetahui'),
             'disetujui' => ReplacementSigner::group('disetujui'),
         ]);
@@ -28,6 +29,8 @@ class ReplacementSignerController extends Controller
         abort_unless(auth()->user()->isIt(), 403);
 
         $data = $request->validate([
+            'diajukan' => ['array'],
+            'diajukan.*' => ['required', 'string', 'max:255'],
             'mengetahui' => ['array'],
             'mengetahui.*' => ['required', 'string', 'max:255'],
             'disetujui' => ['array'],
@@ -37,6 +40,9 @@ class ReplacementSignerController extends Controller
         DB::transaction(function () use ($data) {
             ReplacementSigner::query()->delete();
 
+            foreach (array_values($data['diajukan'] ?? []) as $i => $name) {
+                ReplacementSigner::create(['name' => $name, 'group' => 'diajukan', 'sort_order' => $i]);
+            }
             foreach (array_values($data['mengetahui'] ?? []) as $i => $name) {
                 ReplacementSigner::create(['name' => $name, 'group' => 'mengetahui', 'sort_order' => $i]);
             }
