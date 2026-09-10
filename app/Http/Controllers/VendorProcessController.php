@@ -24,13 +24,25 @@ class VendorProcessController extends Controller
         abort_unless($ticket->status === 'waiting_procurement', 400, 'Ticket is not waiting for procurement.');
 
         DB::transaction(function () use ($request, $ticket) {
-            VendorProcess::create(array_merge($request->validated(), ['ticket_id' => $ticket->id]));
+            $data = $request->validated();
+            
+            // If vendor_id is selected, auto-fill vendor_name and vendor_address
+            if (!empty($data['vendor_id'])) {
+                $vendor = \App\Models\Vendor::find($data['vendor_id']);
+                if ($vendor) {
+                    $data['vendor_name'] = $vendor->name;
+                    $data['vendor_address'] = $vendor->address;
+                }
+            }
+            
+            $data['ticket_id'] = $ticket->id;
+            VendorProcess::create($data);
 
             $this->ticketService->transition(
                 $ticket,
                 'sent_to_vendor',
                 auth()->user(),
-                "Sent to vendor: {$request->validated('vendor_name')}"
+                "Sent to vendor: {$data['vendor_name']}"
             );
 
             $this->ticketService->transition($ticket, 'waiting_vendor', auth()->user(), 'Awaiting vendor repair.');

@@ -12,6 +12,7 @@ class VendorProcess extends Model
 
     protected $fillable = [
         'ticket_id',
+        'vendor_id',
         'vendor_name',
         'vendor_address',
         'sent_date',
@@ -35,5 +36,10 @@ class VendorProcess extends Model
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class);
+    }
+
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class);
     }
 }

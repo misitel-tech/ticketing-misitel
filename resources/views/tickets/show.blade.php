@@ -78,7 +78,21 @@
             @if ($ticket->vendorProcess)
                 <x-card title="Vendor Process">
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        <div><dt class="text-slate-500">Vendor Name</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_name }}</dd></div>
+                        <div>
+                            <dt class="text-slate-500">Vendor Name</dt>
+                            <dd class="font-medium">
+                                @if ($ticket->vendorProcess->vendor_id)
+                                    <a href="{{ route('vendors.show', $ticket->vendorProcess->vendor_id) }}" 
+                                       class="text-primary-600 hover:underline">
+                                        {{ $ticket->vendorProcess->vendor_name }}
+                                    </a>
+                                    <span class="text-xs text-slate-400 block">From vendor management</span>
+                                @else
+                                    {{ $ticket->vendorProcess->vendor_name }}
+                                    <span class="text-xs text-slate-400 block">Manual entry</span>
+                                @endif
+                            </dd>
+                        </div>
                         <div><dt class="text-slate-500">Vendor Address</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_address ?? '-' }}</dd></div>
                         <div><dt class="text-slate-500">Sent Date</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->sent_date)->format('d M Y') }}</dd></div>
                         <div><dt class="text-slate-500">Estimated Days</dt><dd class="font-medium">{{ $ticket->vendorProcess->estimated_days }}</dd></div>
@@ -275,10 +289,46 @@
                     @elseif ($ticket->status === 'waiting_replacement_form')
                         <p class="text-sm text-slate-400">Waiting for IT/requester to finalize the replacement request.</p>
                     @elseif ($ticket->status === 'waiting_procurement')
-                        <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4">
+                        <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4" 
+                              x-data="{ 
+                                  vendor_id: '', 
+                                  vendor_name: '', 
+                                  vendor_address: '',
+                                  vendors: {{ Illuminate\Support\Js::from(\App\Models\Vendor::where('is_active', true)->get(['id', 'name', 'address', 'phone'])) }},
+                                  selectVendor() {
+                                      const vendor = this.vendors.find(v => v.id == this.vendor_id);
+                                      if (vendor) {
+                                          this.vendor_name = vendor.name;
+                                          this.vendor_address = vendor.address;
+                                      }
+                                  }
+                              }">
                             @csrf
-                            <x-input label="Vendor Name" name="vendor_name" required />
-                            <x-textarea label="Vendor Address" name="vendor_address" rows="2" />
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Select Vendor</label>
+                                <select x-model="vendor_id" @change="selectVendor()" name="vendor_id" 
+                                        class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                    <option value="">-- Select from Vendor Management --</option>
+                                    @foreach(\App\Models\Vendor::where('is_active', true)->get() as $vendor)
+                                        <option value="{{ $vendor->id }}">
+                                            {{ $vendor->name }} - {{ $vendor->phone }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    <a href="{{ route('vendors.index') }}" target="_blank" class="text-primary-600 hover:underline">
+                                        Manage vendors →
+                                    </a>
+                                </p>
+                            </div>
+
+                            <div class="border-t pt-3">
+                                <p class="text-xs text-slate-500 mb-2">Manual Entry (if vendor not in list above):</p>
+                                <x-input label="Vendor Name" name="vendor_name" x-model="vendor_name" required />
+                                <x-textarea label="Vendor Address" name="vendor_address" x-model="vendor_address" rows="2" />
+                            </div>
+
                             <x-input label="Sent Date" name="sent_date" type="date" required value="{{ now()->format('Y-m-d') }}" />
                             <x-input label="Estimated Days" name="estimated_days" type="number" min="1" required />
                             <x-input label="Expected Return Date" name="expected_return_date" type="date" required />

@@ -14,6 +14,7 @@ class StoreVendorProcessRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'vendor_id' => ['nullable', 'exists:vendors,id'],
             'vendor_name' => ['required', 'string', 'max:255'],
             'vendor_address' => ['nullable', 'string', 'max:2000'],
             'sent_date' => ['required', 'date'],
