@@ -11,6 +11,7 @@ use App\Http\Controllers\ReplacementRequestController;
 use App\Http\Controllers\ReplacementSignerController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VendorController;
 use App\Http\Controllers\VendorProcessController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/tickets/{ticket}/vendor', [VendorProcessController::class, 'store'])->name('vendor.store');
         Route::get('/tickets/{ticket}/vendor/edit', [VendorProcessController::class, 'edit'])->name('vendor.edit');
         Route::patch('/tickets/{ticket}/vendor', [VendorProcessController::class, 'update'])->name('vendor.update');
+        
+        // Vendor Management - Procurement only (Manual Routes)
+        Route::get('/vendors', [\App\Http\Controllers\VendorController::class, 'index'])->name('vendors.index');
+        Route::get('/vendors/create', [\App\Http\Controllers\VendorController::class, 'create'])->name('vendors.create');
+        Route::post('/vendors', [\App\Http\Controllers\VendorController::class, 'store'])->name('vendors.store');
+        Route::get('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'show'])->name('vendors.show');
+        Route::get('/vendors/{vendor}/edit', [\App\Http\Controllers\VendorController::class, 'edit'])->name('vendors.edit');
+        Route::put('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'update'])->name('vendors.update');
+        Route::delete('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'destroy'])->name('vendors.destroy');
+        Route::get('/vendors/search/json', [\App\Http\Controllers\VendorController::class, 'search'])->name('vendors.search.json');
     });
 
     // Assets - IT only manage, but viewable when creating tickets

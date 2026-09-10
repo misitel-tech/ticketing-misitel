@@ -14,12 +14,12 @@ class Vendor extends Model
     protected $fillable = [
         'name',
         'address',
+        'provinsi',
+        'kota',
+        'kecamatan',
+        'kode_pos',
         'phone',
-        'email',
-        'contact_person',
-        'vendor_type',
         'is_active',
-        'notes',
     ];
 
     protected function casts(): array

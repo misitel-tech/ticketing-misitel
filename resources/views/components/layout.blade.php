@@ -67,7 +67,16 @@
                             <x-icon name="repeat" :class="request()->routeIs('replacement-requests.*') ? $iconActive : $iconInactive" />
                             Replacement Requests
                         </a>
+                    @endif
 
+                    @if ($role === 'procurement')
+                        <a href="{{ route('vendors.index') }}" class="{{ request()->routeIs('vendors.*') ? $active : $inactive }}">
+                            <x-icon name="truck" :class="request()->routeIs('vendors.*') ? $iconActive : $iconInactive" />
+                            Vendor Management
+                        </a>
+                    @endif
+
+                    @if (in_array($role, ['it', 'procurement']))
                         <div class="pt-4 mt-4 border-t border-white/5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 px-3">Reports</div>
                         <a href="{{ route('export.tickets') }}" class="{{ $inactive }}">
                             <x-icon name="download" :class="$iconInactive" />

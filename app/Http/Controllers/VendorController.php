@@ -12,15 +12,20 @@ class VendorController extends Controller
     {
         $vendors = Vendor::when($request->query('search'), fn ($q, $search) => 
             $q->where('name', 'like', "%{$search}%")
-              ->orWhere('contact_person', 'like', "%{$search}%")
+              ->orWhere('phone', 'like', "%{$search}%")
         )
-        ->when($request->query('type'), fn ($q, $type) => $q->where('vendor_type', $type))
+        ->when($request->query('provinsi'), fn ($q, $provinsi) => $q->where('provinsi', $provinsi))
+        ->when($request->query('kota'), fn ($q, $kota) => $q->where('kota', $kota))
         ->when($request->has('active'), fn ($q) => $q->where('is_active', true))
         ->latest()
         ->paginate(20)
         ->withQueryString();
 
-        return view('vendors.index', compact('vendors'));
+        // Get unique provinsi dan kota untuk dropdown filter
+        $provinsiList = Vendor::distinct()->pluck('provinsi')->filter()->sort()->values();
+        $kotaList = Vendor::distinct()->pluck('kota')->filter()->sort()->values();
+
+        return view('vendors.index', compact('vendors', 'provinsiList', 'kotaList'));
     }
 
     public function create()
@@ -33,12 +38,12 @@ class VendorController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:vendors'],
             'address' => ['required', 'string', 'max:1000'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'contact_person' => ['nullable', 'string', 'max:255'],
-            'vendor_type' => ['required', 'in:general,repair,procurement'],
+            'provinsi' => ['required', 'string', 'max:100'],
+            'kota' => ['required', 'string', 'max:100'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
+            'phone' => ['required', 'string', 'max:20'],
             'is_active' => ['boolean'],
-            'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         Vendor::create($validated);
@@ -63,12 +68,12 @@ class VendorController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:vendors,name,' . $vendor->id],
             'address' => ['required', 'string', 'max:1000'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'contact_person' => ['nullable', 'string', 'max:255'],
-            'vendor_type' => ['required', 'in:general,repair,procurement'],
+            'provinsi' => ['required', 'string', 'max:100'],
+            'kota' => ['required', 'string', 'max:100'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
+            'kode_pos' => ['nullable', 'string', 'max:10'],
+            'phone' => ['required', 'string', 'max:20'],
             'is_active' => ['boolean'],
-            'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $vendor->update($validated);

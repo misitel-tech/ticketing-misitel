@@ -52,4 +52,36 @@
         from { opacity: 0; transform: translateY(-2px); }
         to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Line clamp utilities for text truncation */
+    .line-clamp-1 {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+    }
+
+    .line-clamp-2 {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .line-clamp-3 {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+    }
+
+    /* Card hover effects */
+    .card-hover {
+        transition: all 0.2s ease-in-out;
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
 }
