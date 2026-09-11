@@ -1,4 +1,5 @@
 import './bootstrap';
+import './vendor-selector';
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {

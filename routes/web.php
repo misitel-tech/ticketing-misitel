@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AssetAssignmentController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetImportController;
@@ -82,6 +83,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'update'])->name('vendors.update');
         Route::delete('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'destroy'])->name('vendors.destroy');
         Route::get('/vendors/search/json', [\App\Http\Controllers\VendorController::class, 'search'])->name('vendors.search.json');
+        
+        // Location API for cascading dropdowns
+        Route::get('/api/locations/provinsi', [LocationController::class, 'getProvinsi'])->name('api.locations.provinsi');
+        Route::get('/api/locations/kota', [LocationController::class, 'getKota'])->name('api.locations.kota');
+        Route::get('/api/vendors/by-location', [LocationController::class, 'getVendorsByLocation'])->name('api.vendors.by-location');
     });
 
     // Assets - IT only manage, but viewable when creating tickets

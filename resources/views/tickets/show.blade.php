@@ -289,52 +289,101 @@
                     @elseif ($ticket->status === 'waiting_replacement_form')
                         <p class="text-sm text-slate-400">Waiting for IT/requester to finalize the replacement request.</p>
                     @elseif ($ticket->status === 'waiting_procurement')
-                        <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4" 
-                              x-data="{ 
-                                  vendor_id: '', 
-                                  vendor_name: '', 
-                                  vendor_address: '',
-                                  vendors: {{ Illuminate\Support\Js::from(\App\Models\Vendor::where('is_active', true)->get(['id', 'name', 'address', 'phone'])) }},
-                                  selectVendor() {
-                                      const vendor = this.vendors.find(v => v.id == this.vendor_id);
-                                      if (vendor) {
-                                          this.vendor_name = vendor.name;
-                                          this.vendor_address = vendor.address;
-                                      }
-                                  }
-                              }">
-                            @csrf
-                            
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Select Vendor</label>
-                                <select x-model="vendor_id" @change="selectVendor()" name="vendor_id" 
-                                        class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
-                                    <option value="">-- Select from Vendor Management --</option>
-                                    @foreach(\App\Models\Vendor::where('is_active', true)->get() as $vendor)
-                                        <option value="{{ $vendor->id }}">
-                                            {{ $vendor->name }} - {{ $vendor->phone }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <p class="text-xs text-slate-400 mt-1">
-                                    <a href="{{ route('vendors.index') }}" target="_blank" class="text-primary-600 hover:underline">
-                                        Manage vendors →
-                                    </a>
-                                </p>
-                            </div>
+                        <div x-data="{ selectedVendor: null }" 
+                             @vendor-selected="selectedVendor = $event.detail">
+                            <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4">
+                                @csrf
+                                
+                                {{-- New Cascading Vendor Selector --}}
+                                <x-vendor-selector 
+                                    name="vendor_id"
+                                    label="Vendor"
+                                    :show-full-address="true"
+                                    required
+                                />
 
-                            <div class="border-t pt-3">
-                                <p class="text-xs text-slate-500 mb-2">Manual Entry (if vendor not in list above):</p>
-                                <x-input label="Vendor Name" name="vendor_name" x-model="vendor_name" required />
-                                <x-textarea label="Vendor Address" name="vendor_address" x-model="vendor_address" rows="2" />
-                            </div>
+                                <div class="border-t pt-4" x-show="selectedVendor">
+                                    <p class="text-xs text-slate-500 mb-3">
+                                        <span class="font-medium">Auto-populated from selected vendor:</span> 
+                                        You can modify these fields if needed.
+                                    </p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <x-input 
+                                            label="Vendor Name" 
+                                            name="vendor_name" 
+                                            required 
+                                            ::value="selectedVendor?.name || ''"
+                                            placeholder="Will auto-populate from selection above" 
+                                        />
+                                        <x-textarea 
+                                            label="Vendor Address" 
+                                            name="vendor_address" 
+                                            rows="2" 
+                                            ::value="selectedVendor?.address || ''"
+                                            placeholder="Will auto-populate from selection above"
+                                        />
+                                    </div>
+                                </div>
 
-                            <x-input label="Sent Date" name="sent_date" type="date" required value="{{ now()->format('Y-m-d') }}" />
-                            <x-input label="Estimated Days" name="estimated_days" type="number" min="1" required />
-                            <x-input label="Expected Return Date" name="expected_return_date" type="date" required />
-                            <x-textarea label="Notes" name="vendor_notes" rows="2" />
-                            <x-button type="submit" class="w-full">Send to Vendor</x-button>
-                        </form>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <x-input 
+                                        label="Sent Date *" 
+                                        name="sent_date" 
+                                        type="date" 
+                                        required 
+                                        value="{{ now()->format('Y-m-d') }}" 
+                                    />
+                                    <x-input 
+                                        label="Estimated Days *" 
+                                        name="estimated_days" 
+                                        type="number" 
+                                        min="1" 
+                                        max="365" 
+                                        required 
+                                        placeholder="e.g. 7"
+                                        value="7" 
+                                    />
+                                </div>
+                                
+                                <x-input 
+                                    label="Expected Return Date *" 
+                                    name="expected_return_date" 
+                                    type="date" 
+                                    required 
+                                    x-bind:min="new Date(Date.now() + 24*60*60*1000).toISOString().split('T')[0]"
+                                />
+                                
+                                <x-textarea 
+                                    label="Notes to Vendor" 
+                                    name="vendor_notes" 
+                                    rows="3" 
+                                    placeholder="Special instructions, problem description, or other details for the vendor..."
+                                />
+                                
+                                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                                    <div class="flex items-start gap-3">
+                                        <svg class="w-5 h-5 text-blue-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <div class="text-sm text-slate-700">
+                                            <p class="font-medium mb-1">Before sending to vendor:</p>
+                                            <ul class="text-xs text-slate-600 space-y-1">
+                                                <li>• Make sure the vendor location is suitable for this item</li>
+                                                <li>• Verify contact information is current</li>
+                                                <li>• Include clear problem description in notes</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <x-button type="submit" class="w-full">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                                    </svg>
+                                    Send to Vendor
+                                </x-button>
+                            </form>
+                        </div>
                     @elseif (in_array($ticket->status, ['sent_to_vendor', 'waiting_vendor']))
                         <form method="POST" action="{{ route('vendor.update', $ticket) }}" class="space-y-4">
                             @csrf @method('PATCH')

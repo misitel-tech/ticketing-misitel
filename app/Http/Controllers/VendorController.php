@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreVendorRequest;
+use App\Http\Requests\UpdateVendorRequest;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,20 +12,21 @@ class VendorController extends Controller
 {
     public function index(Request $request)
     {
-        $vendors = Vendor::when($request->query('search'), fn ($q, $search) => 
-            $q->where('name', 'like', "%{$search}%")
-              ->orWhere('phone', 'like', "%{$search}%")
-        )
-        ->when($request->query('provinsi'), fn ($q, $provinsi) => $q->where('provinsi', $provinsi))
-        ->when($request->query('kota'), fn ($q, $kota) => $q->where('kota', $kota))
-        ->when($request->has('active'), fn ($q) => $q->where('is_active', true))
-        ->latest()
-        ->paginate(20)
-        ->withQueryString();
+        $vendors = Vendor::query()
+            ->when($request->query('search'), fn ($q, $search) => 
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+            )
+            ->when($request->query('provinsi'), fn ($q, $provinsi) => $q->where('provinsi', $provinsi))
+            ->when($request->query('kota'), fn ($q, $kota) => $q->where('kota', $kota))
+            ->when($request->has('active'), fn ($q) => $q->where('is_active', true))
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
 
         // Get unique provinsi dan kota untuk dropdown filter
-        $provinsiList = Vendor::distinct()->pluck('provinsi')->filter()->sort()->values();
-        $kotaList = Vendor::distinct()->pluck('kota')->filter()->sort()->values();
+        $provinsiList = Vendor::query()->distinct()->pluck('provinsi')->filter()->sort()->values();
+        $kotaList = Vendor::query()->distinct()->pluck('kota')->filter()->sort()->values();
 
         return view('vendors.index', compact('vendors', 'provinsiList', 'kotaList'));
     }
@@ -33,23 +36,12 @@ class VendorController extends Controller
         return view('vendors.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreVendorRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:vendors'],
-            'address' => ['required', 'string', 'max:1000'],
-            'provinsi' => ['required', 'string', 'max:100'],
-            'kota' => ['required', 'string', 'max:100'],
-            'kecamatan' => ['nullable', 'string', 'max:100'],
-            'kode_pos' => ['nullable', 'string', 'max:10'],
-            'phone' => ['required', 'string', 'max:20'],
-            'is_active' => ['boolean'],
-        ]);
-
-        Vendor::create($validated);
+        Vendor::create($request->validated());
 
         return redirect()->route('vendors.index')
-            ->with('success', 'Vendor created successfully.');
+            ->with('success', 'Vendor berhasil ditambahkan.');
     }
 
     public function show(Vendor $vendor)
@@ -63,23 +55,12 @@ class VendorController extends Controller
         return view('vendors.edit', compact('vendor'));
     }
 
-    public function update(Request $request, Vendor $vendor)
+    public function update(UpdateVendorRequest $request, Vendor $vendor)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:vendors,name,' . $vendor->id],
-            'address' => ['required', 'string', 'max:1000'],
-            'provinsi' => ['required', 'string', 'max:100'],
-            'kota' => ['required', 'string', 'max:100'],
-            'kecamatan' => ['nullable', 'string', 'max:100'],
-            'kode_pos' => ['nullable', 'string', 'max:10'],
-            'phone' => ['required', 'string', 'max:20'],
-            'is_active' => ['boolean'],
-        ]);
-
-        $vendor->update($validated);
+        $vendor->update($request->validated());
 
         return redirect()->route('vendors.show', $vendor)
-            ->with('success', 'Vendor updated successfully.');
+            ->with('success', 'Vendor berhasil diupdate.');
     }
 
     public function destroy(Vendor $vendor)
@@ -95,20 +76,25 @@ class VendorController extends Controller
         });
 
         return redirect()->route('vendors.index')
-            ->with('success', 'Vendor deleted successfully.');
+            ->with('success', 'Vendor berhasil dihapus.');
     }
 
     public function search(Request $request)
     {
+        $request->validate([
+            'q' => 'required|string|min:1|max:100'
+        ]);
+        
         $query = $request->input('q');
         
-        $vendors = Vendor::where('is_active', true)
+        $vendors = Vendor::query()
+            ->where('is_active', true)
             ->where(function ($q) use ($query) {
                 $q->where('name', 'like', "%{$query}%")
-                  ->orWhere('contact_person', 'like', "%{$query}%");
+                  ->orWhere('phone', 'like', "%{$query}%");
             })
             ->limit(10)
-            ->get(['id', 'name', 'address', 'contact_person', 'phone']);
+            ->get(['id', 'name', 'address', 'phone']);
 
         return response()->json($vendors);
     }
