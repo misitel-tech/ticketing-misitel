@@ -17,7 +17,6 @@ class StoreTicketRequest extends FormRequest
             'asset_id' => ['nullable', 'exists:assets,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
-            'priority' => ['required', 'in:low,medium,high,urgent'],
             'photos' => ['nullable', 'array', 'max:5'],
             'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
         ];

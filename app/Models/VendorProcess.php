@@ -17,7 +17,6 @@ class VendorProcess extends Model
         'vendor_address',
         'sent_date',
         'estimated_days',
-        'expected_return_date',
         'actual_return_date',
         'repair_cost',
         'vendor_notes',
@@ -27,10 +26,19 @@ class VendorProcess extends Model
     {
         return [
             'sent_date' => 'date',
-            'expected_return_date' => 'date',
             'actual_return_date' => 'date',
             'repair_cost' => 'decimal:2',
         ];
+    }
+
+    // Computed accessor for expected return date
+    public function getExpectedReturnDateAttribute()
+    {
+        if (!$this->sent_date || !$this->estimated_days) {
+            return null;
+        }
+
+        return $this->sent_date->addDays($this->estimated_days);
     }
 
     public function ticket(): BelongsTo

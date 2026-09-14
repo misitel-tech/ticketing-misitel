@@ -213,6 +213,22 @@
                                     <x-textarea label="Diagnosis" name="diagnosis" required rows="3" placeholder="What's wrong with the item?" />
 
                                     <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">Priority <span class="text-red-500">*</span></label>
+                                        <select name="priority" required
+                                            class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                            <option value="" disabled selected>-- Select Priority --</option>
+                                            <option value="low" {{ old('priority') === 'low' ? 'selected' : '' }}>Low</option>
+                                            <option value="medium" {{ old('priority', 'medium') === 'medium' ? 'selected' : '' }}>Medium</option>
+                                            <option value="high" {{ old('priority') === 'high' ? 'selected' : '' }}>High</option>
+                                            <option value="urgent" {{ old('priority') === 'urgent' ? 'selected' : '' }}>Urgent</option>
+                                        </select>
+                                        <p class="text-xs text-slate-500 mt-1">
+                                            Set priority based on business impact and urgency. This will help procurement and vendor prioritize the repair.
+                                        </p>
+                                        @error('priority')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div>
                                         <label class="block text-sm font-medium text-slate-700 mb-1">Decision <span class="text-red-500">*</span></label>
 
                                         {{-- Still under warranty: only one sensible path, hand it straight to Procurement/Vendor --}}
@@ -345,20 +361,69 @@
                                     />
                                 </div>
                                 
-                                <x-input 
-                                    label="Expected Return Date *" 
-                                    name="expected_return_date" 
-                                    type="date" 
-                                    required 
-                                    x-bind:min="new Date(Date.now() + 24*60*60*1000).toISOString().split('T')[0]"
-                                />
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                    <p class="text-sm text-blue-800" id="expected-return-display">
+                                        <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span class="font-medium">Expected return date:</span> 
+                                        <span id="calculated-date">Select sent date & estimated days first</span>
+                                    </p>
+                                </div>
+
+                                <script>
+                                    function updateExpectedReturn() {
+                                        const sentDateInput = document.querySelector('[name="sent_date"]');
+                                        const estimatedDaysInput = document.querySelector('[name="estimated_days"]');
+                                        const displaySpan = document.getElementById('calculated-date');
+                                        
+                                        if (sentDateInput?.value && estimatedDaysInput?.value) {
+                                            const sentDate = new Date(sentDateInput.value);
+                                            const estimatedDays = parseInt(estimatedDaysInput.value);
+                                            
+                                            if (!isNaN(estimatedDays) && estimatedDays > 0) {
+                                                const returnDate = new Date(sentDate);
+                                                returnDate.setDate(returnDate.getDate() + estimatedDays);
+                                                displaySpan.textContent = returnDate.toLocaleDateString('id-ID', { 
+                                                    day: 'numeric', 
+                                                    month: 'short', 
+                                                    year: 'numeric' 
+                                                });
+                                                displaySpan.className = 'font-semibold text-blue-900';
+                                            } else {
+                                                displaySpan.textContent = 'Invalid estimated days';
+                                                displaySpan.className = 'text-red-600';
+                                            }
+                                        } else {
+                                            displaySpan.textContent = 'Select sent date & estimated days first';
+                                            displaySpan.className = '';
+                                        }
+                                    }
+
+                                    // Add event listeners when DOM is loaded
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        const sentDateInput = document.querySelector('[name="sent_date"]');
+                                        const estimatedDaysInput = document.querySelector('[name="estimated_days"]');
+                                        
+                                        if (sentDateInput) sentDateInput.addEventListener('change', updateExpectedReturn);
+                                        if (estimatedDaysInput) estimatedDaysInput.addEventListener('input', updateExpectedReturn);
+                                        
+                                        // Initial calculation if values are pre-filled
+                                        updateExpectedReturn();
+                                    });
+                                </script>
                                 
-                                <x-textarea 
-                                    label="Notes to Vendor" 
-                                    name="vendor_notes" 
-                                    rows="3" 
-                                    placeholder="Special instructions, problem description, or other details for the vendor..."
-                                />
+                                <div>
+                                    <x-textarea 
+                                        label="Notes to Vendor" 
+                                        name="vendor_notes" 
+                                        rows="4" 
+                                        placeholder="Technical problem description and instructions for the vendor..."
+                                    >{{ old('vendor_notes', $ticket->diagnosis) }}</x-textarea>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        Auto-populated from IT diagnosis. You can edit this to add shipping instructions or other vendor-specific details.
+                                    </p>
+                                </div>
                                 
                                 <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
                                     <div class="flex items-start gap-3">

@@ -63,6 +63,9 @@ MAIL_PASSWORD=your-password
 # Run migrations
 php artisan migrate
 
+# Note: Latest migration removes expected_return_date column from vendor_processes 
+# as it's now computed automatically from sent_date + estimated_days
+
 # Seed demo data (optional)
 php artisan db:seed --class=DemoVendorSeeder
 ```

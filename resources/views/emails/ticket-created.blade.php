@@ -16,7 +16,13 @@
             <p style="margin:0 0 16px; font-size:15px; color:#1e293b;">{{ $ticket->title }}</p>
 
             <p style="margin:0 0 8px; font-size:13px; color:#64748b;">Priority</p>
-            <p style="margin:0; font-size:15px; color:#1e293b; text-transform:capitalize;">{{ $ticket->priority }}</p>
+            <p style="margin:0; font-size:15px; color:#1e293b; text-transform:capitalize;">
+                @if ($ticket->status === 'open')
+                    <span style="color:#64748b; font-style:italic;">To be determined by IT</span>
+                @else
+                    {{ $ticket->priority }}
+                @endif
+            </p>
         </td></tr>
     </table>
 

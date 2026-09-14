@@ -86,7 +86,7 @@ class TicketController extends Controller
     {
         $this->authorizeView($ticket);
 
-        $ticket->update($request->safe()->only(['asset_id', 'title', 'description', 'priority']));
+        $ticket->update($request->safe()->only(['asset_id', 'title', 'description']));
 
         if ($request->hasFile('photos')) {
             foreach ($request->file('photos') as $photo) {
@@ -116,6 +116,7 @@ class TicketController extends Controller
         $extra = array_filter([
             'is_warranty' => $data['is_warranty'] ?? null,
             'diagnosis' => $data['diagnosis'] ?? null,
+            'priority' => $data['priority'] ?? null,
             'resolution' => $data['resolution'] ?? null,
         ], fn ($v) => ! is_null($v));
 

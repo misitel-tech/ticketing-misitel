@@ -141,10 +141,6 @@
                 </div>
             </div>
 
-            <x-select label="Priority" name="priority" required
-                :options="['low' => 'Low', 'medium' => 'Medium', 'high' => 'High', 'urgent' => 'Urgent']"
-                selected="medium" />
-
             <x-textarea label="Description" name="description" required rows="5" placeholder="Describe the issue in detail">{{ old('description') }}</x-textarea>
 
             <div>

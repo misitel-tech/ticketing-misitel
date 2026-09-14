@@ -19,7 +19,6 @@ class StoreVendorProcessRequest extends FormRequest
             'vendor_address' => ['nullable', 'string', 'max:2000'],
             'sent_date' => ['required', 'date'],
             'estimated_days' => ['required', 'integer', 'min:1'],
-            'expected_return_date' => ['required', 'date', 'after_or_equal:sent_date'],
             'vendor_notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
