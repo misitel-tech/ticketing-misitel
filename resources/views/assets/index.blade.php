@@ -5,6 +5,11 @@
                 <a href="{{ route('assets.index') }}" class="text-sm font-medium {{ ! request('status') ? 'text-primary-600' : 'text-slate-500 hover:text-slate-700' }}">
                     In Use
                 </a>
+                @if ($pendingCount > 0)
+                    <a href="{{ route('assets.index', ['status' => 'pending_verification']) }}" class="text-sm font-medium {{ request('status') === 'pending_verification' ? 'text-primary-600' : 'text-slate-500 hover:text-slate-700' }}">
+                        Pending Verification ({{ $pendingCount }})
+                    </a>
+                @endif
                 <a href="{{ route('assets.index', ['status' => 'retired']) }}" class="text-sm font-medium {{ request('status') === 'retired' ? 'text-primary-600' : 'text-slate-500 hover:text-slate-700' }}">
                     Disposal ({{ $disposedCount }})
                 </a>
@@ -15,6 +20,7 @@
                     <option value="">All Status</option>
                     <option value="active" @selected(request('status')=='active')>Active</option>
                     <option value="in_repair" @selected(request('status')=='in_repair')>In Repair</option>
+                    <option value="pending_verification" @selected(request('status')=='pending_verification')>Pending Verification</option>
                     <option value="retired" @selected(request('status')=='retired')>Disposal</option>
                 </select>
                 <x-button type="submit" variant="secondary">Filter</x-button>
@@ -93,7 +99,13 @@
                                 {{ ! is_null($asset->bookValue()) ? 'Rp ' . number_format($asset->bookValue(), 0, ',', '.') : '-' }}
                             </td>
                             <td class="px-5 py-3">
-                                <x-badge :color="$asset->status === 'active' ? 'green' : ($asset->status === 'in_repair' ? 'orange' : 'red')">
+                                <x-badge :color="match($asset->status) {
+                                    'active' => 'green',
+                                    'in_repair' => 'orange',
+                                    'pending_verification' => 'yellow',
+                                    'retired' => 'red',
+                                    default => 'gray'
+                                }">
                                     {{ $asset->status === 'retired' ? 'Disposal' : ucwords(str_replace('_',' ',$asset->status)) }}
                                 </x-badge>
                                 @if ($asset->isDisposed() && $asset->disposed_at)

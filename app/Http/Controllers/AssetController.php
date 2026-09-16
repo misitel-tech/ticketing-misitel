@@ -33,8 +33,9 @@ class AssetController extends Controller
             ->withQueryString();
 
         $disposedCount = Asset::where('status', 'retired')->count();
+        $pendingCount = Asset::where('status', 'pending_verification')->count();
 
-        return view('assets.index', compact('assets', 'disposedCount'));
+        return view('assets.index', compact('assets', 'disposedCount', 'pendingCount'));
     }
 
     public function create()
@@ -85,6 +86,22 @@ class AssetController extends Controller
         $asset->delete();
 
         return redirect()->route('assets.index')->with('success', 'Asset deleted.');
+    }
+
+    /**
+     * Check if Code GA already exists (AJAX endpoint)
+     */
+    public function checkCodeGa(Request $request)
+    {
+        $code = $request->query('code');
+        
+        if (empty($code)) {
+            return response()->json(['exists' => false]);
+        }
+        
+        $exists = Asset::where('code_ga', $code)->exists();
+        
+        return response()->json(['exists' => $exists]);
     }
 
     /**

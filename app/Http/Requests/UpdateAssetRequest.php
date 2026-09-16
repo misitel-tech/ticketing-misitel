@@ -27,7 +27,7 @@ class UpdateAssetRequest extends FormRequest
             'warranty_end_date' => ['nullable', 'date', 'after_or_equal:purchase_date'],
             'purchase_price' => ['nullable', 'numeric', 'min:0'],
             'useful_life_years' => ['nullable', 'integer', 'min:1', 'max:20'],
-            'status' => ['required', 'in:active,in_repair,retired'],
+            'status' => ['required', 'in:active,in_repair,retired,pending_verification'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'pic_name' => ['nullable', 'string', 'max:255'],
         ];

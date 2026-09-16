@@ -20,7 +20,7 @@
         </div>
     @else
         <x-select label="Status" name="status" required
-            :options="['active' => 'Active', 'in_repair' => 'In Repair']"
+            :options="['active' => 'Active', 'in_repair' => 'In Repair', 'pending_verification' => 'Pending Verification']"
             :selected="$asset->status ?? 'active'" />
     @endif
     <x-input label="Purchase Date" name="purchase_date" type="date" value="{{ old('purchase_date', optional($asset->purchase_date ?? null)->format('Y-m-d')) }}" />

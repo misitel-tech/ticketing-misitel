@@ -90,6 +90,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/api/vendors/by-location', [LocationController::class, 'getVendorsByLocation'])->name('api.vendors.by-location');
     });
 
+    // Asset Code GA checking - available to all authenticated users
+    Route::get('/api/check-code-ga', [AssetController::class, 'checkCodeGa'])->name('api.assets.check-code-ga');
+
     // Assets - IT only manage, but viewable when creating tickets
     Route::middleware('role:it')->group(function () {
         Route::get('/assets-import', [AssetImportController::class, 'show'])->name('assets.import');
@@ -98,6 +101,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('assets', AssetController::class);
         Route::post('/assets/{asset}/assign', [AssetAssignmentController::class, 'store'])->name('assets.assign');
         Route::post('/assets/{asset}/return', [AssetAssignmentController::class, 'return'])->name('assets.return');
+        Route::post('/assets/{asset}/dispose', [AssetController::class, 'dispose'])->name('assets.dispose');
+        Route::post('/assets/{asset}/restore', [AssetController::class, 'restore'])->name('assets.restore');
     });
 
     // Replacement requests
