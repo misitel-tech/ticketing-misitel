@@ -57,10 +57,31 @@
                         <x-input label="Nomor Surat (kosongkan buat auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
                         <x-input label="Nama IT di Tanda Tangan (kosongkan buat pakai nama akun IT)" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
                         <x-textarea label="Kebutuhan Alat IT" name="proposed_spec" required rows="3">{{ old('proposed_spec', $replacementRequest->proposed_spec) }}</x-textarea>
-                        <div class="grid grid-cols-2 gap-3">
+                        {{-- <div class="grid grid-cols-2 gap-3">
                             <x-input label="Jumlah" name="jumlah" type="number" min="1" required value="{{ old('jumlah', $replacementRequest->jumlah ?? 1) }}" />
                             <x-input label="Harga Satuan (Rp)" name="estimated_replacement_cost" type="number" min="0" step="0.01" value="{{ old('estimated_replacement_cost', $replacementRequest->estimated_replacement_cost) }}" />
+                        </div> --}}
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <x-input label="Jumlah" name="jumlah" type="number" min="1" required value="{{ old('jumlah', $replacementRequest->jumlah ?? 1) }}" />
+
+                            <div x-data="{
+                                    raw: '{{ old('estimated_replacement_cost', (int) $replacementRequest->estimated_replacement_cost) }}',
+                                    get formatted() {
+                                        return this.raw ? new Intl.NumberFormat('id-ID').format(this.raw) : '';
+                                    },
+                                    sync(e) {
+                                        this.raw = e.target.value.replace(/\D/g, '');
+                                        e.target.value = this.formatted;
+                                    }
+                                }">
+                                <label class="block text-sm font-medium text-slate-700 mb-1.5">Harga Satuan (Rp)</label>
+                                <input type="text" inputmode="numeric" placeholder="0" :value="formatted" @input="sync($event)"
+                                    class="w-full rounded-lg border-slate-300 text-sm focus:border-primary-500 focus:ring-primary-500">
+                                <input type="hidden" name="estimated_replacement_cost" :value="raw">
+                            </div>
                         </div>
+                        
                         <p class="text-xs text-slate-500">Total Harga: <span class="font-medium">Rp {{ number_format($replacementRequest->totalHarga(), 0, ',', '.') }}</span> (jumlah × harga satuan, otomatis)</p>
                         <x-button type="submit" variant="secondary">Simpan Detail</x-button>
                     </form>

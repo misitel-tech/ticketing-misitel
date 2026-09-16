@@ -34,7 +34,7 @@
                 <form method="POST" action="{{ route('profile.password.force.update') }}" class="space-y-4">
                     @csrf
                     @method('PUT')
-                    <x-input label="Current (Default) Password" name="current_password" type="password" required />
+                    {{-- <x-input label="Current (Default) Password" name="current_password" type="password" required /> --}}
                     <x-input label="New Password" name="password" type="password" required />
                     <x-input label="Confirm New Password" name="password_confirmation" type="password" required />
                     <x-button type="submit" class="w-full">Save & Continue</x-button>

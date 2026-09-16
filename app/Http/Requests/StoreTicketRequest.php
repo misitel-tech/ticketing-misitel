@@ -18,7 +18,7 @@ class StoreTicketRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
             'photos' => ['nullable', 'array', 'max:5'],
-            'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
+            'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 }

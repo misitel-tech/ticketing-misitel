@@ -23,7 +23,7 @@ class StoreReplacementRequestRequest extends FormRequest
             'purpose' => ['required', 'string', 'max:2000'],
             'proposed_spec' => ['required', 'string', 'max:2000'],
             'reference_link' => ['nullable', 'url', 'max:500'],
-            'reference_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
+            'reference_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 }

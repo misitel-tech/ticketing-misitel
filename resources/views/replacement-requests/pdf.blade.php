@@ -7,8 +7,8 @@
             /* PDF Layout Variables */
             --pdf-margin-vertical: 2rem;
             --pdf-margin-horizontal: 2.2rem;
-            --signature-space-height: 3.4375rem;
-            --reference-image-size: 2.8125rem;
+            --signature-space-height: 7rem;
+            --reference-image-size: 7.5rem;
             
             /* Color Variables */
             --primary-blue: #1d4ed8;
@@ -27,6 +27,9 @@
             width: 2.875rem; height: 2.875rem; background: var(--primary-blue); color: #ffffff;
             text-align: center; vertical-align: middle; font-weight: bold; font-size: 0.8125rem;
             border-radius: 0.375rem; margin: 0 auto;
+        }
+        .detail-table td{
+            overflow: hidden;
         }
         .brand-name { font-weight: bold; font-size: 0.8125rem; color: var(--primary-blue); padding-top: 0.375rem; }
 
@@ -81,6 +84,14 @@
         <p>{{ $replacementRequest->documentNumber() }}</p>
     </div>
 
+    @php
+        $requestByName = $replacementRequest->request_type === 'barang'
+            ? ($replacementRequest->it_signer_name
+                ?: \App\Models\AppSetting::get('default_it_signer_name')
+                ?: ($replacementRequest->itReviewedBy?->name ?? '-'))
+            : ($replacementRequest->requestedBy?->name ?? '-');
+    @endphp
+
     {{-- Meta info --}}
     <table class="meta-table">
         <tr>
@@ -89,7 +100,7 @@
         </tr>
         <tr>
             <td class="meta-label">Request By</td>
-            <td>: {{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
+            <td>: {{ $requestByName }}</td>
         </tr>
         <tr>
             <td class="meta-label">Dept</td>
@@ -110,14 +121,14 @@
     <table class="detail-table">
         <thead>
             <tr>
-                <th style="width: 20px;">No</th>
-                <th style="width: 80px;">Nama</th>
-                <th>Kebutuhan Alat IT</th>
-                <th style="width: 55px;">Foto</th>
-                <th style="width: 40px;">Jumlah</th>
-                <th style="width: 115px;">Link</th>
-                <th style="width: 70px;">Harga Satuan</th>
-                <th style="width: 70px;">Total Harga</th>
+                <th style="width: 3%;">No</th>
+                <th style="width: 8%;">Nama</th>
+                <th style="width: 25%">Kebutuhan Alat IT</th>
+                <th style="width: 19%;">Foto</th>
+                <th style="width: 5%;">Jumlah</th>
+                <th style="width: 1%;">Link</th>
+                <th style="width: 18%;">Harga Satuan</th>
+                <th style="width: 18%;">Total Harga</th>
             </tr>
         </thead>
         <tbody>
@@ -160,73 +171,75 @@
         </tbody>
     </table>
 
-    {{-- Signatures --}}
-    @php
-        // Get signature layout data from model (better practice - business logic in model)
-        $signatureLayout = $replacementRequest->getSignatureLayout();
-        $penandatanganIT = $signatureLayout['penandatanganIT'];
-        $mengetahui = $signatureLayout['mengetahui'];
-        $disetujui = $signatureLayout['disetujui'];
-        $colWidth = $signatureLayout['colWidth'];
-    @endphp
-    
-    <table class="sign-table">
-        <tr>
-            <th colspan="{{ 1 + $penandatanganIT->count() }}">Diajukan Oleh</th>
-            @if ($mengetahui->count())
-                <th colspan="{{ $mengetahui->count() }}">Mengetahui</th>
-            @endif
-            @if ($disetujui->count())
-                <th colspan="{{ $disetujui->count() }}">Disetujui</th>
-            @endif
-        </tr>
-        <tr>
-            {{-- Kolom User --}}
-            <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
-            
-            {{-- Kolom IT --}}
-            @foreach ($penandatanganIT as $signer)
+    {{-- Signatures - Only show if requires_signature is true --}}
+    @if ($replacementRequest->requires_signature)
+        @php
+            // Get signature layout data from model (better practice - business logic in model)
+            $signatureLayout = $replacementRequest->getSignatureLayout();
+            $penandatanganIT = $signatureLayout['penandatanganIT'];
+            $mengetahui = $signatureLayout['mengetahui'];
+            $disetujui = $signatureLayout['disetujui'];
+            $colWidth = $signatureLayout['colWidth'];
+        @endphp
+        
+        <table class="sign-table">
+            <tr>
+                <th colspan="{{ 1 + $penandatanganIT->count() }}">Diajukan Oleh</th>
+                @if ($mengetahui->count())
+                    <th colspan="{{ $mengetahui->count() }}">Mengetahui</th>
+                @endif
+                @if ($disetujui->count())
+                    <th colspan="{{ $disetujui->count() }}">Disetujui</th>
+                @endif
+            </tr>
+            <tr>
+                {{-- Kolom User --}}
                 <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
-            @endforeach
-            
-            {{-- Kolom Mengetahui --}}
-            @foreach ($mengetahui as $signer)
-                <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
-            @endforeach
-            
-            {{-- Kolom Disetujui --}}
-            @foreach ($disetujui as $signer)
-                <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
-            @endforeach
-        </tr>
-        <tr>
-            {{-- Nama User (otomatis) --}}
-            <td style="width: {{ $colWidth }}%;">
-                <p class="sign-name">{{ $replacementRequest->requestedBy?->name ?? '-' }}</p>
-            </td>
-            
-            {{-- Nama IT (dari settings) --}}
-            @foreach ($penandatanganIT as $signer)
+                
+                {{-- Kolom IT --}}
+                @foreach ($penandatanganIT as $signer)
+                    <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+                @endforeach
+                
+                {{-- Kolom Mengetahui --}}
+                @foreach ($mengetahui as $signer)
+                    <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+                @endforeach
+                
+                {{-- Kolom Disetujui --}}
+                @foreach ($disetujui as $signer)
+                    <td class="sign-space" style="width: {{ $colWidth }}%;"></td>
+                @endforeach
+            </tr>
+            <tr>
+                {{-- Nama User (otomatis) --}}
                 <td style="width: {{ $colWidth }}%;">
-                    <p class="sign-name">{{ $signer->name }}</p>
+                    <p class="sign-name">{{ $replacementRequest->requestedBy?->name ?? '-' }}</p>
                 </td>
-            @endforeach
-            
-            {{-- Nama Mengetahui --}}
-            @foreach ($mengetahui as $signer)
-                <td style="width: {{ $colWidth }}%;">
-                    <p class="sign-name">{{ $signer->name }}</p>
-                </td>
-            @endforeach
-            
-            {{-- Nama Disetujui --}}
-            @foreach ($disetujui as $signer)
-                <td style="width: {{ $colWidth }}%;">
-                    <p class="sign-name">{{ $signer->name }}</p>
-                </td>
-            @endforeach
-        </tr>
-    </table>
+                
+                {{-- Nama IT (dari settings) --}}
+                @foreach ($penandatanganIT as $signer)
+                    <td style="width: {{ $colWidth }}%;">
+                        <p class="sign-name">{{ $signer->name }}</p>
+                    </td>
+                @endforeach
+                
+                {{-- Nama Mengetahui --}}
+                @foreach ($mengetahui as $signer)
+                    <td style="width: {{ $colWidth }}%;">
+                        <p class="sign-name">{{ $signer->name }}</p>
+                    </td>
+                @endforeach
+                
+                {{-- Nama Disetujui --}}
+                @foreach ($disetujui as $signer)
+                    <td style="width: {{ $colWidth }}%;">
+                        <p class="sign-name">{{ $signer->name }}</p>
+                    </td>
+                @endforeach
+            </tr>
+        </table>
+    @endif
 
 </body>
 </html>

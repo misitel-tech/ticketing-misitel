@@ -50,7 +50,7 @@
                 }
             }">
             @csrf
-            <x-input label="Title" name="title" required value="{{ old('title') }}" placeholder="Short summary of the issue" />
+            <x-input label="Title (Issue)" name="title" required value="{{ old('title') }}" placeholder="Short summary of the issue" />
 
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Related Asset</label>
@@ -130,7 +130,7 @@
 
                 <input type="hidden" name="asset_id" :value="assetId">
                 @error('asset_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-                <p class="text-xs text-slate-400 mt-1">Tidak menemukan asetmu? Tidak masalah, boleh dikosongkan — IT akan bantu cek manual.</p>
+                <p class="text-xs text-slate-400 mt-1">Tidak menemukan asetmu? Tulis saja Code GA dan PIC — IT akan bantu cek manual.</p>
 
                 <!-- Live preview of the selected asset -->
                 <div x-show="asset" x-cloak class="mt-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-2.5 text-xs text-slate-700 grid grid-cols-2 gap-x-4 gap-y-1">
@@ -141,7 +141,7 @@
                 </div>
             </div>
 
-            <x-textarea label="Description" name="description" required rows="5" placeholder="Describe the issue in detail">{{ old('description') }}</x-textarea>
+            <x-textarea label="Description (Chronology of the Damage)" name="description" required rows="5" placeholder="Describe the issue in detail">{{ old('description') }}</x-textarea>
 
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Photo(s) of the damage</label>
