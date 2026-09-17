@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\TicketCreatedMail;
 use App\Mail\TicketForwardedToProcurementMail;
+use App\Mail\TicketItemReturnedMail;
 use App\Mail\TicketStatusChangedMail;
 use App\Models\Asset;
 use App\Models\Ticket;
@@ -106,6 +107,11 @@ class TicketService
         // Additionally notify all Procurement staff when a ticket is forwarded to them.
         if ($newStatus === 'waiting_procurement') {
             $this->notifyProcurementOfNewCase($ticket);
+        }
+
+        // Additionally notify all IT staff when an item is returned from vendor.
+        if ($newStatus === 'item_returned') {
+            $this->notifyItOfItemReturned($ticket);
         }
 
         return $ticket;
@@ -222,6 +228,22 @@ class TicketService
             }
         } catch (\Throwable $e) {
             Log::error('Failed to send procurement notification email: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Email every IT account when an item is returned from vendor.
+     */
+    protected function notifyItOfItemReturned(Ticket $ticket): void
+    {
+        try {
+            $itUsers = User::where('role', 'it')->where('status_active', true)->get();
+
+            foreach ($itUsers as $itUser) {
+                Mail::to($itUser->email)->send(new TicketItemReturnedMail($ticket));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to send item-returned notification email: ' . $e->getMessage());
         }
     }
 
