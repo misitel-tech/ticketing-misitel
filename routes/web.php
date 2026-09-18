@@ -93,12 +93,18 @@ Route::middleware('auth')->group(function () {
     // Asset Code GA checking - available to all authenticated users
     Route::get('/api/check-code-ga', [AssetController::class, 'checkCodeGa'])->name('api.assets.check-code-ga');
 
+
+    // asset IT/PROCUREMENT JUST ONLY READ
+    Route::middleware('role:it,procurement')->group(function(){
+        Route::resource('assets', AssetController::class)->only(['index', 'show']);
+    });
+
     // Assets - IT only manage, but viewable when creating tickets
     Route::middleware('role:it')->group(function () {
         Route::get('/assets-import', [AssetImportController::class, 'show'])->name('assets.import');
         Route::post('/assets-import', [AssetImportController::class, 'store'])->name('assets.import.store');
         Route::get('/assets-import/template', [AssetImportController::class, 'template'])->name('assets.import.template');
-        Route::resource('assets', AssetController::class);
+        Route::resource('assets', AssetController::class)->except(['index', 'show']);
         Route::post('/assets/{asset}/assign', [AssetAssignmentController::class, 'store'])->name('assets.assign');
         Route::post('/assets/{asset}/return', [AssetAssignmentController::class, 'return'])->name('assets.return');
         Route::post('/assets/{asset}/dispose', [AssetController::class, 'dispose'])->name('assets.dispose');

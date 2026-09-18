@@ -62,6 +62,13 @@
                         </a>
                     @endif
 
+                    @if ($role === 'it' | $role === 'procurement')
+                    <a href="{{ route('assets.index') }}" class="{{ request()->routeIs('assets.*') ? $active : $inactive }}">
+                            <x-icon name="desktop" :class="request()->routeIs('assets.*') ? $iconActive : $iconInactive" />
+                            Assets
+                        </a>
+                    @endif
+
                     @if (in_array($role, ['it', 'procurement']))
                         <a href="{{ route('replacement-requests.index') }}" class="{{ request()->routeIs('replacement-requests.*') ? $active : $inactive }}">
                             <x-icon name="repeat" :class="request()->routeIs('replacement-requests.*') ? $iconActive : $iconInactive" />

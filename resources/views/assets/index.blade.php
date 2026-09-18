@@ -26,12 +26,14 @@
                 <x-button type="submit" variant="secondary">Filter</x-button>
             </form>
             <div class="flex items-center gap-2">
+                @if (auth()->user()->isIt())
                 <a href="{{ route('assets.import') }}">
                     <x-button type="button" variant="secondary">⬆ Import Excel</x-button>
                 </a>
                 <a href="{{ route('assets.create') }}">
                     <x-button>+ Add Asset</x-button>
-                </a>
+                </a> 
+                @endif
             </div>
         </div>
         <div class="overflow-x-auto">
@@ -115,6 +117,7 @@
                             <td class="px-5 py-3 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('assets.show', $asset) }}" class="text-primary-600 hover:underline">View</a>
+                                    @if (auth()->user()->isIt())
                                     <a href="{{ route('assets.edit', $asset) }}" class="text-slate-500 hover:underline">Edit</a>
                                     @if ($asset->isDisposed())
                                         <form action="{{ route('assets.restore', $asset) }}" method="POST" class="inline"
@@ -130,6 +133,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 hover:underline">Delete</button>
                                         </form>
+                                    @endif 
                                     @endif
                                 </div>
                             </td>
