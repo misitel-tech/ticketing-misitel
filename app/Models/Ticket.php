@@ -37,6 +37,7 @@ class Ticket extends Model
         'status',
         'is_warranty',
         'diagnosis',
+        'recommended_vendor_id',
         'resolution',
         'closed_at',
     ];
@@ -58,6 +59,11 @@ class Ticket extends Model
     public function asset(): BelongsTo
     {
         return $this->belongsTo(Asset::class);
+    }
+
+    public function recommendedVendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class, 'recommended_vendor_id');
     }
 
     public function logs(): HasMany
@@ -83,12 +89,12 @@ class Ticket extends Model
     // Scopes
     public function scopeStatus($query, ?string $status)
     {
-        return $query->when($status, fn ($q) => $q->where('status', $status));
+        return $query->when($status, fn($q) => $q->where('status', $status));
     }
 
     public function scopePriority($query, ?string $priority)
     {
-        return $query->when($priority, fn ($q) => $q->where('priority', $priority));
+        return $query->when($priority, fn($q) => $q->where('priority', $priority));
     }
 
     public function scopeSearch($query, ?string $term)
@@ -103,8 +109,8 @@ class Ticket extends Model
 
     public function scopeDateRange($query, ?string $from, ?string $to)
     {
-        return $query->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
-            ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to));
+        return $query->when($from, fn($q) => $q->whereDate('created_at', '>=', $from))
+            ->when($to, fn($q) => $q->whereDate('created_at', '<=', $to));
     }
 
     // Helpers

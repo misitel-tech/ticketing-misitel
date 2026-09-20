@@ -13,9 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller
 {
-    public function __construct(protected TicketService $ticketService)
-    {
-    }
+    public function __construct(protected TicketService $ticketService) {}
 
     public function index(Request $request)
     {
@@ -118,7 +116,12 @@ class TicketController extends Controller
             'diagnosis' => $data['diagnosis'] ?? null,
             'priority' => $data['priority'] ?? null,
             'resolution' => $data['resolution'] ?? null,
-        ], fn ($v) => ! is_null($v));
+        ], fn($v) => ! is_null($v));
+
+        // Always update recommended_vendor_id (even if null to clear previous recommendations)
+        if (array_key_exists('recommended_vendor_id', $data)) {
+            $extra['recommended_vendor_id'] = empty($data['recommended_vendor_id']) ? null : $data['recommended_vendor_id'];
+        }
 
         $this->ticketService->transition($ticket, $data['status'], auth()->user(), $data['notes'] ?? null, $extra);
 

@@ -18,6 +18,7 @@ class UpdateTicketStatusRequest extends FormRequest
             'is_warranty' => ['nullable', 'boolean'],
             'diagnosis' => ['nullable', 'string', 'max:5000'],
             'priority' => ['required_with:diagnosis', 'in:low,medium,high,urgent'],
+            'recommended_vendor_id' => ['nullable', 'exists:vendors,id'],
             'resolution' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

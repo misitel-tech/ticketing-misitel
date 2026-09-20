@@ -82,7 +82,7 @@
                             <dt class="text-slate-500">Vendor Name</dt>
                             <dd class="font-medium">
                                 @if ($ticket->vendorProcess->vendor_id)
-                                    <a href="{{ route('vendors.show', $ticket->vendorProcess->vendor_id) }}" 
+                                    <a href="{{ route('vendors.show', $ticket->vendorProcess->vendor_id) }}"
                                        class="text-primary-600 hover:underline">
                                         {{ $ticket->vendorProcess->vendor_name }}
                                     </a>
@@ -194,7 +194,7 @@
                                     </div>
                                 @endif
 
-                                <div x-data="{ isWarranty: '{{ old('is_warranty', ! is_null($assetUnderWarranty) ? ($assetUnderWarranty ? '1' : '0') : '') }}' }" class="space-y-4">
+                                <div x-data="{ isWarranty: '{{ old('is_warranty', ! is_null($assetUnderWarranty) ? ($assetUnderWarranty ? '1' : '0') : '') }}', decision: '' }" class="space-y-4">
                                     <div>
                                         <label class="block text-sm font-medium text-slate-700 mb-1">Is it still under warranty? <span class="text-red-500">*</span></label>
                                         <select name="is_warranty" x-model="isWarranty" required
@@ -242,13 +242,47 @@
                                         </template>
 
                                         <template x-if="isWarranty === '0'">
-                                            <select name="status" required
+                                            <select name="status" x-model="decision" required
                                                 class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
                                                 <option value="internal_repair">Can be repaired internally</option>
                                                 <option value="waiting_procurement">Send to Procurement / Vendor</option>
                                                 <option value="waiting_replacement_form">Ajukan Request Penggantian</option>
                                             </select>
                                         </template>
+
+                                        <div x-show="decision === 'waiting_procurement' || isWarranty === '1'" x-cloak class="mt-3">
+                                            <div x-data="{ showVendorSelector: false }" class="space-y-3">
+                                                <div class="flex items-center gap-3">
+                                                    <button type="button" 
+                                                            @click="showVendorSelector = false" 
+                                                            :class="!showVendorSelector ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                                                            class="px-3 py-2 text-sm border rounded-lg hover:bg-primary-50 transition-colors">
+                                                        Skip recommendation
+                                                    </button>
+                                                    <button type="button" 
+                                                            @click="showVendorSelector = true" 
+                                                            :class="showVendorSelector ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                                                            class="px-3 py-2 text-sm border rounded-lg hover:bg-primary-50 transition-colors">
+                                                        Recommend vendor
+                                                    </button>
+                                                </div>
+                                                
+                                                <div x-show="!showVendorSelector" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                                                    <input type="hidden" name="recommended_vendor_id" value="">
+                                                    No vendor recommendation — Procurement will choose vendor themselves.
+                                                </div>
+                                                
+                                                <div x-show="showVendorSelector" x-transition.opacity class="space-y-2">
+                                                    <p class="text-xs text-slate-500">Choose vendor to recommend to Procurement (they can still change it later):</p>
+                                                    <x-vendor-selector
+                                                        name="recommended_vendor_id"
+                                                        label="Rekomendasi Vendor"
+                                                        :show-full-address="false"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
 
                                         <template x-if="isWarranty === ''">
                                             <p class="text-xs text-slate-400">Choose the warranty status above first.</p>
@@ -305,36 +339,105 @@
                     @elseif ($ticket->status === 'waiting_replacement_form')
                         <p class="text-sm text-slate-400">Waiting for IT/requester to finalize the replacement request.</p>
                     @elseif ($ticket->status === 'waiting_procurement')
-                        <div x-data="{ selectedVendor: null }" 
-                             @vendor-selected="selectedVendor = $event.detail">
+                        <div x-data="procurementVendorSelector()" @vendor-changed="selectedVendor = $event.detail.vendor">
                             <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4">
                                 @csrf
-                                
-                                {{-- New Cascading Vendor Selector --}}
-                                <x-vendor-selector 
-                                    name="vendor_id"
-                                    label="Vendor"
-                                    :show-full-address="true"
-                                    required
-                                />
 
+                                {{-- IT Recommendation Alert or No Recommendation Info --}}
+                                @if ($ticket->recommendedVendor)
+                                    <div class="rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 text-sm">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            <span class="font-medium text-primary-800">IT Recommendation</span>
+                                        </div>
+                                        <p class="mt-1 text-primary-700">
+                                            <span class="font-medium">{{ $ticket->recommendedVendor->name }}</span> has been recommended for this repair.
+                                            You can change the selection if needed.
+                                        </p>
+                                    </div>
+                                @else
+                                    <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                            </svg>
+                                            <span class="font-medium text-slate-700">No Vendor Recommendation</span>
+                                        </div>
+                                        <p class="mt-1 text-slate-600">
+                                            IT did not provide a vendor recommendation. Please select a vendor from the cascading dropdowns below.
+                                        </p>
+                                    </div>
+                                @endif
+
+                                {{-- Simple Cascading Vendor Selector with Alpine.js --}}
+                                <div class="space-y-4">
+                                    <!-- Provinsi Selection -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-2">Provinsi (optional - for filtering)</label>
+                                        <select x-model="selectedProvinsi" @change="filterByProvinsi()" 
+                                                class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                            <option value="">-- All Provinsi --</option>
+                                            <template x-for="provinsi in provinsiList" :key="provinsi">
+                                                <option :value="provinsi" x-text="provinsi"></option>
+                                            </template>
+                                        </select>
+                                    </div>
+
+                                    <!-- Kota Selection -->
+                                    <div x-show="selectedProvinsi" x-transition.opacity>
+                                        <label class="block text-sm font-medium text-slate-700 mb-2">Kota (optional - for filtering)</label>
+                                        <select x-model="selectedKota" @change="filterByKota()" 
+                                                class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                            <option value="">-- All Kota in this Provinsi --</option>
+                                            <template x-for="kota in kotaList" :key="kota">
+                                                <option :value="kota" x-text="kota"></option>
+                                            </template>
+                                        </select>
+                                    </div>
+
+                                    <!-- Vendor Selection -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                                            Select Vendor <span class="text-red-500">*</span>
+                                        </label>
+                                        <select x-model="selectedVendorId" @change="onVendorChange()" name="vendor_id" required
+                                                class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm">
+                                            <option value="">-- Select Vendor --</option>
+                                            <template x-for="vendor in filteredVendors" :key="vendor.id">
+                                                <option :value="vendor.id">
+                                                    <span x-text="vendor.name + ' - ' + vendor.phone + (vendor.kota ? ' (' + vendor.kota + ')' : '')"></span>
+                                                    <span x-show="vendor.id == {{ $ticket->recommendedVendor?->id ?? 'null' }}"> (Recommended by IT)</span>
+                                                </option>
+                                            </template>
+                                        </select>
+                                        <p class="text-xs text-slate-500 mt-1" x-show="filteredVendors.length > 0">
+                                            <span x-text="filteredVendors.length"></span> vendor(s) available
+                                            <span x-show="selectedKota" x-text="' in ' + selectedKota"></span>
+                                            <span x-show="selectedProvinsi && !selectedKota" x-text="' in ' + selectedProvinsi"></span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {{-- Auto-populated Vendor Details --}}
                                 <div class="border-t pt-4" x-show="selectedVendor">
                                     <p class="text-xs text-slate-500 mb-3">
-                                        <span class="font-medium">Auto-populated from selected vendor:</span> 
+                                        <span class="font-medium">Auto-populated from selected vendor:</span>
                                         You can modify these fields if needed.
                                     </p>
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <x-input 
-                                            label="Vendor Name" 
-                                            name="vendor_name" 
-                                            required 
+                                        <x-input
+                                            label="Vendor Name"
+                                            name="vendor_name"
+                                            required
                                             ::value="selectedVendor?.name || ''"
-                                            placeholder="Will auto-populate from selection above" 
+                                            placeholder="Will auto-populate from selection above"
                                         />
-                                        <x-textarea 
-                                            label="Vendor Address" 
-                                            name="vendor_address" 
-                                            rows="2" 
+                                        <x-textarea
+                                            label="Vendor Address"
+                                            name="vendor_address"
+                                            rows="2"
                                             ::value="selectedVendor?.address || ''"
                                             placeholder="Will auto-populate from selection above"
                                         />
@@ -342,113 +445,96 @@
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <x-input 
-                                        label="Sent Date *" 
-                                        name="sent_date" 
-                                        type="date" 
-                                        required 
-                                        value="{{ now()->format('Y-m-d') }}" 
+                                    <x-input
+                                        label="Sent Date *"
+                                        name="sent_date"
+                                        type="date"
+                                        required
+                                        value="{{ now()->format('Y-m-d') }}"
                                     />
-                                    <x-input 
-                                        label="Estimated Days *" 
-                                        name="estimated_days" 
-                                        type="number" 
-                                        min="1" 
-                                        max="365" 
-                                        required 
+                                    <x-input
+                                        label="Estimated Days *"
+                                        name="estimated_days"
+                                        type="number"
+                                        min="1"
+                                        max="365"
+                                        required
                                         placeholder="e.g. 7"
-                                        value="7" 
+                                        value="7"
                                     />
                                 </div>
-                                
-                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                    <p class="text-sm text-blue-800" id="expected-return-display">
-                                        <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                                        </svg>
-                                        <span class="font-medium">Expected return date:</span> 
-                                        <span id="calculated-date">Select sent date & estimated days first</span>
-                                    </p>
-                                </div>
 
-                                <script>
-                                    function updateExpectedReturn() {
-                                        const sentDateInput = document.querySelector('[name="sent_date"]');
-                                        const estimatedDaysInput = document.querySelector('[name="estimated_days"]');
-                                        const displaySpan = document.getElementById('calculated-date');
-                                        
-                                        if (sentDateInput?.value && estimatedDaysInput?.value) {
-                                            const sentDate = new Date(sentDateInput.value);
-                                            const estimatedDays = parseInt(estimatedDaysInput.value);
-                                            
-                                            if (!isNaN(estimatedDays) && estimatedDays > 0) {
-                                                const returnDate = new Date(sentDate);
-                                                returnDate.setDate(returnDate.getDate() + estimatedDays);
-                                                displaySpan.textContent = returnDate.toLocaleDateString('id-ID', { 
-                                                    day: 'numeric', 
-                                                    month: 'short', 
-                                                    year: 'numeric' 
-                                                });
-                                                displaySpan.className = 'font-semibold text-blue-900';
-                                            } else {
-                                                displaySpan.textContent = 'Invalid estimated days';
-                                                displaySpan.className = 'text-red-600';
-                                            }
-                                        } else {
-                                            displaySpan.textContent = 'Select sent date & estimated days first';
-                                            displaySpan.className = '';
-                                        }
-                                    }
-
-                                    // Add event listeners when DOM is loaded
-                                    document.addEventListener('DOMContentLoaded', function() {
-                                        const sentDateInput = document.querySelector('[name="sent_date"]');
-                                        const estimatedDaysInput = document.querySelector('[name="estimated_days"]');
-                                        
-                                        if (sentDateInput) sentDateInput.addEventListener('change', updateExpectedReturn);
-                                        if (estimatedDaysInput) estimatedDaysInput.addEventListener('input', updateExpectedReturn);
-                                        
-                                        // Initial calculation if values are pre-filled
-                                        updateExpectedReturn();
-                                    });
-                                </script>
-                                
-                                <div>
-                                    <x-textarea 
-                                        label="Notes to Vendor" 
-                                        name="vendor_notes" 
-                                        rows="4" 
-                                        placeholder="Technical problem description and instructions for the vendor..."
-                                    >{{ old('vendor_notes', $ticket->diagnosis) }}</x-textarea>
-                                    <p class="text-xs text-slate-500 mt-1">
-                                        Auto-populated from IT diagnosis. You can edit this to add shipping instructions or other vendor-specific details.
-                                    </p>
-                                </div>
-                                
-                                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
-                                    <div class="flex items-start gap-3">
-                                        <svg class="w-5 h-5 text-blue-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        <div class="text-sm text-slate-700">
-                                            <p class="font-medium mb-1">Before sending to vendor:</p>
-                                            <ul class="text-xs text-slate-600 space-y-1">
-                                                <li>• Make sure the vendor location is suitable for this item</li>
-                                                <li>• Verify contact information is current</li>
-                                                <li>• Include clear problem description in notes</li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <x-button type="submit" class="w-full">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-                                    </svg>
-                                    Send to Vendor
-                                </x-button>
+                                <x-textarea label="Notes" name="vendor_notes" rows="2" />
+                                <x-button type="submit" class="w-full">Send to Vendor</x-button>
                             </form>
                         </div>
+
+                        <script>
+                            function procurementVendorSelector() {
+                                return {
+                                    vendors: {{ Illuminate\Support\Js::from(\App\Models\Vendor::where('is_active', true)->get(['id', 'name', 'address', 'provinsi', 'kota', 'phone'])) }},
+                                    selectedProvinsi: '',
+                                    selectedKota: '',
+                                    selectedVendorId: '',
+                                    selectedVendor: null,
+                                    
+                                    init() {
+                                        // Auto-select recommended vendor if exists
+                                        @if($ticket->recommendedVendor)
+                                            this.selectedVendorId = {{ Illuminate\Support\Js::from($ticket->recommendedVendor->id) }};
+                                            this.selectedProvinsi = {{ Illuminate\Support\Js::from($ticket->recommendedVendor->provinsi) }};
+                                            this.selectedKota = {{ Illuminate\Support\Js::from($ticket->recommendedVendor->kota) }};
+                                            this.onVendorChange();
+                                        @endif
+                                    },
+                                    
+                                    get provinsiList() {
+                                        const provinsiSet = new Set(this.vendors.map(v => v.provinsi).filter(Boolean));
+                                        return Array.from(provinsiSet).sort();
+                                    },
+                                    
+                                    get kotaList() {
+                                        if (!this.selectedProvinsi) return [];
+                                        const kotaSet = new Set(
+                                            this.vendors
+                                                .filter(v => v.provinsi === this.selectedProvinsi)
+                                                .map(v => v.kota)
+                                                .filter(Boolean)
+                                        );
+                                        return Array.from(kotaSet).sort();
+                                    },
+                                    
+                                    get filteredVendors() {
+                                        let filtered = this.vendors;
+                                        
+                                        if (this.selectedProvinsi) {
+                                            filtered = filtered.filter(v => v.provinsi === this.selectedProvinsi);
+                                        }
+                                        
+                                        if (this.selectedKota) {
+                                            filtered = filtered.filter(v => v.kota === this.selectedKota);
+                                        }
+                                        
+                                        return filtered.sort((a, b) => a.name.localeCompare(b.name));
+                                    },
+                                    
+                                    filterByProvinsi() {
+                                        this.selectedKota = '';
+                                        this.selectedVendorId = '';
+                                        this.selectedVendor = null;
+                                    },
+                                    
+                                    filterByKota() {
+                                        this.selectedVendorId = '';
+                                        this.selectedVendor = null;
+                                    },
+                                    
+                                    onVendorChange() {
+                                        this.selectedVendor = this.vendors.find(v => v.id == this.selectedVendorId) || null;
+                                    }
+                                }
+                            }
+                        </script>
                     @elseif (in_array($ticket->status, ['sent_to_vendor', 'waiting_vendor']))
                         <form method="POST" action="{{ route('vendor.update', $ticket) }}" class="space-y-4">
                             @csrf @method('PATCH')

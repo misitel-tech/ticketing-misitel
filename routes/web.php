@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 | Guest routes
 |--------------------------------------------------------------------------
 */
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
@@ -30,7 +31,7 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', fn() => redirect()->route('login'));
 
 /*
 |--------------------------------------------------------------------------
@@ -73,7 +74,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/tickets/{ticket}/vendor', [VendorProcessController::class, 'store'])->name('vendor.store');
         Route::get('/tickets/{ticket}/vendor/edit', [VendorProcessController::class, 'edit'])->name('vendor.edit');
         Route::patch('/tickets/{ticket}/vendor', [VendorProcessController::class, 'update'])->name('vendor.update');
-        
+
         // Vendor Management - Procurement only (Manual Routes)
         Route::get('/vendors', [\App\Http\Controllers\VendorController::class, 'index'])->name('vendors.index');
         Route::get('/vendors/create', [\App\Http\Controllers\VendorController::class, 'create'])->name('vendors.create');
@@ -83,19 +84,22 @@ Route::middleware('auth')->group(function () {
         Route::put('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'update'])->name('vendors.update');
         Route::delete('/vendors/{vendor}', [\App\Http\Controllers\VendorController::class, 'destroy'])->name('vendors.destroy');
         Route::get('/vendors/search/json', [\App\Http\Controllers\VendorController::class, 'search'])->name('vendors.search.json');
-        
-        // Location API for cascading dropdowns
+    });
+
+    // Location & vendor lookup API - dipakai komponen vendor-selector, dibutuhkan IT (buat rekomendasi) & Procurement (buat kirim vendor)
+    Route::middleware('role:it,procurement')->group(function () {
         Route::get('/api/locations/provinsi', [LocationController::class, 'getProvinsi'])->name('api.locations.provinsi');
         Route::get('/api/locations/kota', [LocationController::class, 'getKota'])->name('api.locations.kota');
         Route::get('/api/vendors/by-location', [LocationController::class, 'getVendorsByLocation'])->name('api.vendors.by-location');
     });
+
 
     // Asset Code GA checking - available to all authenticated users
     Route::get('/api/check-code-ga', [AssetController::class, 'checkCodeGa'])->name('api.assets.check-code-ga');
 
 
     // asset IT/PROCUREMENT JUST ONLY READ
-    Route::middleware('role:it,procurement')->group(function(){
+    Route::middleware('role:it,procurement')->group(function () {
         Route::resource('assets', AssetController::class)->only(['index', 'show']);
     });
 

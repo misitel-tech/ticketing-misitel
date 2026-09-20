@@ -48,13 +48,12 @@
     <!-- Provinsi Selection -->
     <div>
         <label class="block text-sm font-medium text-slate-700 mb-2">
-            Provinsi <span class="text-red-500">*</span>
+            Provinsi (optional)
         </label>
         <select 
             x-model="selectedProvinsi"
             @change="loadKota()"
             class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm"
-            required
         >
             <option value="">Pilih Provinsi</option>
             <template x-for="provinsi in provinsiList" :key="provinsi">
@@ -66,7 +65,7 @@
     <!-- Kota Selection -->
     <div x-show="selectedProvinsi" x-transition.opacity.duration.200ms>
         <label class="block text-sm font-medium text-slate-700 mb-2">
-            Kota <span class="text-red-500">*</span>
+            Kota (optional)
         </label>
         <div class="relative">
             <select 
@@ -74,7 +73,6 @@
                 @change="loadVendors()"
                 :disabled="loadingKota || kotaList.length === 0"
                 class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm disabled:bg-slate-50 disabled:text-slate-400"
-                required
             >
                 <option value="" x-text="loadingKota ? 'Loading kota...' : (kotaList.length === 0 ? 'No kota available' : 'Pilih Kota')"></option>
                 <template x-for="kota in kotaList" :key="kota">
@@ -95,7 +93,7 @@
     <!-- Vendor Selection -->
     <div x-show="selectedKota" x-transition.opacity.duration.200ms>
         <label class="block text-sm font-medium text-slate-700 mb-2">
-            {{ $label }} <span class="text-red-500">*</span>
+            {{ $label }} (optional)
         </label>
         <div class="relative">
             <select 
@@ -103,7 +101,6 @@
                 @change="onVendorChange()"
                 :disabled="loadingVendors || vendorList.length === 0"
                 class="w-full rounded-lg border-slate-300 focus:border-primary-500 focus:ring-primary-500 text-sm disabled:bg-slate-50 disabled:text-slate-400"
-                required
             >
                 <option value="" x-text="
                     loadingVendors ? 'Loading vendors...' : 
