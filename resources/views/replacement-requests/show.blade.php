@@ -17,17 +17,80 @@
                     @endif
 
                     <div class="sm:col-span-2"><dt class="text-slate-500">Tujuan / Alasan</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->purpose ?? $replacementRequest->reason }}</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-slate-500">Spesifikasi Diminta</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->proposed_spec }}</dd></div>
-
-                    @if ($replacementRequest->reference_link)
+                    
+                    @if ($replacementRequest->hasMultipleItems())
+                        {{-- Multiple Items Display --}}
                         <div class="sm:col-span-2">
-                            <dt class="text-slate-500">Link Referensi</dt>
-                            <dd class="font-medium"><a href="{{ $replacementRequest->reference_link }}" target="_blank" class="text-primary-600 hover:underline break-all">{{ $replacementRequest->reference_link }}</a></dd>
+                            <dt class="text-slate-500 mb-3">Daftar Barang Diminta</dt>
+                            <div class="space-y-4">
+                                @foreach ($replacementRequest->items as $index => $item)
+                                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                                        <div class="flex items-start justify-between mb-2">
+                                            <h4 class="font-medium text-slate-900">{{ $index + 1 }}. {{ $item->item_name }}</h4>
+                                            <span class="text-sm text-slate-500">Qty: {{ $item->quantity }}</span>
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            @if ($item->reference_image)
+                                                <div>
+                                                    <p class="text-xs text-slate-500 mb-1">Foto Referensi</p>
+                                                    <img src="{{ $item->referenceImageUrl() }}" 
+                                                         class="w-32 h-32 object-cover rounded-lg border border-slate-200"
+                                                         alt="Reference image for {{ $item->item_name }}">
+                                                </div>
+                                            @endif
+                                            
+                                            @if ($item->reference_link)
+                                                <div>
+                                                    <p class="text-xs text-slate-500 mb-1">Link Referensi</p>
+                                                    <a href="{{ $item->reference_link }}" target="_blank" 
+                                                       class="text-primary-600 hover:underline break-all text-sm">
+                                                        {{ $item->reference_link }}
+                                                    </a>
+                                                </div>
+                                            @endif
+                                            
+                                            @if ($item->unit_cost)
+                                                <div>
+                                                    <p class="text-xs text-slate-500 mb-1">Harga Satuan</p>
+                                                    <p class="font-medium">{{ $item->formattedUnitCost() }}</p>
+                                                </div>
+                                            @endif
+                                            
+                                            @if ($item->total_cost)
+                                                <div>
+                                                    <p class="text-xs text-slate-500 mb-1">Total Harga</p>
+                                                    <p class="font-medium">{{ $item->formattedTotalCost() }}</p>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                                
+                                {{-- Total Summary --}}
+                                <div class="border-t border-slate-300 pt-3 mt-4">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-medium text-slate-700">Total Keseluruhan:</span>
+                                        <span class="font-bold text-lg text-slate-900">{{ $replacementRequest->formattedTotalCost() }}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Total {{ $replacementRequest->totalQuantity() }} item</p>
+                                </div>
+                            </div>
                         </div>
+                    @else
+                        {{-- Single Item Display (Legacy/Laptop) --}}
+                        <div class="sm:col-span-2"><dt class="text-slate-500">Spesifikasi Diminta</dt><dd class="font-medium whitespace-pre-line">{{ $replacementRequest->proposed_spec }}</dd></div>
+
+                        @if ($replacementRequest->reference_link)
+                            <div class="sm:col-span-2">
+                                <dt class="text-slate-500">Link Referensi</dt>
+                                <dd class="font-medium"><a href="{{ $replacementRequest->reference_link }}" target="_blank" class="text-primary-600 hover:underline break-all">{{ $replacementRequest->reference_link }}</a></dd>
+                            </div>
+                        @endif
                     @endif
                 </dl>
 
-                @if ($replacementRequest->reference_image)
+                @if ($replacementRequest->reference_image && !$replacementRequest->hasMultipleItems())
                     <div class="mt-4">
                         <p class="text-sm text-slate-500 mb-2">Foto Referensi</p>
                         <a href="{{ $replacementRequest->referenceImageUrl() }}" target="_blank">
@@ -51,40 +114,74 @@
 
             @if (auth()->user()->isIt() && $replacementRequest->status !== 'purchased')
                 <x-card title="Edit Detail Permintaan (IT)">
-                    <p class="text-xs text-slate-500 mb-3">Finalisasi spek/jumlah kalau perlu, dan isi harga (user biasanya tidak tahu harganya). Ini yang dipakai di dokumen PDF.</p>
-                    <form method="POST" action="{{ route('replacement-requests.update-detail', $replacementRequest) }}" class="space-y-3">
-                        @csrf @method('PATCH')
-                        <x-input label="Nomor Surat (kosongkan buat auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
-                        <x-input label="Nama IT di Tanda Tangan (kosongkan buat pakai nama akun IT)" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
-                        <x-textarea label="Kebutuhan Alat IT" name="proposed_spec" required rows="3">{{ old('proposed_spec', $replacementRequest->proposed_spec) }}</x-textarea>
-                        {{-- <div class="grid grid-cols-2 gap-3">
-                            <x-input label="Jumlah" name="jumlah" type="number" min="1" required value="{{ old('jumlah', $replacementRequest->jumlah ?? 1) }}" />
-                            <x-input label="Harga Satuan (Rp)" name="estimated_replacement_cost" type="number" min="0" step="0.01" value="{{ old('estimated_replacement_cost', $replacementRequest->estimated_replacement_cost) }}" />
-                        </div> --}}
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <x-input label="Jumlah" name="jumlah" type="number" min="1" required value="{{ old('jumlah', $replacementRequest->jumlah ?? 1) }}" />
-
-                            <div x-data="{
-                                    raw: '{{ old('estimated_replacement_cost', (int) $replacementRequest->estimated_replacement_cost) }}',
-                                    get formatted() {
-                                        return this.raw ? new Intl.NumberFormat('id-ID').format(this.raw) : '';
-                                    },
-                                    sync(e) {
-                                        this.raw = e.target.value.replace(/\D/g, '');
-                                        e.target.value = this.formatted;
-                                    }
-                                }">
-                                <label class="block text-sm font-medium text-slate-700 mb-1.5">Harga Satuan (Rp)</label>
-                                <input type="text" inputmode="numeric" placeholder="0" :value="formatted" @input="sync($event)"
-                                    class="w-full rounded-lg border-slate-300 text-sm focus:border-primary-500 focus:ring-primary-500">
-                                <input type="hidden" name="estimated_replacement_cost" :value="raw">
-                            </div>
-                        </div>
+                    @if ($replacementRequest->hasMultipleItems())
+                        <p class="text-xs text-slate-500 mb-3">Finalisasi harga untuk setiap item. User mungkin belum tahu harga pastinya.</p>
                         
-                        <p class="text-xs text-slate-500">Total Harga: <span class="font-medium">Rp {{ number_format($replacementRequest->totalHarga(), 0, ',', '.') }}</span> (jumlah × harga satuan, otomatis)</p>
-                        <x-button type="submit" variant="secondary">Simpan Detail</x-button>
-                    </form>
+                        @if ($replacementRequest->items->count() > 0)
+                            <div class="space-y-4">
+                                @foreach ($replacementRequest->items as $index => $item)
+                                    <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                                        <form method="POST" action="{{ route('replacement-request-items.update', $item) }}" class="space-y-3">
+                                            @csrf @method('PATCH')
+                                            
+                                            <div class="flex items-center justify-between mb-2">
+                                                <h4 class="font-medium text-slate-700">{{ $index + 1 }}. {{ $item->item_name }}</h4>
+                                                <span class="text-sm text-slate-500">Qty: {{ $item->quantity }}</span>
+                                            </div>
+                                            
+                                            <div class="grid grid-cols-2 gap-3">
+                                                <x-input label="Harga Satuan (Rp)" name="unit_cost" type="number" min="0" step="0.01" 
+                                                         value="{{ old('unit_cost', $item->unit_cost) }}" />
+                                                <div class="flex items-end">
+                                                    <div class="w-full">
+                                                        <label class="block text-sm font-medium text-slate-700 mb-1">Total Harga</label>
+                                                        <div class="px-3 py-2 bg-gray-100 rounded-lg text-sm text-gray-700">
+                                                            {{ $item->formattedTotalCost() }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <x-button type="submit" variant="secondary" size="sm">Update Item</x-button>
+                                        </form>
+                                    </div>
+                                @endforeach
+                            </div>
+                            
+                            <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium text-blue-800">Grand Total:</span>
+                                    <span class="font-bold text-blue-900">{{ $replacementRequest->formattedTotalCost() }}</span>
+                                </div>
+                            </div>
+                        @endif
+                        
+                        {{-- Document settings --}}
+                        <form method="POST" action="{{ route('replacement-requests.update-detail', $replacementRequest) }}" class="space-y-3 mt-6 pt-4 border-t">
+                            @csrf @method('PATCH')
+                            <h5 class="font-medium text-slate-700">Pengaturan Dokumen</h5>
+                            <x-input label="Nomor Surat (kosongkan buat auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
+                            <x-input label="Nama IT di Tanda Tangan" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
+                            <x-button type="submit" variant="secondary">Update Dokumen</x-button>
+                        </form>
+                    @else
+                        {{-- Single Item Edit (Legacy/Laptop) --}}
+                        <p class="text-xs text-slate-500 mb-3">Finalisasi spek/jumlah kalau perlu, dan isi harga (user biasanya tidak tahu harganya). Ini yang dipakai di dokumen PDF.</p>
+                        <form method="POST" action="{{ route('replacement-requests.update-detail', $replacementRequest) }}" class="space-y-3">
+                            @csrf @method('PATCH')
+                            <x-input label="Nomor Surat (kosongkan buat auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
+                            <x-input label="Nama IT di Tanda Tangan" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
+                            <x-textarea label="Kebutuhan Alat IT" name="proposed_spec" required rows="3">{{ old('proposed_spec', $replacementRequest->proposed_spec) }}</x-textarea>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <x-input label="Jumlah" name="jumlah" type="number" min="1" required value="{{ old('jumlah', $replacementRequest->jumlah ?? 1) }}" />
+                                <x-input label="Harga Satuan (Rp)" name="estimated_replacement_cost" type="number" min="0" step="0.01" value="{{ old('estimated_replacement_cost', $replacementRequest->estimated_replacement_cost) }}" />
+                            </div>
+                            
+                            <p class="text-xs text-slate-500">Total Harga: <span class="font-medium">Rp {{ number_format($replacementRequest->totalHarga(), 0, ',', '.') }}</span> (jumlah × harga satuan, otomatis)</p>
+                            <x-button type="submit" variant="secondary">Simpan Detail</x-button>
+                        </form>
+                    @endif
                 </x-card>
             @endif
 

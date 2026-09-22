@@ -121,53 +121,85 @@
     <table class="detail-table">
         <thead>
             <tr>
-                <th style="width: 3%;">No</th>
-                <th style="width: 8%;">Nama</th>
-                <th style="width: 25%">Kebutuhan Alat IT</th>
-                <th style="width: 19%;">Foto</th>
-                <th style="width: 5%;">Jumlah</th>
-                <th style="width: 1%;">Link</th>
-                <th style="width: 18%;">Harga Satuan</th>
-                <th style="width: 18%;">Total Harga</th>
+                <th style="width: 5%;">No</th>
+                <th style="width: 12%;">Nama</th>
+                <th style="width: 30%">Kebutuhan Alat IT</th>
+                <th style="width: 12%;">Foto</th>
+                <th style="width: 13%;">Link</th>
+                <th style="width: 8%;">Qty</th>
+                <th style="width: 10%;">Harga Satuan</th>
+                <th style="width: 10%;">Total Harga</th>
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td class="center">1</td>
-                <td>{{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
-                <td>{{ $replacementRequest->proposed_spec }}</td>
-                <td class="center">
-                    @if ($replacementRequest->reference_image)
-                        <img src="{{ public_path('storage/' . $replacementRequest->reference_image) }}" 
-                             style="width: var(--reference-image-size); height: var(--reference-image-size); object-fit: cover; border: 1px solid var(--border-color);"
-                             alt="Reference image for {{ $replacementRequest->proposed_spec ?? 'requested item' }}">
-                    @else
-                        -
-                    @endif
-                </td>
-                <td class="center">{{ $replacementRequest->jumlah ?? 1 }}</td>
-                <td style="word-break: break-all;">
-                    @if ($replacementRequest->reference_link)
-                        {{ $replacementRequest->reference_link }}
-                    @else
-                        -
-                    @endif
-                </td>
-                <td class="right">
-                    @if ($replacementRequest->estimated_replacement_cost)
-                        Rp {{ number_format($replacementRequest->estimated_replacement_cost, 0, ',', '.') }}
-                    @else
-                        -
-                    @endif
-                </td>
-                <td class="right">
-                    @if ($replacementRequest->estimated_replacement_cost)
-                        Rp {{ number_format($replacementRequest->totalHarga(), 0, ',', '.') }}
-                    @else
-                        -
-                    @endif
-                </td>
-            </tr>
+            @if ($replacementRequest->hasMultipleItems())
+                @foreach ($replacementRequest->items as $index => $item)
+                    <tr>
+                        <td class="center">{{ $index + 1 }}</td>
+                        @if ($index === 0)
+                            <td rowspan="{{ $replacementRequest->items->count() }}" style="vertical-align: middle; text-align: center;">{{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
+                        @endif
+                        <td>{{ $item->item_name }}</td>
+                        <td class="center">
+                            @if ($item->reference_image)
+                                <img src="{{ public_path('storage/' . $item->reference_image) }}" 
+                                     style="width: 60px; height: 60px; object-fit: cover; border: 1px solid var(--border-color);"
+                                     alt="Ref {{ $item->item_name }}">
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td style="font-size: 0.5rem; word-break: break-all;">
+                            @if ($item->reference_link)
+                                {{ $item->reference_link }}
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td class="center">{{ $item->quantity ?? 1 }}</td>
+                        <td class="right">{{ $item->formattedUnitCost() }}</td>
+                        <td class="right">{{ $item->formattedTotalCost() }}</td>
+                    </tr>
+                @endforeach
+                {{-- Total Row for Multiple Items --}}
+                <tr style="background-color: var(--table-header-bg); font-weight: bold;">
+                    <td colspan="6" class="right" style="padding: 8px;">TOTAL KESELURUHAN:</td>
+                    <td class="center" style="padding: 8px;">{{ $replacementRequest->totalQuantity() }} item</td>
+                    <td class="right" style="padding: 8px;">{{ $replacementRequest->formattedTotalCost() }}</td>
+                </tr>
+            @else
+                {{-- Single Item (Legacy/Laptop) --}}
+                <tr>
+                    <td class="center">1</td>
+                    <td class="center">{{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
+                    <td>{{ $replacementRequest->proposed_spec }}</td>
+                    <td class="center">
+                        @if ($replacementRequest->reference_image)
+                            <img src="{{ public_path('storage/' . $replacementRequest->reference_image) }}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border: 1px solid var(--border-color);"
+                                 alt="Reference image">
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td style="font-size: 0.5rem; word-break: break-all;">
+                        @if ($replacementRequest->reference_link)
+                            {{ $replacementRequest->reference_link }}
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td class="center">{{ $replacementRequest->jumlah ?? 1 }}</td>
+                    <td class="right">
+                        @if ($replacementRequest->estimated_replacement_cost)
+                            Rp {{ number_format($replacementRequest->estimated_replacement_cost, 0, ',', '.') }}
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td class="right">{{ $replacementRequest->formattedTotalCost() }}</td>
+                </tr>
+            @endif
         </tbody>
     </table>
 

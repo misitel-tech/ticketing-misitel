@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ReplacementRequest extends Model
 {
@@ -43,6 +44,7 @@ class ReplacementRequest extends Model
         'approved_at',
         'notes',
         'it_signer_name',
+        'has_multiple_items', // New field to indicate if this request uses items table
     ];
 
     protected function casts(): array
@@ -50,6 +52,7 @@ class ReplacementRequest extends Model
         return [
             'jumlah' => 'integer',
             'requires_signature' => 'boolean',
+            'has_multiple_items' => 'boolean',
             'book_value_at_request' => 'decimal:2',
             'vendor_quote_cost' => 'decimal:2',
             'estimated_replacement_cost' => 'decimal:2',
@@ -60,9 +63,14 @@ class ReplacementRequest extends Model
 
     /**
      * "Harga Satuan" x "Jumlah" — both editable by IT (see updateDetail()).
+     * For multiple items, calculates total from items table.
      */
     public function totalHarga(): float
     {
+        if ($this->has_multiple_items && $this->items()->exists()) {
+            return (float) $this->items()->sum('total_cost');
+        }
+        
         return ($this->jumlah ?: 1) * (float) ($this->estimated_replacement_cost ?? 0);
     }
 
@@ -219,5 +227,67 @@ class ReplacementRequest extends Model
             'mengetahui' => $mengetahui,
             'disetujui' => $disetujui,
         ];
+    }
+
+    /**
+     * Relationship to replacement request items (for multiple items requests)
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(ReplacementRequestItem::class);
+    }
+
+    /**
+     * Check if this request has multiple items
+     */
+    public function hasMultipleItems(): bool
+    {
+        return $this->has_multiple_items && $this->items()->exists();
+    }
+
+    /**
+     * Get total quantity of all items
+     */
+    public function totalQuantity(): int
+    {
+        if ($this->has_multiple_items) {
+            return $this->items()->sum('quantity');
+        }
+        
+        return $this->jumlah ?: 1;
+    }
+
+    /**
+     * Get formatted total cost for display
+     */
+    public function formattedTotalCost(): string
+    {
+        $total = $this->totalHarga();
+        return 'Rp ' . number_format($total, 0, ',', '.');
+    }
+
+    /**
+     * Get items for display (either from items table or legacy single item)
+     */
+    public function getItemsForDisplay(): \Illuminate\Support\Collection
+    {
+        if ($this->has_multiple_items && $this->items()->exists()) {
+            return $this->items;
+        }
+        
+        // Return legacy single item as collection for backward compatibility
+        return collect([
+            (object) [
+                'item_name' => $this->proposed_spec,
+                'quantity' => $this->jumlah ?: 1,
+                'reference_image' => $this->reference_image,
+                'reference_link' => $this->reference_link,
+                'unit_cost' => $this->estimated_replacement_cost,
+                'total_cost' => $this->totalHarga(),
+                'referenceImageUrl' => fn() => $this->referenceImageUrl(),
+                'formattedUnitCost' => fn() => $this->estimated_replacement_cost ? 'Rp ' . number_format($this->estimated_replacement_cost, 0, ',', '.') : 'Rp 0',
+                'formattedTotalCost' => fn() => 'Rp ' . number_format($this->totalHarga(), 0, ',', '.'),
+            ]
+        ]);
     }
 }

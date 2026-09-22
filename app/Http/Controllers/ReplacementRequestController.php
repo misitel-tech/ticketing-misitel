@@ -48,12 +48,15 @@ class ReplacementRequestController extends Controller
 
         $data = $request->validated();
         $data['requires_signature'] = $request->boolean('requires_signature');
+        $data['has_multiple_items'] = $request->boolean('has_multiple_items');
 
+        // Handle single reference image for laptop
         if ($request->hasFile('reference_image')) {
             $data['reference_image'] = $request->file('reference_image')->store('replacement-requests', 'public');
         }
 
-        ReplacementRequest::create(array_merge($data, [
+        // Create the main replacement request
+        $replacementRequest = ReplacementRequest::create(array_merge($data, [
             'ticket_id' => $ticket->id,
             'asset_id' => $ticket->asset_id,
             'requested_by' => $ticket->user_id,
@@ -64,6 +67,27 @@ class ReplacementRequestController extends Controller
             'it_reviewed_at' => now(),
             'it_signer_name' => auth()->user()->name,
         ]));
+
+        // Handle multiple items for barang type
+        if ($data['request_type'] === 'barang' && !empty($data['items'])) {
+            foreach ($data['items'] as $index => $itemData) {
+                $itemRecord = [
+                    'replacement_request_id' => $replacementRequest->id,
+                    'item_name' => $itemData['name'],
+                    'quantity' => $itemData['quantity'],
+                    'unit_cost' => !empty($itemData['unit_cost']) ? $itemData['unit_cost'] : null,
+                    'reference_link' => $itemData['link'] ?? null,
+                ];
+
+                // Handle individual item image uploads
+                if ($request->hasFile("items.{$index}.image")) {
+                    $itemRecord['reference_image'] = $request->file("items.{$index}.image")
+                        ->store('replacement-requests/items', 'public');
+                }
+
+                \App\Models\ReplacementRequestItem::create($itemRecord);
+            }
+        }
 
         $this->ticketService->transition(
             $ticket,
@@ -198,14 +222,15 @@ class ReplacementRequestController extends Controller
         abort_if($replacementRequest->status === 'purchased', 400, 'This request has already been purchased and finalized.');
 
         $data = $request->validate([
-            'proposed_spec' => ['required', 'string', 'max:2000'],
-            'jumlah' => ['required', 'integer', 'min:1'],
+            'proposed_spec' => ['nullable', 'string', 'max:2000'],
+            'jumlah' => ['nullable', 'integer', 'min:1'],
             'estimated_replacement_cost' => ['nullable', 'numeric', 'min:0'],
             'document_number' => ['nullable', 'string', 'max:100'],
             'it_signer_name' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $replacementRequest->update($data);
+        // Only update non-null values
+        $replacementRequest->update(array_filter($data, fn($v) => !is_null($v)));
 
         return back()->with('success', 'Detail permintaan diperbarui.');
     }
@@ -252,5 +277,21 @@ class ReplacementRequestController extends Controller
         $fileName = str_replace('/', '-', $replacementRequest->documentNumber()) . '.pdf';
 
         return $pdf->download($fileName);
+    }
+
+    /**
+     * Update individual replacement request item (for multiple items)
+     */
+    public function updateItem(Request $request, \App\Models\ReplacementRequestItem $item)
+    {
+        abort_unless(auth()->user()->isIt(), 403);
+        
+        $validated = $request->validate([
+            'unit_cost' => ['nullable', 'numeric', 'min:0'],
+        ]);
+        
+        $item->update($validated);
+        
+        return back()->with('success', 'Item harga berhasil diupdate.');
     }
 }
