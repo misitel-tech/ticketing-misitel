@@ -159,9 +159,18 @@
                         {{-- Document settings --}}
                         <form method="POST" action="{{ route('replacement-requests.update-detail', $replacementRequest) }}" class="space-y-3 mt-6 pt-4 border-t">
                             @csrf @method('PATCH')
-                            <h5 class="font-medium text-slate-700">Pengaturan Dokumen</h5>
-                            <x-input label="Nomor Surat (kosongkan buat auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
-                            <x-input label="Nama IT di Tanda Tangan" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
+                            <h5 class="font-medium text-slate-700">Pengaturan Dokumen Form Request &amp; BA Kerusakan</h5>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <x-input label="Nomor Form Request (auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
+                                <x-input label="Nomor BA Kerusakan (auto-generate)" name="ba_kerusakan_document_number" placeholder="BAK/2/FIN/MST/IX/2026" value="{{ old('ba_kerusakan_document_number', $replacementRequest->ba_kerusakan_document_number) }}" />
+                            </div>
+                            <div class="grid grid-cols-1 {{ $replacementRequest->isLaptopReplacement() ? 'sm:grid-cols-2' : '' }} gap-3">
+                                <x-input label="Nama IT di Tanda Tangan" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
+                                @if ($replacementRequest->isLaptopReplacement())
+                                    <x-input label="Nama Accounting (TTD BA Kerusakan Laptop)" name="accounting_signer_name" placeholder="Nama Staff/PIC Accounting" value="{{ old('accounting_signer_name', $replacementRequest->accounting_signer_name) }}" />
+                                @endif
+                            </div>
+                            <x-textarea label="Kronologi Kerusakan (Khusus BA Kerusakan, opsional)" name="damage_chronology" rows="2" placeholder="Kosongkan jika ingin menggunakan keluhan tiket otomatis">{{ old('damage_chronology', $replacementRequest->damage_chronology) }}</x-textarea>
                             <x-button type="submit" variant="secondary">Update Dokumen</x-button>
                         </form>
                     @else
@@ -169,8 +178,15 @@
                         <p class="text-xs text-slate-500 mb-3">Finalisasi spek/jumlah kalau perlu, dan isi harga (user biasanya tidak tahu harganya). Ini yang dipakai di dokumen PDF.</p>
                         <form method="POST" action="{{ route('replacement-requests.update-detail', $replacementRequest) }}" class="space-y-3">
                             @csrf @method('PATCH')
-                            <x-input label="Nomor Surat (kosongkan buat auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
-                            <x-input label="Nama IT di Tanda Tangan" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <x-input label="Nomor Form Request (auto-generate)" name="document_number" placeholder="FR/2/FIN/MST/IX/2026" value="{{ old('document_number', $replacementRequest->document_number) }}" />
+                                <x-input label="Nomor BA Kerusakan (auto-generate)" name="ba_kerusakan_document_number" placeholder="BAK/2/FIN/MST/IX/2026" value="{{ old('ba_kerusakan_document_number', $replacementRequest->ba_kerusakan_document_number) }}" />
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <x-input label="Nama IT di Tanda Tangan" name="it_signer_name" placeholder="{{ $replacementRequest->itReviewedBy->name ?? 'Nama IT' }}" value="{{ old('it_signer_name', $replacementRequest->it_signer_name) }}" />
+                                <x-input label="Nama Accounting (TTD BA Kerusakan Laptop)" name="accounting_signer_name" placeholder="Nama Staff/PIC Accounting" value="{{ old('accounting_signer_name', $replacementRequest->accounting_signer_name) }}" />
+                            </div>
+                            <x-textarea label="Kronologi Kerusakan (Khusus BA Kerusakan, opsional)" name="damage_chronology" rows="2" placeholder="Kosongkan jika ingin menggunakan keluhan tiket otomatis">{{ old('damage_chronology', $replacementRequest->damage_chronology) }}</x-textarea>
                             <x-textarea label="Kebutuhan Alat IT" name="proposed_spec" required rows="3">{{ old('proposed_spec', $replacementRequest->proposed_spec) }}</x-textarea>
 
                             <div class="grid grid-cols-2 gap-3">
@@ -225,12 +241,32 @@
                 {{-- Once approved: formal document + wait for physical purchase --}}
                 @if ($replacementRequest->status === 'approved')
                     <div class="mt-4 space-y-2">
-                        <a href="{{ route('replacement-requests.pdf.preview', $replacementRequest) }}" target="_blank">
-                            <x-button variant="secondary" class="w-full">Preview Form Request (PDF)</x-button>
-                        </a>
-                        <a href="{{ route('replacement-requests.pdf.download', $replacementRequest) }}">
-                            <x-button variant="secondary" class="w-full">Download Form Request (PDF)</x-button>
-                        </a>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Dokumen Form Request</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{{ route('replacement-requests.pdf.preview', $replacementRequest) }}" target="_blank">
+                                <x-button variant="secondary" class="w-full text-xs">Preview FR</x-button>
+                            </a>
+                            <a href="{{ route('replacement-requests.pdf.download', $replacementRequest) }}">
+                                <x-button variant="secondary" class="w-full text-xs">Download FR</x-button>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">BA Kerusakan</p>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
+                                {{ $replacementRequest->isLaptopReplacement() ? 'Laptop (3 TTD)' : 'Part (TTD IT)' }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{{ route('replacement-requests.ba-kerusakan.preview', $replacementRequest) }}" target="_blank">
+                                <x-button variant="secondary" class="w-full text-xs text-primary-700 bg-primary-50 border-primary-200 hover:bg-primary-100">Preview BA</x-button>
+                            </a>
+                            <a href="{{ route('replacement-requests.ba-kerusakan.download', $replacementRequest) }}">
+                                <x-button variant="secondary" class="w-full text-xs">Download BA</x-button>
+                            </a>
+                        </div>
                     </div>
 
                     @if (auth()->user()->isIt())
@@ -246,12 +282,32 @@
 
                 @if ($replacementRequest->status === 'purchased')
                     <div class="mt-4 space-y-2">
-                        <a href="{{ route('replacement-requests.pdf.preview', $replacementRequest) }}" target="_blank">
-                            <x-button variant="secondary" class="w-full">Preview Form Request (PDF)</x-button>
-                        </a>
-                        <a href="{{ route('replacement-requests.pdf.download', $replacementRequest) }}">
-                            <x-button variant="secondary" class="w-full">Download Form Request (PDF)</x-button>
-                        </a>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Dokumen Form Request</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{{ route('replacement-requests.pdf.preview', $replacementRequest) }}" target="_blank">
+                                <x-button variant="secondary" class="w-full text-xs">Preview FR</x-button>
+                            </a>
+                            <a href="{{ route('replacement-requests.pdf.download', $replacementRequest) }}">
+                                <x-button variant="secondary" class="w-full text-xs">Download FR</x-button>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">BA Kerusakan</p>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
+                                {{ $replacementRequest->isLaptopReplacement() ? 'Laptop (3 TTD)' : 'Part (TTD IT)' }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{{ route('replacement-requests.ba-kerusakan.preview', $replacementRequest) }}" target="_blank">
+                                <x-button variant="secondary" class="w-full text-xs text-primary-700 bg-primary-50 border-primary-200 hover:bg-primary-100">Preview BA</x-button>
+                            </a>
+                            <a href="{{ route('replacement-requests.ba-kerusakan.download', $replacementRequest) }}">
+                                <x-button variant="secondary" class="w-full text-xs">Download BA</x-button>
+                            </a>
+                        </div>
                     </div>
                 @endif
             </x-card>

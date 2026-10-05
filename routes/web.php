@@ -129,6 +129,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/replacement-signers', [ReplacementSignerController::class, 'edit'])->name('settings.replacement-signers.edit');
     Route::patch('/settings/replacement-signers', [ReplacementSignerController::class, 'update'])->name('settings.replacement-signers.update');
     Route::get('/replacement-requests/{replacementRequest}/pdf/download', [ReplacementRequestController::class, 'downloadPdf'])->name('replacement-requests.pdf.download');
+    Route::get('/replacement-requests/{replacementRequest}/ba-kerusakan/preview', [ReplacementRequestController::class, 'previewBaKerusakanPdf'])->name('replacement-requests.ba-kerusakan.preview');
+    Route::get('/replacement-requests/{replacementRequest}/ba-kerusakan/download', [ReplacementRequestController::class, 'downloadBaKerusakanPdf'])->name('replacement-requests.ba-kerusakan.download');
 
     Route::middleware('role:it,procurement')->prefix('replacement-requests')->name('replacement-requests.')->group(function () {
         Route::get('/', [ReplacementRequestController::class, 'index'])->name('index');

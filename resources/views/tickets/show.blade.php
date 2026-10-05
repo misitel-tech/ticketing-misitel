@@ -565,9 +565,16 @@
                     @elseif ($ticket->replacementRequest && in_array($ticket->replacementRequest->status, ['approved', 'purchased']))
                         <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sudah disetujui.</p>
                         <x-badge :color="$ticket->replacementRequest->statusBadgeColor()">{{ $ticket->replacementRequest->statusLabel() }}</x-badge>
-                        <a href="{{ route('replacement-requests.pdf.preview', $ticket->replacementRequest) }}" target="_blank" class="block mt-3">
-                            <x-button variant="secondary" class="w-full">Lihat Form Request (PDF)</x-button>
-                        </a>
+                        <div class="mt-3 space-y-2">
+                            <a href="{{ route('replacement-requests.pdf.preview', $ticket->replacementRequest) }}" target="_blank" class="block">
+                                <x-button variant="secondary" class="w-full">Lihat Form Request (PDF)</x-button>
+                            </a>
+                            <a href="{{ route('replacement-requests.ba-kerusakan.preview', $ticket->replacementRequest) }}" target="_blank" class="block">
+                                <x-button variant="secondary" class="w-full text-primary-700 bg-primary-50 border-primary-200 hover:bg-primary-100">
+                                    Lihat BA Kerusakan (PDF)
+                                </x-button>
+                            </a>
+                        </div>
                     @elseif ($ticket->status === 'completed')
                         <form method="POST" action="{{ route('tickets.close', $ticket) }}">
                             @csrf

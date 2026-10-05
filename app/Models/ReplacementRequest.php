@@ -44,6 +44,9 @@ class ReplacementRequest extends Model
         'approved_at',
         'notes',
         'it_signer_name',
+        'accounting_signer_name',
+        'ba_kerusakan_document_number',
+        'damage_chronology',
         'has_multiple_items', // New field to indicate if this request uses items table
     ];
 
@@ -165,6 +168,31 @@ class ReplacementRequest extends Model
         $roman = $romanMonths[$this->created_at->month - 1];
 
         return "FR/{$this->id}/{$deptCode}/MST/{$roman}/{$this->created_at->format('Y')}";
+    }
+
+    /**
+     * Formal document number for the Berita Acara Kerusakan PDF, e.g.
+     * "BAK/12/FIN/MST/IX/2026"
+     */
+    public function baKerusakanDocumentNumber(): string
+    {
+        if ($this->ba_kerusakan_document_number) {
+            return $this->ba_kerusakan_document_number;
+        }
+
+        $deptCode = strtoupper(substr($this->requestedBy->department ?? 'GA', 0, 3));
+        $romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        $roman = $romanMonths[$this->created_at->month - 1];
+
+        return "BAK/{$this->id}/{$deptCode}/MST/{$roman}/{$this->created_at->format('Y')}";
+    }
+
+    /**
+     * Determine if this is a full laptop replacement vs part/component replacement
+     */
+    public function isLaptopReplacement(): bool
+    {
+        return $this->request_type === 'laptop';
     }
 
     /**

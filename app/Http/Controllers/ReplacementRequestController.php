@@ -49,6 +49,7 @@ class ReplacementRequestController extends Controller
         $data = $request->validated();
         $data['requires_signature'] = $request->boolean('requires_signature');
         $data['has_multiple_items'] = $request->boolean('has_multiple_items');
+        $data['item_type'] = $data['request_type'] === 'barang' ? 'peripheral' : 'laptop';
 
         // Handle single reference image for laptop
         if ($request->hasFile('reference_image')) {
@@ -227,6 +228,9 @@ class ReplacementRequestController extends Controller
             'estimated_replacement_cost' => ['nullable', 'numeric', 'min:0'],
             'document_number' => ['nullable', 'string', 'max:100'],
             'it_signer_name' => ['nullable', 'string', 'max:255'],
+            'accounting_signer_name' => ['nullable', 'string', 'max:255'],
+            'ba_kerusakan_document_number' => ['nullable', 'string', 'max:100'],
+            'damage_chronology' => ['nullable', 'string', 'max:2000'],
         ]);
 
         // Only update non-null values
@@ -275,6 +279,32 @@ class ReplacementRequestController extends Controller
         $pdf = Pdf::loadView('replacement-requests.pdf', ['replacementRequest' => $replacementRequest]);
 
         $fileName = str_replace('/', '-', $replacementRequest->documentNumber()) . '.pdf';
+
+        return $pdf->download($fileName);
+    }
+
+    /**
+     * Stream the Berita Acara Kerusakan PDF inline in the browser for preview.
+     */
+    public function previewBaKerusakanPdf(ReplacementRequest $replacementRequest)
+    {
+        abort_unless(in_array($replacementRequest->status, ['approved', 'purchased']), 400, 'This request has not been approved yet.');
+
+        $pdf = Pdf::loadView('replacement-requests.ba-kerusakan-pdf', ['replacementRequest' => $replacementRequest]);
+
+        return $pdf->stream('BA-Kerusakan-' . $replacementRequest->id . '.pdf');
+    }
+
+    /**
+     * Force-download the Berita Acara Kerusakan document.
+     */
+    public function downloadBaKerusakanPdf(ReplacementRequest $replacementRequest)
+    {
+        abort_unless(in_array($replacementRequest->status, ['approved', 'purchased']), 400, 'This request has not been approved yet.');
+
+        $pdf = Pdf::loadView('replacement-requests.ba-kerusakan-pdf', ['replacementRequest' => $replacementRequest]);
+
+        $fileName = str_replace('/', '-', $replacementRequest->baKerusakanDocumentNumber()) . '.pdf';
 
         return $pdf->download($fileName);
     }
