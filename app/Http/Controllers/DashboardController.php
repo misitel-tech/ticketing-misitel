@@ -23,11 +23,26 @@ class DashboardController extends Controller
     {
         $userId = auth()->id();
 
+        $statusCounts = Ticket::where('user_id', $userId)
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
         $stats = [
-            'total' => Ticket::where('user_id', $userId)->count(),
-            'open' => Ticket::where('user_id', $userId)->where('status', 'open')->count(),
-            'in_progress' => Ticket::where('user_id', $userId)->whereIn('status', ['in_progress', 'internal_repair', 'waiting_procurement', 'sent_to_vendor', 'waiting_vendor', 'item_returned'])->count(),
-            'completed' => Ticket::where('user_id', $userId)->whereIn('status', ['completed', 'closed'])->count(),
+            'total' => (int) $statusCounts->sum(),
+            'open' => (int) ($statusCounts['open'] ?? 0),
+            'in_progress' => (int) (
+                ($statusCounts['in_progress'] ?? 0)
+                + ($statusCounts['internal_repair'] ?? 0)
+                + ($statusCounts['waiting_procurement'] ?? 0)
+                + ($statusCounts['sent_to_vendor'] ?? 0)
+                + ($statusCounts['waiting_vendor'] ?? 0)
+                + ($statusCounts['item_returned'] ?? 0)
+            ),
+            'completed' => (int) (
+                ($statusCounts['completed'] ?? 0)
+                + ($statusCounts['closed'] ?? 0)
+            ),
         ];
 
         $tickets = Ticket::with(['asset'])
@@ -41,14 +56,18 @@ class DashboardController extends Controller
 
     public function it(Request $request)
     {
+        $statusCounts = Ticket::selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
         $stats = [
-            'total' => Ticket::count(),
-            'open' => Ticket::where('status', 'open')->count(),
-            'in_progress' => Ticket::where('status', 'in_progress')->count(),
-            'internal_repair' => Ticket::where('status', 'internal_repair')->count(),
-            'waiting_procurement' => Ticket::where('status', 'waiting_procurement')->count(),
-            'completed' => Ticket::where('status', 'completed')->count(),
-            'closed' => Ticket::where('status', 'closed')->count(),
+            'total' => (int) $statusCounts->sum(),
+            'open' => (int) ($statusCounts['open'] ?? 0),
+            'in_progress' => (int) ($statusCounts['in_progress'] ?? 0),
+            'internal_repair' => (int) ($statusCounts['internal_repair'] ?? 0),
+            'waiting_procurement' => (int) ($statusCounts['waiting_procurement'] ?? 0),
+            'completed' => (int) ($statusCounts['completed'] ?? 0),
+            'closed' => (int) ($statusCounts['closed'] ?? 0),
         ];
 
         $tickets = Ticket::with(['user', 'asset'])
@@ -65,11 +84,17 @@ class DashboardController extends Controller
 
     public function procurement(Request $request)
     {
+        $procStatuses = ['waiting_procurement', 'sent_to_vendor', 'waiting_vendor', 'item_returned'];
+        $statusCounts = Ticket::whereIn('status', $procStatuses)
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
         $stats = [
-            'waiting_procurement' => Ticket::where('status', 'waiting_procurement')->count(),
-            'sent_to_vendor' => Ticket::where('status', 'sent_to_vendor')->count(),
-            'waiting_vendor' => Ticket::where('status', 'waiting_vendor')->count(),
-            'item_returned' => Ticket::where('status', 'item_returned')->count(),
+            'waiting_procurement' => (int) ($statusCounts['waiting_procurement'] ?? 0),
+            'sent_to_vendor' => (int) ($statusCounts['sent_to_vendor'] ?? 0),
+            'waiting_vendor' => (int) ($statusCounts['waiting_vendor'] ?? 0),
+            'item_returned' => (int) ($statusCounts['item_returned'] ?? 0),
         ];
 
         $tickets = Ticket::with(['user', 'asset', 'vendorProcess'])

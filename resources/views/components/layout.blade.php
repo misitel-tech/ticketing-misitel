@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Dashboard' }} - {{ config('app.name', 'IT Helpdesk') }}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    <link rel="dns-prefetch" href="//fonts.gstatic.com">
+    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -47,11 +50,14 @@
                         Tickets
                     </a>
 
-                    @if ($role === 'it')
+                    @if (in_array($role, ['it', 'procurement']))
                         <a href="{{ route('assets.index') }}" class="{{ request()->routeIs('assets.*') ? $active : $inactive }}">
                             <x-icon name="desktop" :class="request()->routeIs('assets.*') ? $iconActive : $iconInactive" />
                             Assets
                         </a>
+                    @endif
+
+                    @if ($role === 'it')
                         <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? $active : $inactive }}">
                             <x-icon name="users" :class="request()->routeIs('users.*') ? $iconActive : $iconInactive" />
                             Manage Users
@@ -59,13 +65,6 @@
                         <a href="{{ route('settings.replacement-signers.edit') }}" class="{{ request()->routeIs('settings.replacement-signers.*') ? $active : $inactive }}">
                             <x-icon name="pencil" :class="request()->routeIs('settings.replacement-signers.*') ? $iconActive : $iconInactive" />
                             Nama Penandatangan
-                        </a>
-                    @endif
-
-                    @if ($role === 'it' | $role === 'procurement')
-                    <a href="{{ route('assets.index') }}" class="{{ request()->routeIs('assets.*') ? $active : $inactive }}">
-                            <x-icon name="desktop" :class="request()->routeIs('assets.*') ? $iconActive : $iconInactive" />
-                            Assets
                         </a>
                     @endif
 
@@ -124,7 +123,7 @@
         {{-- Main content --}}
         <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
 
-            {{-- Top navbar --}}
+            {{-- Top navbar --}}                                                                                                          
             <header class="h-16 bg-white/80 backdrop-blur-sm border-b border-slate-200 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20">
                 <div class="flex items-center gap-3 min-w-0">
                     <button class="md:hidden text-ink-600 hover:text-ink-900 p-1 -ml-1" @click="sidebarOpen = !sidebarOpen">
