@@ -6,9 +6,11 @@ use App\Http\Requests\StoreReplacementRequestRequest;
 use App\Models\Asset;
 use App\Models\ReplacementRequest;
 use App\Models\Ticket;
+use App\Models\ReplacementRequestItem;
 use App\Services\TicketService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ReplacementRequestController extends Controller
 {
@@ -56,46 +58,48 @@ class ReplacementRequestController extends Controller
             $data['reference_image'] = $request->file('reference_image')->store('replacement-requests', 'public');
         }
 
-        // Create the main replacement request
-        $replacementRequest = ReplacementRequest::create(array_merge($data, [
-            'ticket_id' => $ticket->id,
-            'asset_id' => $ticket->asset_id,
-            'requested_by' => $ticket->user_id,
-            'book_value_at_request' => $ticket->asset?->bookValue(),
-            'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
-            'status' => 'approved',
-            'it_reviewed_by' => auth()->id(),
-            'it_reviewed_at' => now(),
-            'it_signer_name' => auth()->user()->name,
-        ]));
+        DB::transaction(function () use ($data, $request, $ticket) {
+            // Create the main replacement request
+            $replacementRequest = ReplacementRequest::create(array_merge($data, [
+                'ticket_id' => $ticket->id,
+                'asset_id' => $ticket->asset_id,
+                'requested_by' => $ticket->user_id,
+                'book_value_at_request' => $ticket->asset?->bookValue(),
+                'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
+                'status' => 'approved',
+                'it_reviewed_by' => auth()->id(),
+                'it_reviewed_at' => now(),
+                'it_signer_name' => auth()->user()->name,
+            ]));
 
-        // Handle multiple items for barang type
-        if ($data['request_type'] === 'barang' && !empty($data['items'])) {
-            foreach ($data['items'] as $index => $itemData) {
-                $itemRecord = [
-                    'replacement_request_id' => $replacementRequest->id,
-                    'item_name' => $itemData['name'],
-                    'quantity' => $itemData['quantity'],
-                    'unit_cost' => !empty($itemData['unit_cost']) ? $itemData['unit_cost'] : null,
-                    'reference_link' => $itemData['link'] ?? null,
-                ];
+            // Handle multiple items for barang type
+            if ($data['request_type'] === 'barang' && !empty($data['items'])) {
+                foreach ($data['items'] as $index => $itemData) {
+                    $itemRecord = [
+                        'replacement_request_id' => $replacementRequest->id,
+                        'item_name' => $itemData['name'],
+                        'quantity' => $itemData['quantity'],
+                        'unit_cost' => !empty($itemData['unit_cost']) ? $itemData['unit_cost'] : null,
+                        'reference_link' => $itemData['link'] ?? null,
+                    ];
 
-                // Handle individual item image uploads
-                if ($request->hasFile("items.{$index}.image")) {
-                    $itemRecord['reference_image'] = $request->file("items.{$index}.image")
-                        ->store('replacement-requests/items', 'public');
+                    // Handle individual item image uploads
+                    if ($request->hasFile("items.{$index}.image")) {
+                        $itemRecord['reference_image'] = $request->file("items.{$index}.image")
+                            ->store('replacement-requests/items', 'public');
+                    }
+
+                    ReplacementRequestItem::create($itemRecord);
                 }
-
-                \App\Models\ReplacementRequestItem::create($itemRecord);
             }
-        }
 
-        $this->ticketService->transition(
-            $ticket,
-            'waiting_procurement',
-            auth()->user(),
-            'Replacement request filled & approved by IT. Waiting for physical purchase.'
-        );
+            $this->ticketService->transition(
+                $ticket,
+                'waiting_procurement',
+                auth()->user(),
+                'Replacement request filled & approved by IT. Waiting for physical purchase.'
+            );
+        });
 
         return redirect()->route('tickets.show', $ticket)
             ->with('success', 'Replacement request submitted & approved. You can now preview/download the formal request document.');
@@ -257,11 +261,25 @@ class ReplacementRequestController extends Controller
     }
 
     /**
+     * Authorize access to documents/PDFs (Requester, IT, and Procurement only).
+     */
+    protected function authorizeDocumentAccess(ReplacementRequest $replacementRequest): void
+    {
+        $user = auth()->user();
+        abort_unless(
+            $user && ($user->isIt() || $user->isProcurement() || $user->id === $replacementRequest->requested_by),
+            403,
+            'Anda tidak memiliki akses ke dokumen ini.'
+        );
+    }
+
+    /**
      * Stream the formal request PDF inline in the browser for preview.
      * Reachable once the request has been approved by IT.
      */
     public function previewPdf(ReplacementRequest $replacementRequest)
     {
+        $this->authorizeDocumentAccess($replacementRequest);
         abort_unless(in_array($replacementRequest->status, ['approved', 'purchased']), 400, 'This request has not been approved yet.');
 
         $pdf = Pdf::loadView('replacement-requests.pdf', ['replacementRequest' => $replacementRequest]);
@@ -274,6 +292,7 @@ class ReplacementRequestController extends Controller
      */
     public function downloadPdf(ReplacementRequest $replacementRequest)
     {
+        $this->authorizeDocumentAccess($replacementRequest);
         abort_unless(in_array($replacementRequest->status, ['approved', 'purchased']), 400, 'This request has not been approved yet.');
 
         $pdf = Pdf::loadView('replacement-requests.pdf', ['replacementRequest' => $replacementRequest]);
@@ -288,6 +307,7 @@ class ReplacementRequestController extends Controller
      */
     public function previewBaKerusakanPdf(ReplacementRequest $replacementRequest)
     {
+        $this->authorizeDocumentAccess($replacementRequest);
         abort_unless(in_array($replacementRequest->status, ['approved', 'purchased']), 400, 'This request has not been approved yet.');
 
         $pdf = Pdf::loadView('replacement-requests.ba-kerusakan-pdf', ['replacementRequest' => $replacementRequest]);
@@ -300,6 +320,7 @@ class ReplacementRequestController extends Controller
      */
     public function downloadBaKerusakanPdf(ReplacementRequest $replacementRequest)
     {
+        $this->authorizeDocumentAccess($replacementRequest);
         abort_unless(in_array($replacementRequest->status, ['approved', 'purchased']), 400, 'This request has not been approved yet.');
 
         $pdf = Pdf::loadView('replacement-requests.ba-kerusakan-pdf', ['replacementRequest' => $replacementRequest]);

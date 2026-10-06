@@ -6,6 +6,7 @@ use App\Http\Requests\StoreVendorRequest;
 use App\Http\Requests\UpdateVendorRequest;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class VendorController extends Controller
@@ -38,7 +39,8 @@ class VendorController extends Controller
 
     public function store(StoreVendorRequest $request)
     {
-        Vendor::create($request->validated());
+        $vendor = Vendor::create($request->validated());
+        $this->clearLocationCache($vendor->provinsi);
 
         return redirect()->route('vendors.index')
             ->with('success', 'Vendor berhasil ditambahkan.');
@@ -57,7 +59,13 @@ class VendorController extends Controller
 
     public function update(UpdateVendorRequest $request, Vendor $vendor)
     {
+        $oldProvinsi = $vendor->provinsi;
         $vendor->update($request->validated());
+
+        $this->clearLocationCache($oldProvinsi);
+        if ($vendor->provinsi !== $oldProvinsi) {
+            $this->clearLocationCache($vendor->provinsi);
+        }
 
         return redirect()->route('vendors.show', $vendor)
             ->with('success', 'Vendor berhasil diupdate.');
@@ -65,6 +73,8 @@ class VendorController extends Controller
 
     public function destroy(Vendor $vendor)
     {
+        $provinsi = $vendor->provinsi;
+
         DB::transaction(function () use ($vendor) {
             // Update vendor processes to keep vendor_name and vendor_address
             $vendor->vendorProcesses()->update([
@@ -75,8 +85,21 @@ class VendorController extends Controller
             $vendor->delete();
         });
 
+        $this->clearLocationCache($provinsi);
+
         return redirect()->route('vendors.index')
             ->with('success', 'Vendor berhasil dihapus.');
+    }
+
+    /**
+     * Invalidate cached location lists used by LocationController
+     */
+    protected function clearLocationCache(?string $provinsi = null): void
+    {
+        Cache::forget('vendor_provinsi');
+        if ($provinsi) {
+            Cache::forget("vendor_kota_{$provinsi}");
+        }
     }
 
     public function search(Request $request)
