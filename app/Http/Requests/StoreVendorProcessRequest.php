@@ -17,9 +17,7 @@ class StoreVendorProcessRequest extends FormRequest
             'vendor_id' => ['nullable', 'exists:vendors,id'],
             'vendor_name' => ['required', 'string', 'max:255'],
             'vendor_address' => ['nullable', 'string', 'max:2000'],
-            'sent_date' => ['required', 'date'],
-            'estimated_days' => ['required', 'integer', 'min:1'],
-            'vendor_notes' => ['nullable', 'string', 'max:2000'],
+            // Remove sent_date, vendor_notes - procurement just selects vendor
         ];
     }
 }

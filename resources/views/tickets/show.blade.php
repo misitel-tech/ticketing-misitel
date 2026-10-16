@@ -95,8 +95,20 @@
                         </div>
                         <div><dt class="text-slate-500">Vendor Address</dt><dd class="font-medium">{{ $ticket->vendorProcess->vendor_address ?? '-' }}</dd></div>
                         <div><dt class="text-slate-500">Sent Date</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->sent_date)->format('d M Y') }}</dd></div>
-                        <div><dt class="text-slate-500">Estimated Days</dt><dd class="font-medium">{{ $ticket->vendorProcess->estimated_days }}</dd></div>
-                        <div><dt class="text-slate-500">Expected Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->expected_return_date)->format('d M Y') }}</dd></div>
+                        
+                        @if ($ticket->status === 'sent_to_vendor')
+                            <div class="sm:col-span-2">
+                                <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
+                                    <span class="font-medium text-amber-800">⏳ Waiting for IT consultation</span>
+                                    <p class="text-amber-700 mt-1">IT needs to contact this vendor to discuss repair details and costs.</p>
+                                </div>
+                            </div>
+                        @endif
+                        
+                        @if($ticket->vendorProcess->estimated_days)
+                            <div><dt class="text-slate-500">Estimated Days</dt><dd class="font-medium">{{ $ticket->vendorProcess->estimated_days }}</dd></div>
+                            <div><dt class="text-slate-500">Expected Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->expected_return_date)->format('d M Y') }}</dd></div>
+                        @endif
                         <div><dt class="text-slate-500">Actual Return</dt><dd class="font-medium">{{ optional($ticket->vendorProcess->actual_return_date)->format('d M Y') ?? '-' }}</dd></div>
                         @if ($ticket->vendorProcess->repair_cost)
                             <div><dt class="text-slate-500">Repair Cost</dt><dd class="font-medium">Rp {{ number_format($ticket->vendorProcess->repair_cost, 0, ',', '.') }}</dd></div>
@@ -315,6 +327,73 @@
                             <x-textarea label="Resolution" name="resolution" required rows="3" placeholder="Describe how it was fixed" />
                             <x-button type="submit" class="w-full">Mark as Completed</x-button>
                         </form>
+                    @elseif ($ticket->status === 'sent_to_vendor')
+                        <div class="space-y-4">
+                            <div class="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 15.5c-.77.833.192 2.5 1.732 2.5z"/>
+                    </svg>
+                                    <span class="font-medium text-yellow-800">Vendor Consultation Required</span>
+                                </div>
+                                <p class="mt-1 text-yellow-700">
+                                    Contact the assigned vendor to discuss repair cost and timeline. Then decide whether to proceed or cancel.
+                                </p>
+                            </div>
+                            
+                            @if($ticket->vendorProcess)
+                                <div class="bg-slate-50 rounded-lg p-4">
+                                    <h4 class="font-medium text-slate-900 mb-2">Assigned Vendor</h4>
+                                    <div class="text-sm space-y-1">
+                                        <p><span class="font-medium">Name:</span> {{ $ticket->vendorProcess->vendor_name }}</p>
+                                        @if($ticket->vendorProcess->vendor_address)
+                                            <p><span class="font-medium">Address:</span> {{ $ticket->vendorProcess->vendor_address }}</p>
+                                        @endif
+                                        <p><span class="font-medium">Sent Date:</span> {{ $ticket->vendorProcess->sent_date->format('d M Y') }}</p>
+                                    </div>
+                                </div>
+                            @endif
+
+                            <a href="{{ route('vendor.approve', $ticket) }}">
+                                <x-button class="w-full">
+                                    📞 Proceed with Vendor Consultation
+                                </x-button>
+                            </a>
+                        </div>
+                    @elseif ($ticket->status === 'waiting_vendor')
+                        <div class="space-y-4">
+                            <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span class="font-medium text-blue-800">Item at Vendor</span>
+                                </div>
+                                <p class="mt-1 text-blue-700">
+                                    Item is currently being repaired by vendor. Mark as returned when it comes back.
+                                </p>
+                            </div>
+                            
+                            <form method="POST" action="{{ route('vendor.returned', $ticket) }}" class="space-y-3">
+                                @csrf
+                                <x-input 
+                                    label="Actual Return Date" 
+                                    name="actual_return_date" 
+                                    type="date" 
+                                    required 
+                                    value="{{ now()->format('Y-m-d') }}" 
+                                />
+                                <x-textarea 
+                                    label="Return Notes" 
+                                    name="return_notes" 
+                                    rows="2"
+                                    placeholder="Any notes about the returned item condition, etc."
+                                />
+                                <x-button type="submit" class="w-full">
+                                    📦 Mark Item Returned
+                                </x-button>
+                            </form>
+                        </div>
                     @elseif ($ticket->status === 'item_returned')
                         <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="space-y-4">
                             @csrf @method('PATCH')
@@ -444,28 +523,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <x-input
-                                        label="Sent Date *"
-                                        name="sent_date"
-                                        type="date"
-                                        required
-                                        value="{{ now()->format('Y-m-d') }}"
-                                    />
-                                    <x-input
-                                        label="Estimated Days *"
-                                        name="estimated_days"
-                                        type="number"
-                                        min="1"
-                                        max="365"
-                                        required
-                                        placeholder="e.g. 7"
-                                        value="7"
-                                    />
-                                </div>
-
-                                <x-textarea label="Notes" name="vendor_notes" rows="2" />
-                                <x-button type="submit" class="w-full">Send to Vendor</x-button>
+                                <x-button type="submit" class="w-full">Send to Vendor for IT Consultation</x-button>
                             </form>
                         </div>
 
@@ -536,13 +594,13 @@
                             }
                         </script>
                     @elseif (in_array($ticket->status, ['sent_to_vendor', 'waiting_vendor']))
-                        <form method="POST" action="{{ route('vendor.update', $ticket) }}" class="space-y-4">
-                            @csrf @method('PATCH')
-                            <x-input label="Actual Return Date" name="actual_return_date" type="date" required value="{{ now()->format('Y-m-d') }}" />
-                            <x-input label="Repair Cost (optional)" name="repair_cost" type="number" step="0.01" min="0" />
-                            <x-textarea label="Vendor Notes" name="vendor_notes" rows="2" />
-                            <x-button type="submit" class="w-full">Mark Item Returned</x-button>
-                        </form>
+                        <p class="text-sm text-slate-400">
+                            @if ($ticket->status === 'sent_to_vendor')
+                                Vendor assigned. Waiting for IT consultation.
+                            @else
+                                Item is with vendor for repair. IT will handle the return process.
+                            @endif
+                        </p>
                     @else
                         <p class="text-sm text-slate-400">No action required at this stage.</p>
                     @endif

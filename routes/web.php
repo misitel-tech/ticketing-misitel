@@ -72,8 +72,7 @@ Route::middleware('auth')->group(function () {
     // Vendor process - Procurement only
     Route::middleware('role:procurement')->group(function () {
         Route::post('/tickets/{ticket}/vendor', [VendorProcessController::class, 'store'])->name('vendor.store');
-        Route::get('/tickets/{ticket}/vendor/edit', [VendorProcessController::class, 'edit'])->name('vendor.edit');
-        Route::patch('/tickets/{ticket}/vendor', [VendorProcessController::class, 'update'])->name('vendor.update');
+        // Removed: Procurement no longer updates vendor process
 
         // Vendor Management - Procurement only (Manual Routes)
         Route::get('/vendors', [\App\Http\Controllers\VendorController::class, 'index'])->name('vendors.index');
@@ -91,6 +90,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/api/locations/provinsi', [LocationController::class, 'getProvinsi'])->name('api.locations.provinsi');
         Route::get('/api/locations/kota', [LocationController::class, 'getKota'])->name('api.locations.kota');
         Route::get('/api/vendors/by-location', [LocationController::class, 'getVendorsByLocation'])->name('api.vendors.by-location');
+    });
+
+    // Vendor process - IT actions for approve/cancel vendor
+    Route::middleware('role:it')->group(function () {
+        Route::get('/tickets/{ticket}/vendor/approve', [VendorProcessController::class, 'approve'])->name('vendor.approve');
+        Route::post('/tickets/{ticket}/vendor/confirm', [VendorProcessController::class, 'confirmApproval'])->name('vendor.confirm');
+        Route::post('/tickets/{ticket}/vendor/cancel', [VendorProcessController::class, 'cancelVendor'])->name('vendor.cancel');
+        Route::post('/tickets/{ticket}/vendor/returned', [VendorProcessController::class, 'markReturned'])->name('vendor.returned');
     });
 
 
