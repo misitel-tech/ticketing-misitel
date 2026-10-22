@@ -130,7 +130,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/tickets/{ticket}/replacement-request', [ReplacementRequestController::class, 'store'])->name('replacement-requests.store');
     Route::get('/replacement-requests/{replacementRequest}/edit', [ReplacementRequestController::class, 'edit'])->name('replacement-requests.edit');
     Route::put('/replacement-requests/{replacementRequest}', [ReplacementRequestController::class, 'update'])->name('replacement-requests.update');
-    Route::patch('/replacement-requests/{replacementRequest}/update-detail', [ReplacementRequestController::class, 'updateDetail'])->name('replacement-requests.update-detail');
     Route::patch('/replacement-request-items/{item}', [ReplacementRequestController::class, 'updateItem'])->name('replacement-request-items.update');
     Route::get('/replacement-requests/{replacementRequest}/pdf/preview', [ReplacementRequestController::class, 'previewPdf'])->name('replacement-requests.pdf.preview');
     Route::get('/settings/replacement-signers', [ReplacementSignerController::class, 'edit'])->name('settings.replacement-signers.edit');

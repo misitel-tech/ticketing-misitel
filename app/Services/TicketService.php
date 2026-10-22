@@ -2,20 +2,18 @@
 
 namespace App\Services;
 
-use App\Mail\TicketCreatedMail;
-use App\Mail\TicketForwardedToProcurementMail;
-use App\Mail\TicketItemReturnedMail;
-use App\Mail\TicketStatusChangedMail;
 use App\Models\Asset;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class TicketService
 {
+    public function __construct(
+        protected EmailNotificationService $emailService
+    ) {}
+
     /**
      * Create a pending asset when user reports an asset not in the system
      */
@@ -72,7 +70,8 @@ class TicketService
             return $ticket;
         });
 
-        $this->notifyItOfNewTicket($ticket);
+        // Queue email notification (non-blocking, instant return)
+        $this->emailService->notifyItOfNewTicket($ticket);
 
         return $ticket;
     }
@@ -101,17 +100,15 @@ class TicketService
             return $ticket->fresh();
         });
 
-        // Notify the ticket owner about every status change.
-        $this->notifyOwnerOfStatusChange($ticket);
+        // Queue email notifications (non-blocking)
+        $this->emailService->notifyOwnerOfStatusChange($ticket);
 
-        // Additionally notify all Procurement staff when a ticket is forwarded to them.
         if ($newStatus === 'waiting_procurement') {
-            $this->notifyProcurementOfNewCase($ticket);
+            $this->emailService->notifyProcurementOfNewCase($ticket);
         }
 
-        // Additionally notify all IT staff when an item is returned from vendor.
         if ($newStatus === 'item_returned') {
-            $this->notifyItOfItemReturned($ticket);
+            $this->emailService->notifyItOfItemReturned($ticket);
         }
 
         return $ticket;
@@ -195,69 +192,5 @@ class TicketService
             'closed' => 'Ticket closed by user',
             default => "Status changed from {$old} to {$new}",
         };
-    }
-
-    /**
-     * Email every IT account about a freshly submitted ticket.
-     * Wrapped in try/catch so a mail server hiccup never breaks ticket
-     * creation itself — failures are logged instead of thrown.
-     */
-    protected function notifyItOfNewTicket(Ticket $ticket): void
-    {
-        try {
-            $itUsers = User::where('role', 'it')->where('status_active', true)->get();
-
-            foreach ($itUsers as $itUser) {
-                Mail::to($itUser->email)->send(new TicketCreatedMail($ticket));
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to send new-ticket notification email: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Email every Procurement account when a ticket is forwarded to them.
-     */
-    protected function notifyProcurementOfNewCase(Ticket $ticket): void
-    {
-        try {
-            $procurementUsers = User::where('role', 'procurement')->where('status_active', true)->get();
-
-            foreach ($procurementUsers as $procurementUser) {
-                Mail::to($procurementUser->email)->send(new TicketForwardedToProcurementMail($ticket));
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to send procurement notification email: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Email every IT account when an item is returned from vendor.
-     */
-    protected function notifyItOfItemReturned(Ticket $ticket): void
-    {
-        try {
-            $itUsers = User::where('role', 'it')->where('status_active', true)->get();
-
-            foreach ($itUsers as $itUser) {
-                Mail::to($itUser->email)->send(new TicketItemReturnedMail($ticket));
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to send item-returned notification email: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Email the ticket owner whenever their ticket's status changes.
-     */
-    protected function notifyOwnerOfStatusChange(Ticket $ticket): void
-    {
-        try {
-            if ($ticket->user && $ticket->user->email) {
-                Mail::to($ticket->user->email)->send(new TicketStatusChangedMail($ticket));
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to send ticket status-change email: ' . $e->getMessage());
-        }
     }
 }

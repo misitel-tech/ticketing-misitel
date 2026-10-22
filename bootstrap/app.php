@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\RoleMiddleware;
+use App\Models\User;
+use App\Observers\UserObserver;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,4 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
-    })->create();
+    })
+    ->booted(function () {
+        // Register model observers
+        User::observe(UserObserver::class);
+    })
+    ->create();
