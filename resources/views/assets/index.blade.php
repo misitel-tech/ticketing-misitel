@@ -118,6 +118,9 @@
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('assets.show', $asset) }}" class="text-primary-600 hover:underline">View</a>
                                     @if (auth()->user()->isIt())
+                                    @if (!$asset->code_ga && $asset->status === 'active')
+                                        <a href="{{ route('asset-code-requests.create', ['asset_id' => $asset->id]) }}" class="text-blue-600 hover:underline text-xs font-medium">Request Code</a>
+                                    @endif
                                     <a href="{{ route('assets.edit', $asset) }}" class="text-slate-500 hover:underline">Edit</a>
                                     @if ($asset->isDisposed())
                                         <form action="{{ route('assets.restore', $asset) }}" method="POST" class="inline"

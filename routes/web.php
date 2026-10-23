@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AssetAssignmentController;
+use App\Http\Controllers\AssetCodeRequestController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetDisposalController;
 use App\Http\Controllers\AssetImportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BastController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\GaDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReplacementRequestController;
 use App\Http\Controllers\ReplacementSignerController;
@@ -60,6 +64,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:procurement')
         ->name('dashboard.procurement');
 
+    Route::get('/dashboard/ga', [GaDashboardController::class, 'index'])
+        ->middleware('role:ga')
+        ->name('dashboard.ga');
+
     // Tickets - available to all authenticated roles (scoped inside controller)
     Route::resource('tickets', TicketController::class)->except(['destroy']);
     Route::patch('/tickets/{ticket}/status', [TicketController::class, 'updateStatus'])
@@ -105,8 +113,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/check-code-ga', [AssetController::class, 'checkCodeGa'])->name('api.assets.check-code-ga');
 
 
-    // asset IT/PROCUREMENT JUST ONLY READ
-    Route::middleware('role:it,procurement')->group(function () {
+    // asset IT/PROCUREMENT/GA read-only access
+    Route::middleware('role:it,procurement,ga')->group(function () {
         Route::resource('assets', AssetController::class)->only(['index', 'show']);
     });
 
@@ -120,6 +128,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/assets/{asset}/return', [AssetAssignmentController::class, 'return'])->name('assets.return');
         Route::post('/assets/{asset}/dispose', [AssetController::class, 'dispose'])->name('assets.dispose');
         Route::post('/assets/{asset}/restore', [AssetController::class, 'restore'])->name('assets.restore');
+        
+        // IT can request disposal
+        Route::get('/assets/{asset}/disposal/create', [AssetDisposalController::class, 'create'])->name('assets.disposal.create');
+        Route::post('/assets/{asset}/disposal', [AssetDisposalController::class, 'store'])->name('assets.disposal.store');
+    });
+
+    // GA - Disposal Management
+    Route::middleware('role:ga')->prefix('ga')->name('ga.')->group(function () {
+        Route::get('/disposals', [AssetDisposalController::class, 'index'])->name('disposals.index');
+        Route::get('/disposals/{asset}', [AssetDisposalController::class, 'show'])->name('disposals.show');
+        Route::patch('/disposals/{asset}/approve', [AssetDisposalController::class, 'approve'])->name('disposals.approve');
+        Route::patch('/disposals/{asset}/reject', [AssetDisposalController::class, 'reject'])->name('disposals.reject');
     });
 
     // Replacement requests
@@ -173,4 +193,46 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Asset Code Request & BAST Workflow - IT request, GA approval, signing
+    Route::middleware('role:it')->prefix('asset-code-requests')->name('asset-code-requests.')->group(function () {
+        Route::get('/', [AssetCodeRequestController::class, 'index'])->name('index');
+        Route::get('/create', [AssetCodeRequestController::class, 'create'])->name('create');
+        Route::post('/', [AssetCodeRequestController::class, 'store'])->name('store');
+        Route::delete('/{codeRequest}', [AssetCodeRequestController::class, 'cancel'])->name('cancel');
+    });
+
+    // Shared routes - IT and GA can both access
+    Route::middleware('auth')->prefix('asset-code-requests')->name('asset-code-requests.')->group(function () {
+        Route::get('/{codeRequest}', [AssetCodeRequestController::class, 'show'])->name('show');
+    });
+
+    // GA: Pending code requests (direct code generation - no approval step)
+    Route::middleware('role:ga')->prefix('asset-code-requests')->name('asset-code-requests.')->group(function () {
+        Route::get('/pending/approvals', [AssetCodeRequestController::class, 'pendingApprovals'])->name('pending-approvals');
+        Route::put('/{codeRequest}/generate-code', [AssetCodeRequestController::class, 'generateCode'])->name('generate-code');
+    });
+
+    // BAST Workflow - Create, edit, sign by IT, sign by recipient
+    Route::prefix('bast')->name('bast.')->group(function () {
+        // IT: Create BAST after code is generated
+        Route::middleware('role:it')->group(function () {
+            Route::get('/create/{codeRequest}', [BastController::class, 'create'])->name('create');
+            Route::post('/store/{codeRequest}', [BastController::class, 'store'])->name('store');
+            Route::get('/{bast}/edit', [BastController::class, 'edit'])->name('edit');
+            Route::put('/{bast}', [BastController::class, 'update'])->name('update');
+            Route::post('/{bast}/sign-it-start', [BastController::class, 'signItStart'])->name('sign-it-start');
+            Route::get('/{bast}/sign-it', [BastController::class, 'signItForm'])->name('sign-it');
+            Route::put('/{bast}/sign-it', [BastController::class, 'signIt'])->name('sign-it-process');
+        });
+
+        // Both IT and recipient can view
+        Route::get('/{bast}', [BastController::class, 'show'])->name('show');
+        Route::get('/{bast}/pdf', [BastController::class, 'downloadPdf'])->name('download-pdf');
+
+        // Recipient: Sign BAST after IT signature
+        Route::get('/{bast}/sign-recipient', [BastController::class, 'signRecipientForm'])->name('sign-recipient-form');
+        Route::put('/{bast}/sign-recipient', [BastController::class, 'signRecipient'])->name('sign-recipient');
+    });
 });
+

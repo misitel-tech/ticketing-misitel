@@ -15,6 +15,8 @@ class DashboardController extends Controller
         return match (true) {
             $user->isIt() => redirect()->route('dashboard.it'),
             $user->isProcurement() => redirect()->route('dashboard.procurement'),
+            $user->isGa() => redirect()->route('dashboard.ga'),
+            $user->isHr() => redirect()->route('dashboard.user'), // HR uses user dashboard for now
             default => redirect()->route('dashboard.user'),
         };
     }

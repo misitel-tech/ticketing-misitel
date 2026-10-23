@@ -30,6 +30,15 @@ class Asset extends Model
         'disposed_at',
         'disposal_reason',
         'disposed_by',
+        // Disposal approval workflow
+        'disposal_status',
+        'disposal_reason_detail',
+        'disposal_document_path',
+        'disposal_rejection_reason',
+        'disposal_requested_by',
+        'disposal_requested_at',
+        'disposal_approved_by',
+        'disposal_approved_at',
     ];
 
     protected function casts(): array
@@ -39,12 +48,30 @@ class Asset extends Model
             'warranty_end_date' => 'date',
             'purchase_price' => 'decimal:2',
             'disposed_at' => 'datetime',
+            'disposal_requested_at' => 'datetime',
+            'disposal_approved_at' => 'datetime',
         ];
     }
 
     public function disposedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disposed_by');
+    }
+
+    /**
+     * User who requested disposal (IT staff)
+     */
+    public function disposalRequestedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disposal_requested_by');
+    }
+
+    /**
+     * User who approved/rejected disposal (GA staff)
+     */
+    public function disposalApprovedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disposal_approved_by');
     }
 
     public function isDisposed(): bool

@@ -128,24 +128,69 @@
             @endif
 
             <x-card title="Disposal" id="dispose">
+                {{-- GA Approval Workflow Status --}}
+                @if($asset->disposal_status)
+                    <div class="mb-4 p-3 rounded-lg {{ $asset->disposal_status === 'pending' ? 'bg-yellow-50 border border-yellow-200' : ($asset->disposal_status === 'approved' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200') }}">
+                        <div class="flex items-center gap-2 mb-2">
+                            @if($asset->disposal_status === 'pending')
+                                <span class="text-yellow-700 font-semibold">⏳ Pending GA Approval</span>
+                            @elseif($asset->disposal_status === 'approved')
+                                <span class="text-green-700 font-semibold">✓ Approved by GA</span>
+                            @else
+                                <span class="text-red-700 font-semibold">✗ Rejected by GA</span>
+                            @endif
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            Requested by <strong>{{ $asset->disposalRequestedBy?->name ?? 'Unknown' }}</strong> 
+                            on {{ $asset->disposal_requested_at?->format('d M Y') }}
+                        </p>
+                        @if($asset->disposal_status !== 'pending')
+                            <p class="text-xs text-slate-600 mt-1">
+                                {{ $asset->disposal_status === 'approved' ? 'Approved' : 'Rejected' }} by 
+                                <strong>{{ $asset->disposalApprovedBy?->name ?? 'Unknown' }}</strong>
+                                on {{ $asset->disposal_approved_at?->format('d M Y') }}
+                            </p>
+                        @endif
+                        <a href="{{ route('ga.disposals.show', $asset) }}" class="text-xs text-primary-600 hover:underline mt-2 inline-block">
+                            View Disposal Request Details →
+                        </a>
+                    </div>
+                @endif
+
                 @if ($asset->isDisposed())
                     <dl class="space-y-3 text-sm">
                         <div><dt class="text-slate-500">Disposed On</dt><dd class="font-medium">{{ $asset->disposed_at?->format('d M Y, H:i') ?? '-' }}</dd></div>
                         <div><dt class="text-slate-500">Disposed By</dt><dd class="font-medium">{{ $asset->disposedBy->name ?? '-' }}</dd></div>
                         <div><dt class="text-slate-500">Reason</dt><dd class="font-medium whitespace-pre-line">{{ $asset->disposal_reason ?? '-' }}</dd></div>
                     </dl>
-                    <form method="POST" action="{{ route('assets.restore', $asset) }}" class="mt-4"
-                        onsubmit="return confirm('Restore this asset back to Active status?');">
-                        @csrf
-                        <x-button type="submit" variant="secondary" class="w-full">Restore to Active</x-button>
-                    </form>
+                    
+                    @if(auth()->user()->isIt())
+                        <form method="POST" action="{{ route('assets.restore', $asset) }}" class="mt-4"
+                            onsubmit="return confirm('Restore this asset back to Active status?');">
+                            @csrf
+                            <x-button type="submit" variant="secondary" class="w-full">Restore to Active</x-button>
+                        </form>
+                    @endif
                 @else
-                    <p class="text-sm text-slate-500 mb-4">Mark this asset as disposed if it's broken beyond repair or no longer usable outside the normal ticket/replacement flow.</p>
-                    <form method="POST" action="{{ route('assets.dispose', $asset) }}" class="space-y-3">
-                        @csrf
-                        <x-textarea label="Disposal Reason" name="disposal_reason" required rows="3" placeholder="e.g. Rusak berat, biaya perbaikan tidak ekonomis" />
-                        <x-button type="submit" variant="danger" class="w-full">Mark as Disposal</x-button>
-                    </form>
+                    {{-- NEW: Request GA Approval Flow --}}
+                    @if(auth()->user()->isIt() && !$asset->disposal_status)
+                        <p class="text-sm text-slate-500 mb-4">Request disposal approval from GA for assets that need to be retired.</p>
+                        <a href="{{ route('assets.disposal.create', $asset) }}">
+                            <x-button variant="danger" class="w-full">Request Disposal Approval</x-button>
+                        </a>
+                    @endif
+
+                    {{-- OLD: Direct Disposal (Fallback) --}}
+                    @if(auth()->user()->isIt() && !$asset->disposal_status)
+                        <div class="mt-4 pt-4 border-t border-slate-200">
+                            <p class="text-xs text-slate-400 mb-3">Or mark as disposed directly (bypass GA approval):</p>
+                            <form method="POST" action="{{ route('assets.dispose', $asset) }}" class="space-y-3">
+                                @csrf
+                                <x-textarea label="Disposal Reason" name="disposal_reason" required rows="2" placeholder="e.g. Rusak berat, biaya perbaikan tidak ekonomis" />
+                                <x-button type="submit" variant="secondary" class="w-full text-sm">Quick Disposal (No Approval)</x-button>
+                            </form>
+                        </div>
+                    @endif
                 @endif
             </x-card>
         </div>

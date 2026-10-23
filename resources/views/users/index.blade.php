@@ -49,6 +49,8 @@
                     <option value="user" @selected(request('role')=='user')>User</option>
                     <option value="it" @selected(request('role')=='it')>IT</option>
                     <option value="procurement" @selected(request('role')=='procurement')>Procurement</option>
+                    <option value="ga" @selected(request('role')=='ga')>General Affair</option>
+                    <option value="hr" @selected(request('role')=='hr')>Human Resource</option>
                 </select>
                 <x-button type="submit" variant="secondary">Filter</x-button>
             </form>
@@ -77,7 +79,24 @@
                             <td class="px-5 py-3 font-medium">{{ $user->name }}</td>
                             <td class="px-5 py-3">{{ $user->email }}</td>
                             <td class="px-5 py-3">{{ $user->department ?? '-' }}</td>
-                            <td class="px-5 py-3"><x-badge color="blue">{{ ucfirst($user->role) }}</x-badge></td>
+                            <td class="px-5 py-3">
+                                <x-badge :color="match($user->role) {
+                                    'user' => 'blue',
+                                    'it' => 'purple',
+                                    'procurement' => 'indigo',
+                                    'ga' => 'green',
+                                    'hr' => 'pink',
+                                    default => 'slate'
+                                }">
+                                    {{ match($user->role) {
+                                        'ga' => 'General Affair',
+                                        'hr' => 'Human Resource',
+                                        'it' => 'IT',
+                                        'procurement' => 'Procurement',
+                                        default => ucfirst($user->role)
+                                    } }}
+                                </x-badge>
+                            </td>
                             <td class="px-5 py-3">
                                 @if ($user->status_active)
                                     <x-badge color="green">Active</x-badge>

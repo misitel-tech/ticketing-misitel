@@ -62,9 +62,13 @@
                             <x-icon name="users" :class="request()->routeIs('users.*') ? $iconActive : $iconInactive" />
                             Manage Users
                         </a>
+                        <a href="{{ route('asset-code-requests.index') }}" class="{{ request()->routeIs('asset-code-requests.*') ? $active : $inactive }}">
+                            <x-icon name="tag" :class="request()->routeIs('asset-code-requests.*') ? $iconActive : $iconInactive" />
+                            Request Code Asset
+                        </a>
                         <a href="{{ route('settings.replacement-signers.edit') }}" class="{{ request()->routeIs('settings.replacement-signers.*') ? $active : $inactive }}">
                             <x-icon name="pencil" :class="request()->routeIs('settings.replacement-signers.*') ? $iconActive : $iconInactive" />
-                            Nama Penandatangan
+                            Signtory's Name
                         </a>
                     @endif
 
@@ -79,6 +83,21 @@
                         <a href="{{ route('vendors.index') }}" class="{{ request()->routeIs('vendors.*') ? $active : $inactive }}">
                             <x-icon name="truck" :class="request()->routeIs('vendors.*') ? $iconActive : $iconInactive" />
                             Vendor Management
+                        </a>
+                    @endif
+
+                    @if ($role === 'ga')
+                        <a href="{{ route('assets.index') }}" class="{{ request()->routeIs('assets.*') ? $active : $inactive }}">
+                            <x-icon name="desktop" :class="request()->routeIs('assets.*') ? $iconActive : $iconInactive" />
+                            Assets
+                        </a>
+                        <a href="{{ route('asset-code-requests.pending-approvals') }}" class="{{ request()->routeIs('asset-code-requests.pending-approvals') ? $active : $inactive }}">
+                            <x-icon name="inbox" :class="request()->routeIs('asset-code-requests.pending-approvals') ? $iconActive : $iconInactive" />
+                            Pending Code Requests
+                        </a>
+                        <a href="{{ route('ga.disposals.index') }}" class="{{ request()->routeIs('ga.disposals.*') ? $active : $inactive }}">
+                            <x-icon name="trash" :class="request()->routeIs('ga.disposals.*') ? $iconActive : $iconInactive" />
+                            Disposal Approvals
                         </a>
                     @endif
 

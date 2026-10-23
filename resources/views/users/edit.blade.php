@@ -8,7 +8,7 @@
                 <x-input label="Name" name="name" required value="{{ old('name', $user->name) }}" />
                 <x-input label="Email" name="email" type="email" required value="{{ old('email', $user->email) }}" />
                 <x-select label="Role" name="role" required
-                    :options="['user' => 'User', 'it' => 'IT', 'procurement' => 'Procurement']"
+                    :options="['user' => 'User', 'it' => 'IT', 'procurement' => 'Procurement', 'ga' => 'General Affair', 'hr' => 'Human Resource']"
                     :selected="$user->role" />
                 <x-input label="Department" name="department" value="{{ old('department', $user->department) }}" />
                 <x-input label="Division" name="division" value="{{ old('division', $user->division) }}" />

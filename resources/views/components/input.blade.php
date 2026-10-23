@@ -35,26 +35,10 @@
     @endif
 
     <div class="relative">
-        <input
-            type="{{ $type }}"
-            name="{{ $name }}"
-            id="{{ $name }}"
-            @if($type === 'password')
-                data-password-input
-            @endif
-            {{ $attributes->merge([
-                'class' => 'w-full rounded-lg border-slate-300 text-ink-800 placeholder:text-ink-400 focus:border-primary-500 focus:ring-primary-500 text-sm transition-colors duration-100 hover:border-slate-400'
-            ]) }}
-            @if($required) required @endif
-        >
+        <input type="{{ $type }}" name="{{ $name }}" id="{{ $name }}" @if($type == 'password') data-password-input @endif {{ $attributes->merge(['class' => 'w-full rounded-lg border-slate-300 text-ink-800 placeholder:text-ink-400 focus:border-primary-500 focus:ring-primary-500 text-sm transition-colors duration-100 hover:border-slate-400']) }} @if($required) required @endif>
 
-        @if ($type === 'password')
-            <button
-                type="button"
-                data-password-toggle
-                aria-label="Show password"
-                class="absolute inset-y-0 right-0 flex items-center px-3 text-black hover:text-slate-600"
-            >
+        @if ($type == 'password')
+            <button type="button" data-password-toggle aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center px-3 text-black hover:text-slate-600">
                 <x-icon name="eye" class="w-5 h-5" />
             </button>
         @endif

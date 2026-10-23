@@ -57,6 +57,8 @@ class AuthenticatedSessionController extends Controller
         return match (true) {
             $user->isIt() => route('dashboard.it'),
             $user->isProcurement() => route('dashboard.procurement'),
+            $user->isGa() => route('dashboard.ga'),
+            $user->isHr() => route('dashboard.user'),
             default => route('dashboard.user'),
         };
     }

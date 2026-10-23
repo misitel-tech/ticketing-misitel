@@ -11,6 +11,11 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /**
+     * Available user roles in the system
+     */
+    public const ROLES = ['user', 'it', 'procurement', 'ga', 'hr'];
+
     protected $fillable = [
         'nik',
         'name',
@@ -55,6 +60,31 @@ class User extends Authenticatable
         return $this->hasMany(Attachment::class, 'uploaded_by');
     }
 
+    public function assetCodeRequests(): HasMany
+    {
+        return $this->hasMany(AssetCodeRequest::class, 'requested_by_id');
+    }
+
+    public function assetCodeRequestsAsRecipient(): HasMany
+    {
+        return $this->hasMany(AssetCodeRequest::class, 'recipient_id');
+    }
+
+    public function assetCodeRequestsApproved(): HasMany
+    {
+        return $this->hasMany(AssetCodeRequest::class, 'approved_by_id');
+    }
+
+    public function assetBastsAsRecipient(): HasMany
+    {
+        return $this->hasMany(AssetBast::class, 'recipient_id');
+    }
+
+    public function assetBastsIssuedBy(): HasMany
+    {
+        return $this->hasMany(AssetBast::class, 'issued_by_id');
+    }
+
     // Role helpers
     public function isUser(): bool
     {
@@ -69,5 +99,27 @@ class User extends Authenticatable
     public function isProcurement(): bool
     {
         return $this->role === 'procurement';
+    }
+
+    public function isGa(): bool
+    {
+        return $this->role === 'ga';
+    }
+
+    public function isHr(): bool
+    {
+        return $this->role === 'hr';
+    }
+
+    /**
+     * Check if user has one of the specified roles
+     */
+    public function hasRole(string|array $roles): bool
+    {
+        if (is_array($roles)) {
+            return in_array($this->role, $roles);
+        }
+        
+        return $this->role === $roles;
     }
 }

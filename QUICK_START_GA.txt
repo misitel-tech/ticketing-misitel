@@ -1,0 +1,70 @@
+╔══════════════════════════════════════════════════════════════╗
+║                  🎯 GA ROLE QUICK START                      ║
+╚══════════════════════════════════════════════════════════════╝
+
+📧 EMAIL    : ga@example.com
+🔑 PASSWORD : password
+
+🌐 LOGIN URL: http://localhost/login
+
+───────────────────────────────────────────────────────────────
+
+✅ FITUR GA ROLE:
+
+1. 📊 Dashboard
+   - View statistics (total assets, pending disposal, etc)
+   - Pending disposal approvals list
+   - Recent activities
+   - Assets by location
+
+2. 🗑️ Disposal Approvals (MAIN FEATURE)
+   - Review disposal requests dari IT
+   - Approve → asset jadi retired
+   - Reject → dengan alasan penolakan
+   - Download BA Barang Rusak
+
+3. 💼 Assets
+   - View all assets (read-only)
+   - Filter by status, location, etc
+
+4. 🎫 Tickets
+   - View all tickets (read-only)
+
+───────────────────────────────────────────────────────────────
+
+🔄 DISPOSAL WORKFLOW:
+
+IT Staff:
+1. Pilih asset → Request Disposal Approval
+2. Isi reason + detail explanation
+3. Upload BA Barang Rusak (optional)
+4. Submit → status jadi "Pending GA Approval"
+
+GA Staff:
+1. Login → Dashboard → lihat pending disposal
+2. Klik "Review" → lihat detail lengkap
+3. Download document (jika ada)
+4. Decide:
+   ✓ Approve → asset jadi RETIRED
+   ✗ Reject → isi alasan penolakan
+5. Done! Audit trail tersimpan otomatis
+
+───────────────────────────────────────────────────────────────
+
+🚀 FIRST TIME LOGIN:
+
+1. Buka: http://localhost/login
+2. Email: ga@example.com
+3. Password: password
+4. Login → redirect otomatis ke GA Dashboard
+5. Explore menu di sidebar kiri
+6. (Optional) Change password di Profile
+
+───────────────────────────────────────────────────────────────
+
+📞 SUPPORT:
+- Documentation: GA_ROLE_IMPLEMENTATION.md
+- Login Info: GA_LOGIN_INFO.md
+- Technical Details: Lihat folder /resources/views/ga/
+
+═══════════════════════════════════════════════════════════════
