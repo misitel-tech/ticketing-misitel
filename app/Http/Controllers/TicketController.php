@@ -46,14 +46,14 @@ class TicketController extends Controller
     {
         $ticket = $this->ticketService->createTicket($request->validated(), auth()->user());
 
-        if ($request->hasFile('photos')) {
-            foreach ($request->file('photos') as $photo) {
-                $path = $photo->store('tickets', 'public');
+        if ($request->hasFile('attachments')) {
+            foreach ($request->file('attachments') as $file) {
+                $path = $file->store('tickets', 'public');
 
                 Attachment::create([
                     'ticket_id' => $ticket->id,
                     'uploaded_by' => auth()->id(),
-                    'file_name' => $photo->getClientOriginalName(),
+                    'file_name' => $file->getClientOriginalName(),
                     'file_path' => $path,
                 ]);
             }
@@ -86,14 +86,14 @@ class TicketController extends Controller
 
         $ticket->update($request->safe()->only(['asset_id', 'title', 'description']));
 
-        if ($request->hasFile('photos')) {
-            foreach ($request->file('photos') as $photo) {
-                $path = $photo->store('tickets', 'public');
+        if ($request->hasFile('attachments')) {
+            foreach ($request->file('attachments') as $file) {
+                $path = $file->store('tickets', 'public');
 
                 Attachment::create([
                     'ticket_id' => $ticket->id,
                     'uploaded_by' => auth()->id(),
-                    'file_name' => $photo->getClientOriginalName(),
+                    'file_name' => $file->getClientOriginalName(),
                     'file_path' => $path,
                 ]);
             }

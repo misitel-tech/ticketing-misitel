@@ -31,4 +31,31 @@ class Attachment extends Model
     {
         return asset('storage/' . $this->file_path);
     }
+
+    public function isImage(): bool
+    {
+        $extension = strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION));
+        return in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+    }
+
+    public function isVideo(): bool
+    {
+        $extension = strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION));
+        return in_array($extension, ['mp4', 'mov', 'avi', 'wmv', 'webm', 'mkv']);
+    }
+
+    public function mimeType(): string
+    {
+        $extension = strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION));
+        
+        return match($extension) {
+            'mp4' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'avi' => 'video/x-msvideo',
+            'wmv' => 'video/x-ms-wmv',
+            'webm' => 'video/webm',
+            'mkv' => 'video/x-matroska',
+            default => 'application/octet-stream',
+        };
+    }
 }

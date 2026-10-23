@@ -64,11 +64,44 @@
 
             @if ($ticket->attachments->count())
                 <x-card title="Attachments">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         @foreach ($ticket->attachments as $attachment)
-                            <a href="{{ $attachment->url() }}" target="_blank" class="block rounded-lg overflow-hidden border border-slate-200">
-                                <img src="{{ $attachment->url() }}" alt="{{ $attachment->file_name }}" class="w-full h-28 object-cover">
-                            </a>
+                            <div class="group relative">
+                                @if ($attachment->isImage())
+                                    {{-- Image Preview --}}
+                                    <a href="{{ $attachment->url() }}" target="_blank" 
+                                       class="block rounded-lg overflow-hidden border border-slate-200 hover:border-primary-500 transition-colors">
+                                        <img src="{{ $attachment->url() }}" 
+                                             alt="{{ $attachment->file_name }}" 
+                                             class="w-full h-48 object-cover">
+                                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                                            <p class="text-xs text-white truncate">{{ $attachment->file_name }}</p>
+                                        </div>
+                                    </a>
+                                @elseif ($attachment->isVideo())
+                                    {{-- Video Preview --}}
+                                    <div class="rounded-lg overflow-hidden border border-slate-200">
+                                        <video controls preload="metadata" class="w-full h-48 bg-black">
+                                            <source src="{{ $attachment->url() }}" type="{{ $attachment->mimeType() }}">
+                                            Your browser does not support video playback.
+                                        </video>
+                                        <div class="bg-slate-50 px-3 py-2 border-t border-slate-200">
+                                            <p class="text-xs text-slate-600 truncate" title="{{ $attachment->file_name }}">
+                                                🎥 {{ $attachment->file_name }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                @else
+                                    {{-- Unknown File Type --}}
+                                    <a href="{{ $attachment->url() }}" target="_blank"
+                                       class="block rounded-lg border border-slate-200 hover:border-primary-500 p-4 text-center transition-colors">
+                                        <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                        </svg>
+                                        <p class="text-xs text-slate-600 mt-2 truncate">{{ $attachment->file_name }}</p>
+                                    </a>
+                                @endif
+                            </div>
                         @endforeach
                     </div>
                 </x-card>

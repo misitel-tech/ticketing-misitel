@@ -23,8 +23,25 @@ class StoreTicketRequest extends FormRequest
             'manual_notes' => ['nullable', 'string', 'max:2000'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
-            'photos' => ['nullable', 'array', 'max:5'],
-            'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'attachments' => ['nullable', 'array', 'max:10'],
+            'attachments.*' => [
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,mov,avi,wmv,webm,mkv',
+                function ($attribute, $value, $fail) {
+                    $extension = strtolower($value->getClientOriginalExtension());
+                    $isVideo = in_array($extension, ['mp4', 'mov', 'avi', 'wmv', 'webm', 'mkv']);
+                    
+                    // Video max 50MB, image max 10MB
+                    $maxSize = $isVideo ? 51200 : 10240; // KB
+                    $actualSize = $value->getSize() / 1024; // Convert to KB
+                    
+                    if ($actualSize > $maxSize) {
+                        $type = $isVideo ? 'Video' : 'Image';
+                        $max = $isVideo ? '50MB' : '10MB';
+                        $fail("{$type} must not exceed {$max}.");
+                    }
+                }
+            ],
         ];
     }
 
