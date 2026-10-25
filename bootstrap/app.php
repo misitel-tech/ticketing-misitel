@@ -1,7 +1,9 @@
 <?php
 
+use App\Events\AssetBastCompleted;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\RoleMiddleware;
+use App\Listeners\SendAssetRegistrationNotification;
 use App\Models\User;
 use App\Observers\UserObserver;
 use Illuminate\Foundation\Application;
@@ -31,5 +33,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->booted(function () {
         // Register model observers
         User::observe(UserObserver::class);
+        
+        // Register event listeners
+        \Illuminate\Support\Facades\Event::listen(
+            AssetBastCompleted::class,
+            SendAssetRegistrationNotification::class,
+        );
     })
     ->create();

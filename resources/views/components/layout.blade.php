@@ -50,6 +50,22 @@
                         Tickets
                     </a>
 
+                    {{-- BAST Documents: User's own records (regular users only) --}}
+                    @if (!in_array($role, ['it', 'ga']))
+                        <a href="{{ route('bast.history') }}" class="{{ request()->routeIs('bast.history') ? $active : $inactive }}">
+                            <x-icon name="clipboard" :class="request()->routeIs('bast.history') ? $iconActive : $iconInactive" />
+                            My BAST Records
+                        </a>
+                    @endif
+
+                    {{-- BAST Tracking: Monitor all BAST for IT/GA only --}}
+                    @if (in_array($role, ['it', 'ga']))
+                        <a href="{{ route('bast.tracking') }}" class="{{ request()->routeIs('bast.tracking') ? $active : $inactive }}">
+                            <x-icon name="clipboard" :class="request()->routeIs('bast.tracking') ? $iconActive : $iconInactive" />
+                            BAST Tracking
+                        </a>
+                    @endif
+
                     @if (in_array($role, ['it', 'procurement']))
                         <a href="{{ route('assets.index') }}" class="{{ request()->routeIs('assets.*') ? $active : $inactive }}">
                             <x-icon name="desktop" :class="request()->routeIs('assets.*') ? $iconActive : $iconInactive" />

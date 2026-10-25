@@ -18,24 +18,28 @@ return new class extends Migration
             ->where('status', 'pending_procurement_review')
             ->update(['status' => 'approved']);
 
-        DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
-            'pending_it_review',
-            'needs_revision',
-            'approved',
-            'rejected',
-            'purchased'
-        ) NOT NULL DEFAULT 'pending_it_review'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
+                'pending_it_review',
+                'needs_revision',
+                'approved',
+                'rejected',
+                'purchased'
+            ) NOT NULL DEFAULT 'pending_it_review'");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
-            'pending_it_review',
-            'needs_revision',
-            'pending_procurement_review',
-            'approved',
-            'rejected',
-            'purchased'
-        ) NOT NULL DEFAULT 'pending_it_review'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
+                'pending_it_review',
+                'needs_revision',
+                'pending_procurement_review',
+                'approved',
+                'rejected',
+                'purchased'
+            ) NOT NULL DEFAULT 'pending_it_review'");
+        }
     }
 };

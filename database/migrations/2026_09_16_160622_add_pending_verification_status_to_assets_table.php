@@ -7,12 +7,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("ALTER TABLE assets MODIFY COLUMN status ENUM(
-            'active',
-            'in_repair',
-            'retired',
-            'pending_verification'
-        ) NOT NULL DEFAULT 'active'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE assets MODIFY COLUMN status ENUM(
+                'active',
+                'in_repair',
+                'retired',
+                'pending_verification'
+            ) NOT NULL DEFAULT 'active'");
+        }
     }
 
     public function down(): void
@@ -20,10 +22,12 @@ return new class extends Migration
         // First, update any pending_verification assets to active before removing the enum value
         DB::statement("UPDATE assets SET status = 'active' WHERE status = 'pending_verification'");
         
-        DB::statement("ALTER TABLE assets MODIFY COLUMN status ENUM(
-            'active',
-            'in_repair',
-            'retired'
-        ) NOT NULL DEFAULT 'active'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE assets MODIFY COLUMN status ENUM(
+                'active',
+                'in_repair',
+                'retired'
+            ) NOT NULL DEFAULT 'active'");
+        }
     }
 };

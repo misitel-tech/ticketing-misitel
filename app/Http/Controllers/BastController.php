@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asset;
+use App\Models\AssetAssignment;
 use App\Models\AssetBast;
 use App\Models\AssetCodeRequest;
+use App\Events\AssetBastCompleted;
+use App\Mail\BastReadyForSigningMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class BastController extends Controller
 {
@@ -258,9 +262,21 @@ class BastController extends Controller
 
             DB::commit();
 
+            // Send email to recipient to sign BAST
+            Mail::to($bast->recipient->email)->send(
+                new BastReadyForSigningMail($bast)
+            );
+
+            \Log::info('BAST ready for recipient signature', [
+                'bast_id' => $bast->id,
+                'recipient_id' => $bast->recipient_id,
+                'recipient_email' => $bast->recipient->email,
+                'code_ga' => $bast->code_ga,
+            ]);
+
             return redirect()
-                ->route('bast.sign-recipient-form', $bast)
-                ->with('success', 'Tanda tangan IT berhasil disimpan. Silakan minta penerima untuk menandatangani.');
+                ->route('bast.show', $bast)
+                ->with('success', 'Tanda tangan IT berhasil disimpan. Email telah dikirim ke penerima untuk menandatangani.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Gagal menyimpan tanda tangan: ' . $e->getMessage());
@@ -320,8 +336,22 @@ class BastController extends Controller
                 'asset_name' => $bast->assetCodeRequest->asset_name,
                 'category' => $bast->assetCodeRequest->category,
                 'serial_number' => $bast->assetCodeRequest->serial_number,
-                'status' => 'active',
+                'asset_merk' => $bast->asset_merk,
+                'asset_type' => $bast->asset_type,
+                'ram' => $bast->asset_ram,
+                'storage' => $bast->asset_storage,
+                'asset_color' => $bast->asset_color,
+                'location' => $bast->recipient->branch_id ?? 'Tidak Ditentukan',
                 'pic_name' => $bast->recipient->name,
+                'status' => 'active',
+            ]);
+
+            // Create asset assignment record (link asset to recipient)
+            AssetAssignment::create([
+                'asset_id' => $asset->id,
+                'user_id' => $bast->recipient_id,
+                'assigned_by' => auth()->id(), // GA staff who issued BAST
+                'assigned_at' => now(),
             ]);
 
             $bast->update([
@@ -335,6 +365,9 @@ class BastController extends Controller
             // Update code request status to completed
             $bast->assetCodeRequest->update(['status' => 'completed']);
 
+            // Dispatch event to trigger notifications and logging
+            AssetBastCompleted::dispatch($bast, $asset);
+
             DB::commit();
 
             return redirect()
@@ -342,6 +375,11 @@ class BastController extends Controller
                 ->with('success', 'BAST berhasil ditandatangani dan asset telah terdaftar di sistem!');
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('Error in BAST signing - asset creation failed', [
+                'bast_id' => $bast->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             return back()->with('error', 'Gagal menyimpan tanda tangan: ' . $e->getMessage());
         }
     }
@@ -358,5 +396,91 @@ class BastController extends Controller
         }
 
         abort(403, 'Anda tidak memiliki akses untuk melihat PDF BAST ini');
+    }
+
+    /**
+     * Show user's BAST history (pending + completed)
+     */
+    public function userHistory(Request $request)
+    {
+        $userId = auth()->id();
+
+        // User's own BAST records only
+        $basts = AssetBast::with(['assetCodeRequest', 'issuedBy'])
+            ->where('recipient_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $stats = [
+            'total' => AssetBast::where('recipient_id', $userId)->count(),
+            'pending' => AssetBast::where('recipient_id', $userId)
+                ->where('status', 'pending_recipient_sign')
+                ->count(),
+            'completed' => AssetBast::where('recipient_id', $userId)
+                ->where('status', 'completed')
+                ->count(),
+        ];
+
+        return view('bast.user-history', compact('basts', 'stats'));
+    }
+
+    /**
+     * Show BAST tracking dashboard (IT and GA only)
+     */
+    public function tracking(Request $request)
+    {
+        // Get all BASTs with related data
+        $query = AssetBast::with(['assetCodeRequest', 'issuedBy', 'recipient']);
+        
+        // Optional filters
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('assetCodeRequest', function ($q) use ($search) {
+                $q->where('asset_name', 'like', "%$search%");
+            })->orWhereHas('recipient', function ($q) use ($search) {
+                $q->where('name', 'like', "%$search%");
+            })->orWhere('document_number', 'like', "%$search%")
+              ->orWhere('code_ga', 'like', "%$search%");
+        }
+
+        $basts = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
+
+        // Stats
+        $stats = [
+            'total' => AssetBast::count(),
+            'pending_it_sign' => AssetBast::where('status', 'pending_it_sign')->count(),
+            'pending_recipient_sign' => AssetBast::where('status', 'pending_recipient_sign')->count(),
+            'completed' => AssetBast::where('status', 'completed')->count(),
+        ];
+
+        // Status options for filter
+        $statusOptions = [
+            'draft' => 'Draft',
+            'pending_it_sign' => 'Waiting IT Signature',
+            'pending_recipient_sign' => 'Waiting Recipient Signature',
+            'completed' => 'Completed',
+        ];
+
+        return view('bast.tracking', compact('basts', 'stats', 'statusOptions'));
+    }
+
+    /**
+     * Show single BAST with full form for user to sign
+     */
+    public function userShow(AssetBast $bast)
+    {
+        // Verify user is the recipient
+        if (auth()->id() !== $bast->recipient_id) {
+            abort(403, 'Anda tidak memiliki akses ke BAST ini');
+        }
+
+        $bast->load(['assetCodeRequest', 'issuedBy', 'recipient']);
+
+        return view('bast.user-show', compact('bast'));
     }
 }

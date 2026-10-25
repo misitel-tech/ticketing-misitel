@@ -63,7 +63,7 @@
                     <x-card class="border-2 border-blue-200 bg-blue-50">
                         <h3 class="text-lg font-semibold text-blue-900 mb-3">Langkah Selanjutnya: Buat BAST</h3>
                         <p class="text-sm text-blue-800 mb-4">Setelah code dihasilkan, buat Berita Acara Serah Terima (BAST) untuk penandatanganan.</p>
-                        <a href="{{ route('bast.create', $codeRequest) }}" class="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        <a href="{{ route('bast.create', $codeRequest) }}" class="inline-block px-4 py-2 bg-blue-600 text-blue rounded-lg hover:bg-blue-700 transition-colors font-medium">
                             Buat BAST
                         </a>
                     </x-card>

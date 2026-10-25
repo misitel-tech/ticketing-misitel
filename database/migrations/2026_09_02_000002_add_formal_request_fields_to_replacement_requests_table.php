@@ -22,14 +22,16 @@ return new class extends Migration
         });
 
         // Expand status enum: pending -> split into pending_it_review / needs_revision / pending_procurement_review
-        DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
-            'pending_it_review',
-            'needs_revision',
-            'pending_procurement_review',
-            'approved',
-            'rejected',
-            'purchased'
-        ) NOT NULL DEFAULT 'pending_it_review'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
+                'pending_it_review',
+                'needs_revision',
+                'pending_procurement_review',
+                'approved',
+                'rejected',
+                'purchased'
+            ) NOT NULL DEFAULT 'pending_it_review'");
+        }
     }
 
     public function down(): void
@@ -40,8 +42,10 @@ return new class extends Migration
             $table->dropColumn(['purpose', 'reference_image', 'reference_link', 'it_reviewed_by', 'it_reviewed_at', 'it_review_notes', 'new_asset_id']);
         });
 
-        DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
-            'pending', 'approved', 'rejected', 'purchased'
-        ) NOT NULL DEFAULT 'pending'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE replacement_requests MODIFY COLUMN status ENUM(
+                'pending', 'approved', 'rejected', 'purchased'
+            ) NOT NULL DEFAULT 'pending'");
+        }
     }
 };

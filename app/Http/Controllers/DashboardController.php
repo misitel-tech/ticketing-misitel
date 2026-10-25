@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AssetBast;
 use App\Models\Ticket;
 use App\Models\VendorProcess;
 use Illuminate\Http\Request;
@@ -53,7 +54,14 @@ class DashboardController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('dashboard.user', compact('stats', 'tickets'));
+        // Get pending BAST signatures for recipient (NEW!)
+        $pendingBasts = AssetBast::with(['assetCodeRequest', 'issuedBy'])
+            ->where('recipient_id', $userId)
+            ->where('status', 'pending_recipient_sign')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('dashboard.user', compact('stats', 'tickets', 'pendingBasts'));
     }
 
     public function it(Request $request)

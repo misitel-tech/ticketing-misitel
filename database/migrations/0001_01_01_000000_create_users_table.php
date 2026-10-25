@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('department')->nullable();
             $table->string('division')->nullable();
             $table->string('branch_id')->nullable();
-            $table->enum('role', ['user', 'it', 'procurement'])->default('user');
+            $table->enum('role', ['user', 'it', 'procurement', 'ga', 'hr'])->default('user');
             $table->string('password');
             $table->boolean('status_active')->default(true);
             $table->rememberToken();

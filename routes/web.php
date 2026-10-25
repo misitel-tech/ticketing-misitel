@@ -194,6 +194,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
+    // User BAST History - see all their BAST records (all authenticated users)
+    Route::get('/my-basts', [BastController::class, 'userHistory'])->name('bast.history');
+
+    // BAST Tracking - IT/GA only, see all BAST records in system
+    Route::middleware('role:it,ga')->get('/bast/tracking', [BastController::class, 'tracking'])->name('bast.tracking');
+
     // Asset Code Request & BAST Workflow - IT request, GA approval, signing
     Route::middleware('role:it')->prefix('asset-code-requests')->name('asset-code-requests.')->group(function () {
         Route::get('/', [AssetCodeRequestController::class, 'index'])->name('index');
@@ -229,6 +235,9 @@ Route::middleware('auth')->group(function () {
         // Both IT and recipient can view
         Route::get('/{bast}', [BastController::class, 'show'])->name('show');
         Route::get('/{bast}/pdf', [BastController::class, 'downloadPdf'])->name('download-pdf');
+
+        // User view full BAST document
+        Route::get('/{bast}/view', [BastController::class, 'userShow'])->name('user-show');
 
         // Recipient: Sign BAST after IT signature
         Route::get('/{bast}/sign-recipient', [BastController::class, 'signRecipientForm'])->name('sign-recipient-form');

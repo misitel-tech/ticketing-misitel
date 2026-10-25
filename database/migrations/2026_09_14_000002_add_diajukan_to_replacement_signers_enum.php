@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         // MySQL doesn't support adding values to enum, so we need to modify the column
-        DB::statement("ALTER TABLE replacement_signers MODIFY COLUMN `group` ENUM('diajukan', 'mengetahui', 'disetujui') NOT NULL");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE replacement_signers MODIFY COLUMN `group` ENUM('diajukan', 'mengetahui', 'disetujui') NOT NULL");
+        }
     }
 
     /**
@@ -21,6 +23,8 @@ return new class extends Migration
     public function down(): void
     {
         // Revert to original enum values (removing 'diajukan')
-        DB::statement("ALTER TABLE replacement_signers MODIFY COLUMN `group` ENUM('mengetahui', 'disetujui') NOT NULL");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE replacement_signers MODIFY COLUMN `group` ENUM('mengetahui', 'disetujui') NOT NULL");
+        }
     }
 };
