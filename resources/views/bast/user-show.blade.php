@@ -212,7 +212,11 @@
                         <div class="text-4xl">✓</div>
                         <div>
                             <h3 class="text-lg font-semibold text-green-900">BAST Sudah Ditandatangani</h3>
-                            <p class="text-sm text-green-700">Dokumen ini telah selesai diproses pada {{ $bast->signed_by_recipient_at->format('d F Y H:i') }}</p>
+                            @if ($bast->signed_by_recipient_at)
+                                <p class="text-sm text-green-700">Dokumen ini telah selesai diproses pada {{ $bast->signed_by_recipient_at->format('d F Y H:i') }}</p>
+                            @else
+                                <p class="text-sm text-green-700">Dokumen telah ditandatangani oleh IT staff</p>
+                            @endif
                         </div>
                     </div>
                 </x-card>

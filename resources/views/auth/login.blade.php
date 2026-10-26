@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - {{ config('app.name', 'IT Helpdesk') }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_misitel.png') }}">
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,9 +17,7 @@
     <div class="min-h-screen flex items-center justify-center px-4">
         <div class="w-full max-w-md">
             <div class="text-center mb-6">
-                <div class="w-14 h-14 mx-auto rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white flex items-center justify-center text-xl font-bold mb-3 shadow-lg shadow-primary-900/20">
-                    <img src="{{ asset('images/logo_misitel.png') }}">
-                </div>
+                <img src="{{ asset('images/logo_misitel.png') }}" alt="Logo" class="w-20 h-20 mx-auto mb-3">
                 <h1 class="text-xl font-bold text-ink-900 tracking-tight">IT Helpdesk Ticketing</h1>
                 <p class="text-sm text-ink-500 mt-1">Sign in to manage and track your tickets</p>
             </div>

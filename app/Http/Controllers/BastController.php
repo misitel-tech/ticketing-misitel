@@ -8,6 +8,7 @@ use App\Models\AssetBast;
 use App\Models\AssetCodeRequest;
 use App\Events\AssetBastCompleted;
 use App\Mail\BastReadyForSigningMail;
+use App\Helpers\StatusColorMap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -119,7 +120,9 @@ class BastController extends Controller
         // Allow IT staff or the recipient to view BAST
         if (auth()->user()->role === 'it' || auth()->id() === $bast->recipient_id) {
             $bast->load(['assetCodeRequest', 'recipient', 'issuedBy', 'asset']);
-            return view('bast.show', compact('bast'));
+            $badgeColorMap = StatusColorMap::get();
+            
+            return view('bast.show', compact('bast', 'badgeColorMap'));
         }
 
         abort(403, 'Anda tidak memiliki akses untuk melihat BAST ini');

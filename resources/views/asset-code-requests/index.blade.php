@@ -64,7 +64,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-{{ $request->statusBadgeColor() }}-100 text-{{ $request->statusBadgeColor() }}-800">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full" style="background-color: {{ $statusColorMap[$request->statusBadgeColor()]['bg'] }}; color: {{ $statusColorMap[$request->statusBadgeColor()]['text'] }};">
                                         {{ $request->statusLabel() }}
                                     </span>
                                 </td>

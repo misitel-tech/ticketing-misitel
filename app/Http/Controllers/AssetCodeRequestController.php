@@ -6,6 +6,7 @@ use App\Http\Requests\StoreAssetCodeRequestRequest;
 use App\Models\AssetCodeRequest;
 use App\Models\User;
 use App\Services\AssetCodeGenerator;
+use App\Helpers\StatusColorMap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -26,8 +27,9 @@ class AssetCodeRequestController extends Controller
         }
 
         $requests = $query->latest()->paginate(15);
+        $statusColorMap = StatusColorMap::get();
 
-        return view('asset-code-requests.index', compact('requests'));
+        return view('asset-code-requests.index', compact('requests', 'statusColorMap'));
     }
 
     /**
@@ -85,8 +87,9 @@ class AssetCodeRequestController extends Controller
         $this->authorize('view', $codeRequest);
 
         $codeRequest->load(['recipient', 'requestedBy', 'approvedBy', 'bast']);
+        $badgeColorMap = StatusColorMap::get();
 
-        return view('asset-code-requests.show', compact('codeRequest'));
+        return view('asset-code-requests.show', compact('codeRequest', 'badgeColorMap'));
     }
 
     /**

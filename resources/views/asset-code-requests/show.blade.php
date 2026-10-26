@@ -4,7 +4,7 @@
             <h2 class="text-2xl font-bold text-slate-900">Detail Permintaan Code Asset</h2>
             <p class="text-slate-600 text-sm mt-1">Request #{{ $codeRequest->id }}</p>
         </div>
-        <span class="px-3 py-1 bg-{{ $codeRequest->statusBadgeColor() }}-100 text-{{ $codeRequest->statusBadgeColor() }}-800 rounded-full text-sm font-semibold">
+        <span class="px-3 py-1 rounded-full text-sm font-semibold" style="background-color: {{ $badgeColorMap[$codeRequest->statusBadgeColor()]['bg'] }}; color: {{ $badgeColorMap[$codeRequest->statusBadgeColor()]['text'] }};">
             {{ $codeRequest->statusLabel() }}
         </span>
     </div>

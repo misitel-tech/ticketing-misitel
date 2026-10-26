@@ -4,7 +4,7 @@
             <h2 class="text-2xl font-bold text-slate-900">Berita Acara Serah Terima</h2>
             <p class="text-slate-600 text-sm mt-1">No. Dokumen: <span class="font-mono font-bold">{{ $bast->document_number ?? $bast->code_ga }}</span></p>
         </div>
-        <span class="px-4 py-2 bg-{{ $bast->statusBadgeColor() }}-100 text-{{ $bast->statusBadgeColor() }}-800 rounded-full text-sm font-semibold">
+        <span class="px-4 py-2 rounded-full text-sm font-semibold" style="background-color: {{ $badgeColorMap[$bast->statusBadgeColor()]['bg'] }}; color: {{ $badgeColorMap[$bast->statusBadgeColor()]['text'] }};">
             {{ $bast->statusLabel() }}
         </span>
     </div>
