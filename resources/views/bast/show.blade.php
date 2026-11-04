@@ -49,47 +49,47 @@
 
                     {{-- Asset Details --}}
                     <div class="space-y-2 pl-4">
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Nama perangkat</span>
                             <span class="font-mono">: {{ $bast->assetCodeRequest->asset_name }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Merk</span>
                             <span class="font-mono">: {{ $bast->asset_merk ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Type</span>
                             <span class="font-mono">: {{ $bast->asset_type ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Nomor Seri</span>
                             <span class="font-mono">: {{ $bast->assetCodeRequest->serial_number ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">RAM</span>
                             <span class="font-mono">: {{ $bast->asset_ram ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Storage</span>
                             <span class="font-mono">: {{ $bast->asset_storage ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Warna</span>
                             <span class="font-mono">: {{ $bast->asset_color ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">Peruntukan</span>
                             <span class="font-mono">: {{ $bast->asset_purpose ?? '-' }}</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2 items-start">
+                        <div class="grid gap-0 items-start" style="grid-template-columns: 0.5rem 8rem 1fr">
                             <span class="font-bold">-</span>
                             <span class="font-medium">No.Coding</span>
                             <span class="font-mono font-bold">: {{ $bast->asset_coding ?? $bast->code_ga }}</span>
