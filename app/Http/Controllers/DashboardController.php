@@ -17,6 +17,7 @@ class DashboardController extends Controller
             $user->isIt() => redirect()->route('dashboard.it'),
             $user->isProcurement() => redirect()->route('dashboard.procurement'),
             $user->isGa() => redirect()->route('dashboard.ga'),
+            $user->isAccounting() => redirect()->route('accounting.asset-requests.index'),
             $user->isHr() => redirect()->route('dashboard.user'), // HR uses user dashboard for now
             default => redirect()->route('dashboard.user'),
         };

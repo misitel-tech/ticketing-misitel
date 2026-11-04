@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\Asset;
+use App\Models\AssetDataRequest;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Models\User;
+use App\Mail\AssetDataRequestMail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class TicketService
 {
@@ -192,5 +195,61 @@ class TicketService
             'closed' => 'Ticket closed by user',
             default => "Status changed from {$old} to {$new}",
         };
+    }
+
+    /**
+     * Check if asset has required data for diagnosis (purchase_date, warranty_date)
+     * If missing, create an AssetDataRequest and send email to Accounting
+     */
+    public function checkAssetDataCompleteness(Ticket $ticket, User $actor): bool
+    {
+        if (!$ticket->asset) {
+            return true; // No asset, no check needed
+        }
+
+        $asset = $ticket->asset;
+        $missingData = [];
+
+        if (!$asset->purchase_date) {
+            $missingData[] = 'purchase_date';
+        }
+
+        if (!$asset->warranty_end_date) {
+            $missingData[] = 'warranty_date';
+        }
+
+        // If data is complete, return true
+        if (empty($missingData)) {
+            return true;
+        }
+
+        // Check if request already exists and is pending
+        $existingRequest = AssetDataRequest::where('ticket_id', $ticket->id)
+            ->where('status', 'pending')
+            ->first();
+
+        if ($existingRequest) {
+            return false; // Request already exists
+        }
+
+        // Create new AssetDataRequest
+        $request = AssetDataRequest::create([
+            'ticket_id' => $ticket->id,
+            'asset_id' => $asset->id,
+            'requested_by_id' => $actor->id,
+            'status' => 'pending',
+            'notes' => 'Missing data: ' . implode(', ', $missingData),
+        ]);
+
+        // Send email to all accounting staff
+        $accountingStaff = User::where('role', 'accounting')
+            ->where('status_active', true)
+            ->get();
+
+        foreach ($accountingStaff as $accountant) {
+            Mail::to($accountant->email)->send(new AssetDataRequestMail($request));
+        }
+
+        return false; // Data is incomplete
     }
 }

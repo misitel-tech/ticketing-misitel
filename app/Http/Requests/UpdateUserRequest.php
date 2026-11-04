@@ -22,7 +22,7 @@ class UpdateUserRequest extends FormRequest
             'department' => ['nullable', 'string', 'max:255'],
             'division' => ['nullable', 'string', 'max:255'],
             'branch_id' => ['nullable', 'string', 'max:100'],
-            'role' => ['required', 'in:user,it,procurement,ga,hr'],
+            'role' => ['required', 'in:user,it,procurement,ga,hr,accounting'],
             'status_active' => ['required', 'boolean'],
         ];
     }

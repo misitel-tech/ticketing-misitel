@@ -31,9 +31,10 @@
         {{-- Main Content - BAST Form Display --}}
         <div class="lg:col-span-2">
             <x-card class="bg-white border-2 border-slate-300">
-                {{-- Header --}}
+                {{-- Header dengan Logo --}}
                 <div class="text-center border-b-2 border-slate-300 pb-4 mb-6">
-                    <div class="text-3xl font-bold text-blue-600 mb-2">⬢ MISITEL</div>
+                    <img src="{{ asset('images/logo_misitel.png') }}" alt="MISITEL" class="w-16 h-16 mx-auto mb-2">
+                    <div class="text-2xl font-bold text-blue-600 mb-2">MISITEL</div>
                     <h1 class="text-xl font-bold text-slate-900">BERITA ACARA SERAH TERIMA</h1>
                     <p class="text-sm text-slate-600 mt-1">No. {{ $bast->document_number ?? $bast->code_ga }}</p>
                 </div>
@@ -48,68 +49,50 @@
 
                     {{-- Asset Details --}}
                     <div class="space-y-2 pl-4">
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Nama perangkat</span>
-                                <span class="ml-4">: {{ $bast->assetCodeRequest->asset_name }}</span>
-                            </div>
+                            <span class="font-medium">Nama perangkat</span>
+                            <span class="font-mono">: {{ $bast->assetCodeRequest->asset_name }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Merk</span>
-                                <span class="ml-4">: {{ $bast->asset_merk ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">Merk</span>
+                            <span class="font-mono">: {{ $bast->asset_merk ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Type</span>
-                                <span class="ml-4">: {{ $bast->asset_type ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">Type</span>
+                            <span class="font-mono">: {{ $bast->asset_type ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Nomor Seri</span>
-                                <span class="ml-4">: {{ $bast->assetCodeRequest->serial_number ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">Nomor Seri</span>
+                            <span class="font-mono">: {{ $bast->assetCodeRequest->serial_number ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">RAM</span>
-                                <span class="ml-4">: {{ $bast->asset_ram ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">RAM</span>
+                            <span class="font-mono">: {{ $bast->asset_ram ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Storage</span>
-                                <span class="ml-4">: {{ $bast->asset_storage ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">Storage</span>
+                            <span class="font-mono">: {{ $bast->asset_storage ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Warna</span>
-                                <span class="ml-4">: {{ $bast->asset_color ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">Warna</span>
+                            <span class="font-mono">: {{ $bast->asset_color ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">Peruntukan</span>
-                                <span class="ml-4">: {{ $bast->asset_purpose ?? '-' }}</span>
-                            </div>
+                            <span class="font-medium">Peruntukan</span>
+                            <span class="font-mono">: {{ $bast->asset_purpose ?? '-' }}</span>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="grid grid-cols-3 gap-2 items-start">
                             <span class="font-bold">-</span>
-                            <div class="flex-1">
-                                <span class="font-medium">No.Coding</span>
-                                <span class="ml-4 font-mono font-bold">: {{ $bast->asset_coding ?? $bast->code_ga }}</span>
-                            </div>
+                            <span class="font-medium">No.Coding</span>
+                            <span class="font-mono font-bold">: {{ $bast->asset_coding ?? $bast->code_ga }}</span>
                         </div>
                     </div>
 

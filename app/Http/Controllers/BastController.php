@@ -9,6 +9,7 @@ use App\Models\AssetCodeRequest;
 use App\Events\AssetBastCompleted;
 use App\Mail\BastReadyForSigningMail;
 use App\Helpers\StatusColorMap;
+use App\Helpers\RomanNumeral;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -68,18 +69,18 @@ class BastController extends Controller
         try {
             DB::beginTransaction();
 
-            // Generate document number: XX/BAST/IT/MM/YYYY
+            // Generate document number: XX/BAST/IT/IX/YYYY (with Roman numeral month)
             $now = now();
             $lastBast = AssetBast::whereYear('created_at', $now->year)
                 ->whereMonth('created_at', $now->month)
                 ->count();
             
-            // Convert month number to Roman numeral or use abbreviated month name
-            $monthAbbrev = $now->format('M'); // JAN, FEB, MAR, etc.
+            // Convert month number to Roman numeral
+            $monthRoman = RomanNumeral::fromMonth($now->month);
             $docNumber = sprintf(
                 '%02d/BAST/IT/%s/%d',
                 $lastBast + 1,
-                strtoupper($monthAbbrev),
+                $monthRoman,
                 $now->year
             );
 

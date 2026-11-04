@@ -110,6 +110,27 @@ class TicketController extends Controller
         abort_unless(auth()->user()->isIt() || auth()->user()->isProcurement(), 403);
 
         $data = $request->validated();
+        $newStatus = $data['status'];
+
+        // Check if IT is manually requesting Accounting to fill data
+        if ($request->input('send_to_accounting')) {
+            $this->ticketService->checkAssetDataCompleteness($ticket, auth()->user());
+            
+            return redirect()
+                ->route('tickets.show', $ticket)
+                ->with('success', 'Request sent to Accounting. They will fill in the asset data and email you when ready.');
+        }
+
+        // If transitioning to diagnosis (in_progress), check if asset data is complete
+        if ($newStatus === 'in_progress' && auth()->user()->isIt()) {
+            $isDataComplete = $this->ticketService->checkAssetDataCompleteness($ticket, auth()->user());
+            
+            if (!$isDataComplete) {
+                return redirect()
+                    ->route('tickets.show', $ticket)
+                    ->with('warning', 'Data aset belum lengkap. Request telah dikirim ke Tim Accounting untuk melengkapi informasi pembelian dan garansi aset. Silakan coba lagi setelah data tersedia.');
+            }
+        }
 
         $extra = array_filter([
             'is_warranty' => $data['is_warranty'] ?? null,

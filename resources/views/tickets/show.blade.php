@@ -64,46 +64,55 @@
 
             @if ($ticket->attachments->count())
                 <x-card title="Attachments">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        @foreach ($ticket->attachments as $attachment)
-                            <div class="group relative">
-                                @if ($attachment->isImage())
-                                    {{-- Image Preview --}}
-                                    <a href="{{ $attachment->url() }}" target="_blank" 
-                                       class="block rounded-lg overflow-hidden border border-slate-200 hover:border-primary-500 transition-colors">
+                    <x-lightbox :attachments="$ticket->attachments">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            @foreach ($ticket->attachments as $index => $attachment)
+                                <button type="button"
+                                        @click.prevent="open({{ $index }})"
+                                        class="group relative hover:scale-105 transition-transform duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg">
+                                    @if ($attachment->isImage())
+                                        {{-- Image Thumbnail --}}
                                         <img src="{{ $attachment->url() }}" 
                                              alt="{{ $attachment->file_name }}" 
-                                             class="w-full h-48 object-cover">
-                                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                                             class="w-full h-48 object-cover rounded-lg border border-slate-200 group-hover:border-primary-500 transition-colors">
+                                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2 rounded-b-lg">
                                             <p class="text-xs text-white truncate">{{ $attachment->file_name }}</p>
                                         </div>
-                                    </a>
-                                @elseif ($attachment->isVideo())
-                                    {{-- Video Preview --}}
-                                    <div class="rounded-lg overflow-hidden border border-slate-200">
-                                        <video controls preload="metadata" class="w-full h-48 bg-black">
-                                            <source src="{{ $attachment->url() }}" type="{{ $attachment->mimeType() }}">
-                                            Your browser does not support video playback.
-                                        </video>
-                                        <div class="bg-slate-50 px-3 py-2 border-t border-slate-200">
-                                            <p class="text-xs text-slate-600 truncate" title="{{ $attachment->file_name }}">
-                                                🎥 {{ $attachment->file_name }}
-                                            </p>
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                                            </svg>
                                         </div>
-                                    </div>
-                                @else
-                                    {{-- Unknown File Type --}}
-                                    <a href="{{ $attachment->url() }}" target="_blank"
-                                       class="block rounded-lg border border-slate-200 hover:border-primary-500 p-4 text-center transition-colors">
-                                        <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                        </svg>
-                                        <p class="text-xs text-slate-600 mt-2 truncate">{{ $attachment->file_name }}</p>
-                                    </a>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
+                                    @elseif ($attachment->isVideo())
+                                        {{-- Video Thumbnail --}}
+                                        <div class="w-full h-48 rounded-lg border border-slate-200 group-hover:border-primary-500 bg-slate-900 flex items-center justify-center transition-colors">
+                                            <svg class="w-12 h-12 text-slate-400 group-hover:text-primary-400 transition-colors" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
+                                            </svg>
+                                        </div>
+                                        <div class="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center">
+                                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                                            </svg>
+                                        </div>
+                                        <p class="absolute bottom-2 left-2 right-2 text-xs text-white truncate bg-black/60 px-2 py-1 rounded">
+                                            🎥 {{ $attachment->file_name }}
+                                        </p>
+                                    @else
+                                        {{-- Unknown File Type --}}
+                                        <div class="w-full h-48 rounded-lg border border-slate-200 group-hover:border-primary-500 bg-slate-50 flex items-center justify-center transition-colors">
+                                            <div class="text-center">
+                                                <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                                </svg>
+                                                <p class="text-xs text-slate-600 mt-2">File</p>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    </x-lightbox>
                 </x-card>
             @endif
 
@@ -239,6 +248,39 @@
                                     </div>
                                 @endif
 
+                                {{-- Check if asset data is incomplete --}}
+                                @php
+                                    $assetDataIncomplete = $ticket->asset && (is_null($ticket->asset->purchase_date) || is_null($ticket->asset->warranty_end_date) || is_null($ticket->asset->purchase_price));
+                                @endphp
+
+                                @if ($assetDataIncomplete)
+                                    <div class="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 mb-4">
+                                        <div class="flex items-start gap-3">
+                                            <div class="text-2xl">⚠️</div>
+                                            <div class="flex-1">
+                                                <h3 class="font-semibold text-orange-900">Asset Data Incomplete</h3>
+                                                <p class="text-sm text-orange-800 mt-1">
+                                                    This asset is missing purchase date, warranty date, or price. You can either:
+                                                </p>
+                                                <ul class="text-sm text-orange-800 list-disc list-inside mt-2 space-y-1">
+                                                    <li><strong>Continue with diagnosis</strong> — fill it below, then submit (system will check data again)</li>
+                                                    <li><strong>Request Accounting first</strong> — they'll fill in the data, then you can do diagnosis</li>
+                                                </ul>
+                                                
+                                                {{-- Request to Accounting Button --}}
+                                                <form method="POST" action="{{ route('tickets.status', $ticket) }}" class="mt-3 inline-block" onsubmit="return confirm('Send request to Accounting for asset data?');">
+                                                    @csrf @method('PATCH')
+                                                    <input type="hidden" name="status" value="open">
+                                                    <input type="hidden" name="send_to_accounting" value="true">
+                                                    <button type="submit" class="px-4 py-3 bg-green-600 text-black rounded-lg hover:bg-black-700 transition text-sm font-medium">
+                                                        📤 Request Accounting to Fill Data
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
                                 <div x-data="{ isWarranty: '{{ old('is_warranty', ! is_null($assetUnderWarranty) ? ($assetUnderWarranty ? '1' : '0') : '') }}', decision: '' }" class="space-y-4">
                                     <div>
                                         <label class="block text-sm font-medium text-slate-700 mb-1">Is it still under warranty? <span class="text-red-500">*</span></label>
@@ -250,7 +292,11 @@
                                         </select>
                                         @if ($ticket->asset && ! is_null($assetUnderWarranty))
                                             <p class="text-xs {{ $assetUnderWarranty ? 'text-emerald-600' : 'text-slate-400' }} mt-1">
-                                                Asset record: {{ $assetUnderWarranty ? '✓ still covered until' : 'expired' }} {{ $ticket->asset->warranty_end_date->format('d M Y') }}.
+                                                Asset record: {{ $assetUnderWarranty ? '✓ still covered until ' . $ticket->asset->warranty_end_date?->format('d M Y') : 'expired' }}.
+                                            </p>
+                                        @elseif ($ticket->asset && is_null($ticket->asset->warranty_end_date))
+                                            <p class="text-xs text-orange-600 mt-1">
+                                                ⚠️ Asset data incomplete — request sent to Accounting to fill in warranty date.
                                             </p>
                                         @endif
                                     </div>

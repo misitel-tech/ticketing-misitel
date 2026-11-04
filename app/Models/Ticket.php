@@ -86,6 +86,11 @@ class Ticket extends Model
         return $this->hasOne(ReplacementRequest::class);
     }
 
+    public function assetDataRequest(): HasOne
+    {
+        return $this->hasOne(AssetDataRequest::class);
+    }
+
     // Scopes
     public function scopeStatus($query, ?string $status)
     {

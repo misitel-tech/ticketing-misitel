@@ -117,7 +117,8 @@ class TestAssetWorkflow extends Command
 
             // STEP 4: IT creates BAST
             $this->info("\n✓ Step 4: IT Staff creates BAST document...");
-            $docNumber = sprintf('99/BAST/IT/%s/%d', now()->format('M'), now()->year);
+            $monthRoman = \App\Helpers\RomanNumeral::fromMonth(now()->month);
+            $docNumber = sprintf('99/BAST/IT/%s/%d', $monthRoman, now()->year);
             $bast = AssetBast::create([
                 'asset_code_request_id' => $codeRequest->id,
                 'code_ga' => $codeGa,

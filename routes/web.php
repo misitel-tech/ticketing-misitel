@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AssetAssignmentController;
 use App\Http\Controllers\AssetCodeRequestController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetDataRequestController;
 use App\Http\Controllers\AssetDisposalController;
 use App\Http\Controllers\AssetImportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -242,6 +243,14 @@ Route::middleware('auth')->group(function () {
         // Recipient: Sign BAST after IT signature
         Route::get('/{bast}/sign-recipient', [BastController::class, 'signRecipientForm'])->name('sign-recipient-form');
         Route::put('/{bast}/sign-recipient', [BastController::class, 'signRecipient'])->name('sign-recipient');
+    });
+
+    // Accounting - Asset Data Request workflow
+    Route::middleware('role:accounting')->prefix('accounting')->name('accounting.')->group(function () {
+        Route::get('/asset-requests', [\App\Http\Controllers\AssetDataRequestController::class, 'index'])->name('asset-requests.index');
+        Route::get('/asset-requests/{assetDataRequest}/edit', [\App\Http\Controllers\AssetDataRequestController::class, 'edit'])->name('asset-requests.edit');
+        Route::put('/asset-requests/{assetDataRequest}', [\App\Http\Controllers\AssetDataRequestController::class, 'update'])->name('asset-requests.update');
+        Route::get('/asset-requests/{assetDataRequest}/edit-again', [\App\Http\Controllers\AssetDataRequestController::class, 'editCompleted'])->name('asset-requests.edit-completed');
     });
 });
 

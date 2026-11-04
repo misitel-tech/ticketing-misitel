@@ -51,6 +51,7 @@
                     <option value="procurement" @selected(request('role')=='procurement')>Procurement</option>
                     <option value="ga" @selected(request('role')=='ga')>General Affair</option>
                     <option value="hr" @selected(request('role')=='hr')>Human Resource</option>
+                    <option value="accounting" @selected(request('role')=='accounting')>Accounting</option>
                 </select>
                 <x-button type="submit" variant="secondary">Filter</x-button>
             </form>

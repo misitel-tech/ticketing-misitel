@@ -72,7 +72,7 @@ class AssetCodeRequestWorkflowTest extends TestCase
             'asset_color' => 'Silver',
             'asset_purpose' => 'Development Work',
             'asset_coding' => 'LAP-DEV-001',
-            'document_number' => '01/BAST/IT/OCT/2026',
+            'document_number' => '01/BAST/IT/X/2026',
             'recipient_id' => $this->recipient->id,
             'issued_by_id' => $this->itStaff->id,
             'status' => 'draft',

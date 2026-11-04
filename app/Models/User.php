@@ -14,7 +14,7 @@ class User extends Authenticatable
     /**
      * Available user roles in the system
      */
-    public const ROLES = ['user', 'it', 'procurement', 'ga', 'hr'];
+    public const ROLES = ['user', 'it', 'procurement', 'ga', 'hr', 'accounting'];
 
     protected $fillable = [
         'nik',
@@ -109,6 +109,11 @@ class User extends Authenticatable
     public function isHr(): bool
     {
         return $this->role === 'hr';
+    }
+
+    public function isAccounting(): bool
+    {
+        return $this->role === 'accounting';
     }
 
     /**

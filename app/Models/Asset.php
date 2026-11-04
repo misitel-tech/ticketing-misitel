@@ -94,6 +94,11 @@ class Asset extends Model
         return $this->hasMany(AssetAssignment::class)->latest('assigned_at');
     }
 
+    public function assetDataRequests(): HasMany
+    {
+        return $this->hasMany(AssetDataRequest::class);
+    }
+
     /**
      * The single assignment record that hasn't been returned yet, if any.
      */

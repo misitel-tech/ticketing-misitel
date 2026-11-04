@@ -73,18 +73,24 @@
         
         .asset-details p {
             margin-bottom: 5px;
-            margin-left: 2cm;
-            text-indent: -1.5cm;
+            display: grid;
+            grid-template-columns: 0.5cm 4.5cm 1fr;
+            gap: 0.2cm;
+            align-items: start;
         }
         
         .asset-details-label {
-            display: inline-block;
-            width: 0.5cm;
+            text-align: left;
         }
         
         .asset-item-label {
             font-weight: normal;
-            display: inline;
+            text-align: left;
+        }
+        
+        .asset-item-value {
+            font-weight: normal;
+            text-align: left;
         }
         
         .note-text {
@@ -139,8 +145,9 @@
     <div class="page">
         {{-- Header --}}
         <div class="header">
-            <div class="logo">⬢ MISITEL</div>
-            <div class="company-name">MISITEL</div>
+            <img src="{{ asset('images/logo_misitel.png') }}" alt="MISITEL" style="width: 60px; height: 60px; margin: 0 auto 10px; display: block;">
+            <div class="logo">MISITEL</div>
+            <div class="company-name">PT Mitra Sinergi Telematika</div>
         </div>
 
         <div class="title">BERITA ACARA SERAH TERIMA</div>
@@ -154,16 +161,16 @@
 
         {{-- Asset Details --}}
         <div class="asset-details">
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Nama perangkat&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->assetCodeRequest->asset_name }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Merk&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_merk ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Type&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_type ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Nomor Seri&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->assetCodeRequest->serial_number ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">RAM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_ram ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Storage&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_storage ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Warna&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_color ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Jumlah&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: 1 Buah</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Peruntukan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_purpose ?? '-' }}</span></p>
-            <p><span class="asset-details-label">-</span> <span class="asset-item-label">No.Coding&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bast->asset_coding ?? $bast->code_ga }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Nama perangkat</span> <span class="asset-item-value">: {{ $bast->assetCodeRequest->asset_name }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Merk</span> <span class="asset-item-value">: {{ $bast->asset_merk ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Type</span> <span class="asset-item-value">: {{ $bast->asset_type ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Nomor Seri</span> <span class="asset-item-value">: {{ $bast->assetCodeRequest->serial_number ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">RAM</span> <span class="asset-item-value">: {{ $bast->asset_ram ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Storage</span> <span class="asset-item-value">: {{ $bast->asset_storage ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Warna</span> <span class="asset-item-value">: {{ $bast->asset_color ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Jumlah</span> <span class="asset-item-value">: 1 Buah</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">Peruntukan</span> <span class="asset-item-value">: {{ $bast->asset_purpose ?? '-' }}</span></p>
+            <p><span class="asset-details-label">-</span> <span class="asset-item-label">No.Coding</span> <span class="asset-item-value">: {{ $bast->asset_coding ?? $bast->code_ga }}</span></p>
         </div>
 
         {{-- Responsibility Note --}}

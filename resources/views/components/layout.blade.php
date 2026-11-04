@@ -117,6 +117,13 @@
                         </a>
                     @endif
 
+                    @if ($role === 'accounting')
+                        <a href="{{ route('accounting.asset-requests.index') }}" class="{{ request()->routeIs('accounting.*') ? $active : $inactive }}">
+                            <x-icon name="inbox" :class="request()->routeIs('accounting.*') ? $iconActive : $iconInactive" />
+                            Asset Data Requests
+                        </a>
+                    @endif
+
                     @if (in_array($role, ['it', 'procurement']))
                         <div class="pt-4 mt-4 border-t border-white/5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 px-3">Reports</div>
                         <a href="{{ route('export.tickets') }}" class="{{ $inactive }}">
@@ -202,6 +209,12 @@
                     <div class="flex items-start gap-2.5 bg-success-50 border border-success-100 text-success-700 text-sm px-4 py-3 rounded-xl">
                         <x-icon name="check-circle" class="w-5 h-5 text-success-500 shrink-0 mt-0.5" />
                         <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+                @if (session('warning'))
+                    <div class="flex items-start gap-2.5 bg-warning-50 border border-warning-100 text-warning-700 text-sm px-4 py-3 rounded-xl">
+                        <x-icon name="alert" class="w-5 h-5 text-warning-500 shrink-0 mt-0.5" />
+                        <span>{{ session('warning') }}</span>
                     </div>
                 @endif
                 @if (session('error'))
