@@ -138,58 +138,40 @@
                         @csrf
                         @method('PUT')
 
-                        <!-- Signature Method Selection -->
+                        <input type="hidden" name="signature_method" value="canvas">
+                        <input type="hidden" name="signature_canvas" id="signature-data">
+
+                        <!-- Signature Name -->
                         <div>
-                            <label class="text-sm font-semibold text-slate-900 mb-3 block">
-                                Pilih Metode Tanda Tangan
-                            </label>
-                            <div class="grid grid-cols-2 gap-4">
-                                <label class="relative flex items-center p-4 border-2 border-slate-200 rounded cursor-pointer hover:border-blue-300 transition-colors" 
-                                       onclick="document.getElementById('method-typed').checked = true; toggleMethod();">
-                                    <input type="radio" id="method-typed" name="signature_method" value="typed" checked class="mr-3">
-                                    <div>
-                                        <p class="font-medium text-slate-900">Ketik Nama</p>
-                                        <p class="text-xs text-slate-600">Input teks langsung</p>
-                                    </div>
-                                </label>
-
-                                <label class="relative flex items-center p-4 border-2 border-slate-200 rounded cursor-pointer hover:border-blue-300 transition-colors"
-                                       onclick="document.getElementById('method-canvas').checked = true; toggleMethod();">
-                                    <input type="radio" id="method-canvas" name="signature_method" value="canvas" class="mr-3">
-                                    <div>
-                                        <p class="font-medium text-slate-900">Tanda Tangan Digital</p>
-                                        <p class="text-xs text-slate-600">Gambar di kanvas</p>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Signature Input (Typed) -->
-                        <div id="typed-input-section">
                             <label class="text-sm font-medium text-slate-900 mb-2 block">
-                                Nama Lengkap / Inisial
+                                Nama Lengkap Penerima
                             </label>
-                            <input type="text" name="signature_name" 
-                                   placeholder="Contoh: Achmad atau ACH"
+                            <input type="text" id="signature_name" name="signature_name" value="{{ $bast->recipient->name }}" required
+                                   placeholder="Masukkan nama lengkap Anda"
                                    class="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <p class="text-xs text-slate-500 mt-2">Masukkan nama lengkap atau inisial Anda</p>
                         </div>
 
-                        <!-- Canvas Section (Hidden by default) -->
-                        <div id="canvas-section" class="hidden">
-                            <p class="text-sm font-medium text-slate-900 mb-3">Gambar Tanda Tangan Anda</p>
-                            <div class="border-2 border-dashed border-slate-300 rounded-lg overflow-hidden bg-slate-50">
-                                <canvas id="signature-canvas" 
-                                        width="600" height="200" 
-                                        class="w-full cursor-crosshair bg-white" 
-                                        style="touch-action: none;"></canvas>
-                            </div>
-                            <input type="hidden" name="signature_canvas" id="signature-data">
-                            <div class="flex gap-2 mt-3">
-                                <button type="button" class="text-sm text-slate-600 hover:text-slate-900 underline"
-                                        onclick="clearSignatureCanvas()">
-                                    🗑️ Hapus Tanda Tangan
+                        <!-- QR Code Generator Button & Preview -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-900 mb-2">Pengesahan Tanda Tangan Digital (QR Code)</label>
+
+                            {{-- Kotak Awal Sebelum Diklik --}}
+                            <div id="qrPlaceholder" class="p-6 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-center">
+                                <p class="text-sm text-slate-700 font-medium mb-1">Konfirmasi Penerimaan Asset</p>
+                                <p class="text-xs text-slate-500 mb-4">Klik tombol di bawah untuk membubuhkan QR Code Tanda Tangan Anda sebagai bukti penerimaan asset</p>
+                                <button type="button" onclick="generateRecipientQr()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-semibold shadow-sm">
+                                    ✍️ Bubuhkan Tanda Tangan QR Digital Saya
                                 </button>
+                            </div>
+
+                            {{-- Kotak Hasil Setelah Diklik --}}
+                            <div id="qrPreviewContainer" class="hidden p-5 border-2 border-green-400 rounded-xl bg-green-50/70 text-center">
+                                <span class="inline-block px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full mb-3">
+                                    ✓ TANDA TANGAN PENERIMA TERVERIFIKASI
+                                </span>
+                                <canvas id="qrCanvas" class="mx-auto border-2 border-white shadow-md rounded-lg bg-white p-2"></canvas>
+                                <p class="text-sm font-bold text-slate-900 mt-3" id="qrSignerLabel">{{ $bast->recipient->name }}</p>
+                                <p class="text-xs text-slate-600">Penerima Asset • Silakan klik tombol "Tandatangani & Submit" di bawah</p>
                             </div>
                         </div>
 
@@ -261,92 +243,35 @@
     </div>
 </x-layout>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <script>
-    let isDrawing = false;
-    const canvas = document.getElementById('signature-canvas');
-    const ctx = canvas?.getContext('2d');
-    const dataInput = document.getElementById('signature-data');
-
-    function toggleMethod() {
-        const method = document.querySelector('input[name="signature_method"]:checked').value;
-        const typedSection = document.getElementById('typed-input-section');
-        const canvasSection = document.getElementById('canvas-section');
-        const nameInput = document.querySelector('input[name="signature_name"]');
-
-        if (method === 'typed') {
-            typedSection.classList.remove('hidden');
-            canvasSection.classList.add('hidden');
-            nameInput.required = true;
-        } else {
-            typedSection.classList.add('hidden');
-            canvasSection.classList.remove('hidden');
-            nameInput.required = false;
+    function generateRecipientQr() {
+        const name = document.getElementById('signature_name').value.trim();
+        if (!name) {
+            alert('Harap masukkan nama lengkap Anda terlebih dahulu.');
+            return;
         }
+
+        const qrText = `SAH - BAST: {{ $bast->document_number }} | Code GA: {{ $bast->code_ga }} | Diterima Oleh: ${name} | Waktu: ${new Date().toLocaleString('id-ID')}`;
+
+        const qr = new QRious({
+            element: document.getElementById('qrCanvas'),
+            value: qrText,
+            size: 160,
+            level: 'M'
+        });
+
+        document.getElementById('signature-data').value = qr.toDataURL('image/png');
+        document.getElementById('qrSignerLabel').textContent = name;
+        document.getElementById('qrPlaceholder').classList.add('hidden');
+        document.getElementById('qrPreviewContainer').classList.remove('hidden');
     }
 
-    if (canvas) {
-        canvas.addEventListener('pointerdown', (e) => {
-            isDrawing = true;
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            ctx.beginPath();
-            ctx.moveTo(
-                (e.clientX - rect.left) * scaleX,
-                (e.clientY - rect.top) * scaleY
-            );
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            if (!isDrawing) return;
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            ctx.lineTo(
-                (e.clientX - rect.left) * scaleX,
-                (e.clientY - rect.top) * scaleY
-            );
-            ctx.strokeStyle = '#000';
-            ctx.lineWidth = 2;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-        });
-
-        canvas.addEventListener('pointerup', () => {
-            isDrawing = false;
-            if (dataInput) {
-                dataInput.value = canvas.toDataURL('image/png');
-            }
-        });
-
-        canvas.addEventListener('pointerleave', () => {
-            isDrawing = false;
-        });
-    }
-
-    function clearSignatureCanvas() {
-        if (canvas && ctx) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (dataInput) {
-                dataInput.value = '';
-            }
-        }
-    }
-
-    // Form submission validation
     document.addEventListener('submit', function(e) {
-        const method = document.querySelector('input[name="signature_method"]:checked').value;
-        if (method === 'typed') {
-            const nameInput = document.querySelector('input[name="signature_name"]');
-            if (!nameInput.value.trim()) {
-                e.preventDefault();
-                alert('Harap masukkan nama Anda');
-            }
-        } else if (method === 'canvas') {
-            if (!dataInput.value) {
-                e.preventDefault();
-                alert('Harap gambar tanda tangan Anda terlebih dahulu');
-            }
+        const dataInput = document.getElementById('signature-data');
+        if (dataInput && !dataInput.value) {
+            e.preventDefault();
+            alert('Silakan klik tombol "Bubuhkan Tanda Tangan QR Digital Saya" terlebih dahulu sebelum submit!');
         }
     });
 </script>

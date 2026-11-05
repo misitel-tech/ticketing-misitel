@@ -123,10 +123,11 @@
         }
         
         .signature-image {
-            max-width: 100%;
-            height: 60px;
-            margin-bottom: 0.3cm;
-            border: 1px solid #ccc;
+            width: 85px;
+            height: 85px;
+            margin-bottom: 0.2cm;
+            padding: 3px;
+            border: 1px solid;
         }
         
         .signature-name {

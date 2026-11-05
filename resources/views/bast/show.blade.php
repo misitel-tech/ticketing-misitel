@@ -111,34 +111,40 @@
                         <p class="text-sm font-medium mb-8">Jakarta, {{ $bast->created_at->format('d F Y') }}</p>
 
                         <div class="grid grid-cols-2 gap-8">
-                            {{-- IT Signature --}}
+                                                        {{-- IT Signature --}}
                             <div class="text-center">
-                                <p class="text-sm font-medium mb-12">Diserahkan Oleh,</p>
+                                <p class="text-sm font-medium mb-4">Diserahkan Oleh,</p>
                                 @if ($bast->signed_by_it_at)
-                                    <p class="text-xs mb-1">✓ Ditandatangani</p>
+                                    @if ($bast->signed_by_it_signature && str_starts_with($bast->signed_by_it_signature, 'data:image'))
+                                        <img src="{{ $bast->signed_by_it_signature }}" alt="QR IT" class="w-24 h-24 mx-auto mb-2 border border-slate-200 rounded p-1 bg-white">
+                                    @endif
+                                    <p class="text-xs text-green-600 font-medium mb-1">✓ Ditandatangani</p>
                                     <p class="font-semibold">{{ $bast->signed_by_it_name }}</p>
                                     <p class="text-xs text-slate-600">{{ $bast->signed_by_it_at->format('d/m/Y H:i') }}</p>
                                 @else
-                                    <div style="height: 60px; border: 1px dashed #ccc; margin-bottom: 8px;"></div>
+                                    <div class="w-24 h-24 mx-auto border-2 border-dashed border-slate-300 rounded flex items-center justify-center text-xs text-slate-400 mb-2">Belum TTD</div>
                                 @endif
-                                <p class="text-xs text-slate-600 mt-3">IT Department</p>
+                                <p class="text-xs text-slate-600 mt-2">IT Department</p>
                             </div>
 
                             {{-- Recipient Signature --}}
                             <div class="text-center">
-                                <p class="text-sm font-medium mb-12">Diterima Oleh,</p>
+                                <p class="text-sm font-medium mb-4">Diterima Oleh,</p>
                                 @if ($bast->signed_by_recipient_at)
-                                    <p class="text-xs mb-1">✓ Ditandatangani</p>
+                                    @if ($bast->signed_by_recipient_signature && str_starts_with($bast->signed_by_recipient_signature, 'data:image'))
+                                        <img src="{{ $bast->signed_by_recipient_signature }}" alt="QR Penerima" class="w-24 h-24 mx-auto mb-2 border border-slate-200 rounded p-1 bg-white">
+                                    @endif
+                                    <p class="text-xs text-green-600 font-medium mb-1">✓ Ditandatangani</p>
                                     <p class="font-semibold">{{ $bast->signed_by_recipient_name }}</p>
                                     <p class="text-xs text-slate-600">{{ $bast->signed_by_recipient_at->format('d/m/Y H:i') }}</p>
                                 @else
-                                    <div style="height: 60px; border: 1px dashed #ccc; margin-bottom: 8px;"></div>
+                                    <div class="w-24 h-24 mx-auto border-2 border-dashed border-slate-300 rounded flex items-center justify-center text-xs text-slate-400 mb-2">Belum TTD</div>
                                 @endif
-                                <p class="text-xs text-slate-600 mt-3">Divisi Penerima</p>
+                                <p class="text-xs text-slate-600 mt-2">Divisi Penerima</p>
                             </div>
-                        </div>
                     </div>
                 </div>
+            </div>
             </x-card>
         </div>
 

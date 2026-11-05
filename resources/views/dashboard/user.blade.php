@@ -66,63 +66,17 @@
                                     </p>
                                 </div>
 
-                                <!-- Inline Sign Form -->
-                                <form method="POST" action="{{ route('bast.sign-recipient', $bast) }}" class="space-y-3">
-                                    @csrf
-                                    @method('PUT')
-                                    
-                                    <!-- Signature Method Selection -->
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-900 mb-2 block">
-                                            Choose Signature Method
-                                        </label>
-                                        <div class="flex gap-4">
-                                            <label class="flex items-center">
-                                                <input type="radio" name="signature_method" value="typed" checked class="mr-2">
-                                                <span class="text-sm">Typed Name</span>
-                                            </label>
-                                            <label class="flex items-center">
-                                                <input type="radio" name="signature_method" value="canvas" class="mr-2">
-                                                <span class="text-sm">Digital Signature</span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <!-- Signature Input -->
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-900 mb-1 block">
-                                            Your Name / Signature
-                                        </label>
-                                        <input type="text" name="signature_name" required 
-                                               placeholder="Enter your name"
-                                               class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div>
-
-                                    <!-- Canvas for Digital Signature -->
-                                    <div id="canvas-container-{{ $bast->id }}" class="hidden">
-                                        <p class="text-xs text-slate-600 mb-2">Draw your signature below:</p>
-                                        <canvas id="signature-canvas-{{ $bast->id }}" 
-                                                width="400" height="120" 
-                                                class="border border-slate-300 rounded bg-white w-full cursor-crosshair"></canvas>
-                                        <input type="hidden" name="signature_canvas" id="signature-data-{{ $bast->id }}">
-                                        <button type="button" class="text-xs text-slate-500 mt-1 hover:text-slate-700 underline"
-                                                onclick="clearCanvas('signature-canvas-{{ $bast->id }}')">
-                                            Clear Signature
-                                        </button>
-                                    </div>
-
-                                    <!-- Submit Button -->
-                                    <div class="flex gap-2 pt-2">
-                                        <button type="submit" 
-                                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                                            Sign & Submit
-                                        </button>
-                                        <a href="{{ route('bast.show', $bast) }}" 
-                                           class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm font-medium">
-                                            View Details
-                                        </a>
-                                    </div>
-                                </form>
+                                <!-- Generate QR Sign -->
+                                <div class="flex gap-2 pt-2">
+                                    <a href="{{ route('bast.user-show', $bast) }}"
+                                       class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+                                        ✍️ Buka & Tandatangani BAST (QR Digital)
+                                    </a>
+                                    <a href="{{ route('bast.show', $bast) }}" 
+                                       class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm font-medium">
+                                        Lihat Dokumen BAST
+                                    </a>
+                                </div>
                             </div>
                         @endforeach
                     </div>

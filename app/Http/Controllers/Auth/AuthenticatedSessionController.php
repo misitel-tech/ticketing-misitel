@@ -39,7 +39,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended($this->redirectPathFor($user));
+        // return redirect()->intended($this->redirectPathFor($user));
+        return redirect()->to($this->redirectPathFor($user));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -52,14 +53,15 @@ class AuthenticatedSessionController extends Controller
         return redirect('/login');
     }
 
-    protected function redirectPathFor(\App\Models\User $user): string
+    protected function redirectPathFor(\App\Models\User$user): string 
     {
-        return match (true) {
-            $user->isIt() => route('dashboard.it'),
-            $user->isProcurement() => route('dashboard.procurement'),
-            $user->isGa() => route('dashboard.ga'),
-            $user->isHr() => route('dashboard.user'),
-            default => route('dashboard.user'),
+        return match(true) {
+            $user->isIt()=>route('dashboard.it'),
+            $user->isProcurement()=>route('dashboard.procurement'),
+            $user->isGa()=>route('dashboard.ga'),
+            $user->isAccounting()=>route('accounting.asset-requests.index'),
+            $user->isHr()=>route('dashboard.user'),
+            default=>route('dashboard.user'),
         };
     }
 }
