@@ -12,19 +12,13 @@ class AssetCodeGenerator
      */
     public function generate(string $category): string
     {
-        $year = now()->format('Y');
-        $month = now()->format('m');
-        
-        // Normalize category (remove spaces, uppercase)
-        $categoryPrefix = strtoupper(str_replace(' ', '', substr($category, 0, 8)));
-        
-        // Get next sequence for this category-year-month
-        $sequence = AssetCodeRequest::where('code_ga', 'LIKE', "$categoryPrefix-$year-$month%")
-            ->count() + 1;
-        
-        $sequenceFormatted = str_pad($sequence, 4, '0', STR_PAD_LEFT);
-        
-        return "{$categoryPrefix}-{$year}-{$month}-{$sequenceFormatted}";
+       $year = now()->format('Y');
+       $prefix = "GA-NB-{$year}-";
+
+       $sequence = AssetCodeRequest::where('code_ga', 'LIKE', "{$prefix}%")
+       ->count() + 80;
+
+       return "{$prefix}{$sequence}";
     }
 
     /**
