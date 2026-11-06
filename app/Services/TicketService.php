@@ -242,12 +242,12 @@ class TicketService
         ]);
 
         // Send email to all accounting staff
-        $accountingStaff = User::where('role', 'accounting')
-            ->where('status_active', true)
-            ->get();
+        $accountingEmail = User::where('role', 'accounting')
+        ->where('status_active', true)->pluck('email');
 
-        foreach ($accountingStaff as $accountant) {
-            Mail::to($accountant->email)->send(new AssetDataRequestMail($request));
+        foreach ($accountingEmail as $email){
+            Mail::to($email)->queue(
+                new AssetDataRequestMail($request));
         }
 
         return false; // Data is incomplete

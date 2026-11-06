@@ -32,8 +32,13 @@ class AssetController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $disposedCount = Asset::where('status', 'retired')->count();
-        $pendingCount = Asset::where('status', 'pending_verification')->count();
+            $statusCounts = Asset::whereIn('status', ['retired', 'pending_verification'])
+            ->selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
+        $disposedCount = (int) ($statusCounts['retired'] ?? 0);
+        $pendingCount = (int) ($statusCounts['pending_verification'] ?? 0);
 
         return view('assets.index', compact('assets', 'disposedCount', 'pendingCount'));
     }

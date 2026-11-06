@@ -267,9 +267,7 @@ class BastController extends Controller
             DB::commit();
 
             // Send email to recipient to sign BAST
-            Mail::to($bast->recipient->email)->send(
-                new BastReadyForSigningMail($bast)
-            );
+            mail::to($bast->recipient->email)->queue(new BastReadyForSigningMail($bast));
 
             \Log::info('BAST ready for recipient signature', [
                 'bast_id' => $bast->id,
@@ -416,14 +414,15 @@ class BastController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $statusCounts = AssetBast::where('recipient_id', $userId)
+         ->selectRaw('status, count(*) as count')
+         ->groupBy('status')
+         ->pluck('count', 'status');
+
         $stats = [
-            'total' => AssetBast::where('recipient_id', $userId)->count(),
-            'pending' => AssetBast::where('recipient_id', $userId)
-                ->where('status', 'pending_recipient_sign')
-                ->count(),
-            'completed' => AssetBast::where('recipient_id', $userId)
-                ->where('status', 'completed')
-                ->count(),
+            'total' => (int) $statusCounts->sum(),
+            'pending' => (int) ($statusCounts['pending_recipient_sign'] ?? 0),
+            'completed' => (int) ($statusCounts['completed'] ?? 0),
         ];
 
         return view('bast.user-history', compact('basts', 'stats'));
@@ -455,11 +454,15 @@ class BastController extends Controller
         $basts = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
         // Stats
+        $statusCounts = AssetBast::selectRaw('status, count(*) as count')
+        ->groupBy('status')
+        ->pluck('count', 'status');
+
         $stats = [
-            'total' => AssetBast::count(),
-            'pending_it_sign' => AssetBast::where('status', 'pending_it_sign')->count(),
-            'pending_recipient_sign' => AssetBast::where('status', 'pending_recipient_sign')->count(),
-            'completed' => AssetBast::where('status', 'completed')->count(),
+            'total' => (int) $statusCounts->sum(),
+            'pending_it_sign' => (int) ($statusCounts ['pending_it_sign'] ?? 0),
+            'pending_recipient_sign' => (int) ($statusCounts ['pending_recipient_sign'] ?? 0),
+            'completed' => (int) ($statusCounts ['completed'] ?? 0),
         ];
 
         // Status options for filter

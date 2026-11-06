@@ -25,12 +25,16 @@ class AssetDataRequestController extends Controller
             ->latest()
             ->paginate(15);
 
+        $statusCounts = AssetDataRequest::selectRaw('status, count(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status');
+
         return view('accounting.asset-data-requests.index', [
             'requests' => $requests,
             'status' => $status,
             'stats' => [
-                'pending' => AssetDataRequest::pending()->count(),
-                'completed' => AssetDataRequest::completed()->count(),
+                'pending' => (int) ($statusCounts['pending'] ?? 0),
+                'completed' => (int) ($statusCounts['completed'] ?? 0),
             ],
         ]);
     }
@@ -106,7 +110,7 @@ class AssetDataRequestController extends Controller
                 $assetDataRequest->update(['accounting_id' => auth()->id()]);
                 
                 // Send email to IT staff only on first completion
-                Mail::to($assetDataRequest->requestedBy->email)->send(
+                mail::to($assetDataRequest->requestedBy->email)->queue(
                     new AssetDataCompletedMail($assetDataRequest)
                 );
                 

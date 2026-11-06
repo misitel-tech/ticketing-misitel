@@ -16,12 +16,16 @@ class GaDashboardController extends Controller
     public function index()
     {
         // Statistics
+        $assetCounts = Asset::selectRaw("COUNT(*) as total_assets, SUM(CASE WHEN disposal_status = 'pending' THEN 1 ELSE 0 END)
+        as pending_disposal, SUM(CASE WHEN status = 'active' AND disposal_status IS NULL THEN 1 ELSE 0 END) as active_assets,
+        SUM(CASE WHEN status = 'retired' AND disposal_status = 'approved' THEN 1 ELSE 0 END) as retired_assets")->first();
+
         $stats = [
-            'total_assets' => Asset::count(),
-            'pending_disposal' => Asset::where('disposal_status', 'pending')->count(),
+            'total_assets' => (int) ($assetCounts->total_assets ?? 0),
+            'pending_disposal' => (int) ($assetCounts->pending_disposal ?? 0),
             'pending_code_requests' => AssetCodeRequest::where('status', 'pending')->count(),
-            'active_assets' => Asset::where('status', 'active')->count(),
-            'retired_assets' => Asset::where('status', 'retired')->count(),
+            'active_assets' => (int) ($assetCounts->active_assets ?? 0),
+            'retired_assets' => (int) ($assetCounts->retired_assets ?? 0),
         ];
 
         // Pending disposal requests
