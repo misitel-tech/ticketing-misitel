@@ -60,7 +60,7 @@ class AuthenticatedSessionController extends Controller
             $user->isProcurement()=>route('dashboard.procurement'),
             $user->isGa()=>route('dashboard.ga'),
             $user->isAccounting()=>route('accounting.asset-requests.index'),
-            $user->isHr()=>route('dashboard.user'),
+            $user->isHr()=>route('replacement-requests.index'),
             default=>route('dashboard.user'),
         };
     }

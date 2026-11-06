@@ -159,7 +159,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/replacement-requests/{replacementRequest}/ba-kerusakan/preview', [ReplacementRequestController::class, 'previewBaKerusakanPdf'])->name('replacement-requests.ba-kerusakan.preview');
     Route::get('/replacement-requests/{replacementRequest}/ba-kerusakan/download', [ReplacementRequestController::class, 'downloadBaKerusakanPdf'])->name('replacement-requests.ba-kerusakan.download');
 
-    Route::middleware('role:it,procurement')->prefix('replacement-requests')->name('replacement-requests.')->group(function () {
+    Route::middleware('role:it,procurement,ga,hr')->prefix('replacement-requests')->name('replacement-requests.')->group(function () {
         Route::get('/', [ReplacementRequestController::class, 'index'])->name('index');
         Route::get('/{replacementRequest}', [ReplacementRequestController::class, 'show'])->name('show');
         Route::patch('/{replacementRequest}/approve', [ReplacementRequestController::class, 'approve'])->name('approve');
@@ -167,6 +167,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{replacementRequest}/detail', [ReplacementRequestController::class, 'updateDetail'])->name('update-detail');
         Route::patch('/{replacementRequest}/it-signer', [ReplacementRequestController::class, 'updateItSigner'])->name('update-it-signer');
         Route::patch('/{replacementRequest}/confirm-received', [ReplacementRequestController::class, 'confirmReceived'])->name('confirm-received');
+        Route::patch('/{replacementRequest}/ga-decision', [ReplacementRequestController::class, 'gaDecision'])->name('ga-decision');
+        Route::patch('/{replacementRequest}/hr-approve', [ReplacementRequestController::class, 'hrApprove'])->name('hr-approve');
     });
 
     // User management - IT only (Opsi 1 + Opsi 2: bulk import & manual CRUD)

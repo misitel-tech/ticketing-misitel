@@ -88,7 +88,7 @@
                         </a>
                     @endif
 
-                    @if (in_array($role, ['it', 'procurement']))
+                    @if (in_array($role, ['it', 'procurement', 'ga', 'hr']))
                         <a href="{{ route('replacement-requests.index') }}" class="{{ request()->routeIs('replacement-requests.*') ? $active : $inactive }}">
                             <x-icon name="repeat" :class="request()->routeIs('replacement-requests.*') ? $iconActive : $iconInactive" />
                             Replacement Requests

@@ -48,6 +48,9 @@ class ReplacementRequest extends Model
         'ba_kerusakan_document_number',
         'damage_chronology',
         'has_multiple_items', // New field to indicate if this request uses items table
+        'deduction_status',
+        'ga_by',
+        'hr_by',
     ];
 
     protected function casts(): array
@@ -116,6 +119,21 @@ class ReplacementRequest extends Model
     public function confirmedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+        public function gaBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'ga_by');
+    }
+
+    public function hrBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hr_by');
+    }
+
+    public function isWaitingGaOrHr(): bool
+    {
+        return in_array($this->deduction_status, ['pending_ga', 'pending_hr']);
     }
 
     public function referenceImageUrl(): ?string

@@ -238,8 +238,49 @@
                     <p class="text-sm text-slate-400 mt-4">Waiting for the requester to resubmit a revised request.</p>
                 @endif
 
+                                {{-- Alur GA (Pemotongan Gaji) & HR (Approval IM) khusus NBV > 0 --}}
+                @if ($replacementRequest->deduction_status === 'pending_ga')
+                    <div class="mt-4 p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-800 space-y-2">
+                        <p class="font-semibold">⏳ Menunggu Keputusan GA (Pemotongan Gaji)</p>
+                        <p>Aset masih memiliki Nilai Buku (NBV): <strong>Rp {{ number_format($replacementRequest->book_value_at_request, 0, ',', '.') }}</strong></p>
+                        @if (auth()->user()->isGa())
+                            <div class="grid grid-cols-2 gap-2 pt-2">
+                                <form method="POST" action="{{ route('replacement-requests.ga-decision', $replacementRequest) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="decision" value="no">
+                                    <x-button type="submit" variant="secondary" class="w-full text-xs">Tidak Potong Gaji</x-button>
+                                </form>
+                                <form method="POST" action="{{ route('replacement-requests.ga-decision', $replacementRequest) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="decision" value="yes">
+                                    <x-button type="submit" class="w-full text-xs">Ya, Potong Gaji</x-button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @elseif ($replacementRequest->deduction_status === 'pending_hr')
+                    <div class="mt-4 p-3 rounded-lg border border-orange-200 bg-orange-50 text-xs text-orange-800 space-y-2">
+                        <p class="font-semibold">⏳ Menunggu Approval IM Pemotongan Gaji (HR)</p>
+                        <p>Diputuskan Potong Gaji oleh GA ({{ $replacementRequest->gaBy->name ?? '-' }}).</p>
+                        @if (auth()->user()->isHr())
+                            <form method="POST" action="{{ route('replacement-requests.hr-approve', $replacementRequest) }}" class="pt-2">
+                                @csrf @method('PATCH')
+                                <x-button type="submit" class="w-full text-xs">✅ Approve IM Pemotongan Gaji</x-button>
+                            </form>
+                        @endif
+                    </div>
+                @elseif ($replacementRequest->deduction_status === 'no_deduction')
+                    <div class="mt-3 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-800">
+                        ✓ <strong>GA: Tidak Potong Gaji</strong> ({{ $replacementRequest->gaBy->name ?? '-' }})
+                    </div>
+                @elseif ($replacementRequest->deduction_status === 'hr_approved')
+                    <div class="mt-3 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-800">
+                        ✓ <strong>HR Approved IM Pemotongan Gaji</strong> ({{ $replacementRequest->hrBy->name ?? '-' }})
+                    </div>
+                @endif
+
                 {{-- Once approved: formal document + wait for physical purchase --}}
-                @if ($replacementRequest->status === 'approved')
+                @if ($replacementRequest->status === 'approved' && !$replacementRequest->isWaitingGaOrHr())
                     <div class="mt-4 space-y-2">
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Dokumen Form Request</p>
                         <div class="grid grid-cols-2 gap-2">

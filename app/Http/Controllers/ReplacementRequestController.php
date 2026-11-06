@@ -57,20 +57,21 @@ class ReplacementRequestController extends Controller
         if ($request->hasFile('reference_image')) {
             $data['reference_image'] = $request->file('reference_image')->store('replacement-requests', 'public');
         }
-
-        DB::transaction(function () use ($data, $request, $ticket) {
-            // Create the main replacement request
-            $replacementRequest = ReplacementRequest::create(array_merge($data, [
-                'ticket_id' => $ticket->id,
-                'asset_id' => $ticket->asset_id,
-                'requested_by' => $ticket->user_id,
-                'book_value_at_request' => $ticket->asset?->bookValue(),
-                'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
-                'status' => 'approved',
-                'it_reviewed_by' => auth()->id(),
-                'it_reviewed_at' => now(),
-                'it_signer_name' => auth()->user()->name,
-            ]));
+     DB::transaction(function () use ($data, $request, $ticket) {
+         $bookValue = $ticket->asset?->bookValue();
+         // Create the main replacement request
+         $replacementRequest = ReplacementRequest::create(array_merge($data, [
+             'ticket_id' => $ticket->id,
+             'asset_id' => $ticket->asset_id,
+             'requested_by' => $ticket->user_id,
+             'book_value_at_request' => $bookValue,
+             'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
+             'status' => 'approved',
+             'deduction_status' => ($bookValue && $bookValue > 0) ? 'pending_ga' : null,
+             'it_reviewed_by' => auth()->id(),
+             'it_reviewed_at' => now(),
+             'it_signer_name' => auth()->user()->name,
+         ]));
 
             // Handle multiple items for barang type
             if ($data['request_type'] === 'barang' && !empty($data['items'])) {
@@ -140,7 +141,7 @@ class ReplacementRequestController extends Controller
 
     public function show(ReplacementRequest $replacementRequest)
     {
-        $replacementRequest->load(['ticket.asset', 'asset', 'newAsset', 'requestedBy', 'itReviewedBy', 'confirmedBy']);
+        $replacementRequest->load(['ticket.asset', 'asset', 'newAsset', 'requestedBy', 'itReviewedBy', 'confirmedBy', 'gaBy', 'hrBy']);
 
         return view('replacement-requests.show', compact('replacementRequest'));
     }
@@ -344,5 +345,35 @@ class ReplacementRequestController extends Controller
         $item->update($validated);
         
         return back()->with('success', 'Item harga berhasil diupdate.');
+    }
+
+    public function gaDecision(Request $request, ReplacementRequest $replacementRequest)
+    {
+        abort_unless(auth()->user()->isGa(), 403);
+        abort_unless($replacementRequest->deduction_status === 'pending_ga', 400);
+
+        $isDeduction = $request->input('decision') === 'yes';
+
+        $replacementRequest->update([
+            'deduction_status' => $isDeduction ? 'pending_hr' : 'no_deduction',
+            'ga_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', $isDeduction
+            ? 'Dipilih Pemotongan Gaji — diteruskan ke HR untuk Approval IM.'
+            : 'Dipilih Tidak Potong Gaji — proses Replace dapat dilanjutkan.');
+    }
+
+    public function hrApprove(ReplacementRequest $replacementRequest)
+    {
+        abort_unless(auth()->user()->isHr(), 403);
+        abort_unless($replacementRequest->deduction_status === 'pending_hr', 400);
+
+        $replacementRequest->update([
+            'deduction_status' => 'hr_approved',
+            'hr_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', 'Approval IM Pemotongan Gaji berhasil disetujui oleh HR.');
     }
 }
