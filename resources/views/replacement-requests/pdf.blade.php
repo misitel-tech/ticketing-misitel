@@ -46,10 +46,12 @@
             padding: 0.25rem 0.5rem; margin-top: 0.875rem;
         }
 
-        .detail-table { border: 1px solid var(--text-dark); margin-top: 0; }
-        .detail-table th, .detail-table td {
-            border: 1px solid var(--border-color); padding: 0.3125rem 0.375rem; font-size: 0.625rem; text-align: left;
+        .detail-table { border:1px solid var(--text-dark); margin-top:0; table-layout: fixed; width: 100%}
+        .detail-table th, .detail-table td{
+            border:1px solid var(--border-color); padding: 0.3125rem 0.375rem; font-size: 0.625rem;
+            text-align:left; word-wrap: break-word; overflow-wrap: break-word;
         }
+
         .detail-table th { background: var(--table-header-bg); text-align: center; font-size: 0.625rem; }
         .detail-table td.center { text-align: center; }
         .detail-table td.right { text-align: right; }
@@ -121,14 +123,14 @@
     <table class="detail-table">
         <thead>
             <tr>
-                <th style="width: 5%;">No</th>
+                <th style="width: 4%;">No</th>
                 <th style="width: 12%;">Nama</th>
-                <th style="width: 30%">Kebutuhan Alat IT</th>
-                <th style="width: 12%;">Foto</th>
-                <th style="width: 13%;">Link</th>
-                <th style="width: 8%;">Qty</th>
-                <th style="width: 10%;">Harga Satuan</th>
-                <th style="width: 10%;">Total Harga</th>
+                <th style="width: 15%">Kebutuhan Alat IT</th>
+                <th style="width: 25%;">Foto</th>
+                <th style="width: 15%;">Link</th>
+                <th style="width: 5%;">Qty</th>
+                <th style="width: 12%;">Harga Satuan</th>
+                <th style="width: 12%;">Total Harga</th>
             </tr>
         </thead>
         <tbody>
@@ -141,17 +143,19 @@
                         @endif
                         <td>{{ $item->item_name }}</td>
                         <td class="center">
-                            @if ($item->reference_image)
+                        @if ($item->reference_image)
                                 <img src="{{ public_path('storage/' . $item->reference_image) }}" 
-                                     style="width: 60px; height: 60px; object-fit: cover; border: 1px solid var(--border-color);"
+                                     style="width: 100%; height: auto; object-fit: cover; border: 1px solid var(--border-color);"
                                      alt="Ref {{ $item->item_name }}">
                             @else
                                 -
                             @endif
                         </td>
-                        <td style="font-size: 0.5rem; word-break: break-all;">
+                        <td style="font-size: 0.5rem; word-wrap: break-word;">
                             @if ($item->reference_link)
-                                {{ $item->reference_link }}
+                                <a href="{{ $item->reference_link }}" target="_blank" style="color: #1d4ed8; text-decoration: none;">
+                                    {!! implode('<br>', str_split(e($item->reference_link), 22)) !!}
+                                </a>
                             @else
                                 -
                             @endif
@@ -160,6 +164,7 @@
                         <td class="right">{{ $item->formattedUnitCost() }}</td>
                         <td class="right">{{ $item->formattedTotalCost() }}</td>
                     </tr>
+
                 @endforeach
                 {{-- Total Row for Multiple Items --}}
                 <tr style="background-color: var(--table-header-bg); font-weight: bold;">
@@ -174,21 +179,24 @@
                     <td class="center">{{ $replacementRequest->requestedBy?->name ?? '-' }}</td>
                     <td>{{ $replacementRequest->proposed_spec }}</td>
                     <td class="center">
-                        @if ($replacementRequest->reference_image)
+                     @if ($replacementRequest->reference_image)
                             <img src="{{ public_path('storage/' . $replacementRequest->reference_image) }}" 
-                                 style="width: 60px; height: 60px; object-fit: cover; border: 1px solid var(--border-color);"
+                                 style="width: 100%; height: auto; object-fit: cover; border: 1px solid var(--border-color);"
                                  alt="Reference image">
                         @else
                             -
                         @endif
                     </td>
-                    <td style="font-size: 0.5rem; word-break: break-all;">
+                    <td style="font-size: 0.5rem; word-wrap: break-word;">
                         @if ($replacementRequest->reference_link)
-                            {{ $replacementRequest->reference_link }}
+                            <a href="{{ $replacementRequest->reference_link }}" target="_blank" style="color: #1d4ed8; text-decoration: none;">
+                                {!! implode('<br>', str_split(e($replacementRequest->reference_link), 22)) !!}
+                            </a>
                         @else
                             -
                         @endif
-                    </td>
+                    </td>  
+
                     <td class="center">{{ $replacementRequest->jumlah ?? 1 }}</td>
                     <td class="right">
                         @if ($replacementRequest->estimated_replacement_cost)

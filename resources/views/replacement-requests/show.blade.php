@@ -1,5 +1,6 @@
 <x-layout title="Replacement Request #{{ $replacementRequest->id }}">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="{zoomImage:null}"
+                @keydown.escape.window="zoomImage=null">
         <div class="lg:col-span-2 space-y-6">
 
             <x-card title="Formal Request Details">
@@ -35,7 +36,9 @@
                                                 <div>
                                                     <p class="text-xs text-slate-500 mb-1">Foto Referensi</p>
                                                     <img src="{{ $item->referenceImageUrl() }}" 
-                                                         class="w-32 h-32 object-cover rounded-lg border border-slate-200"
+                                                         @click="zoomImage = '{{ $item->referenceImageUrl() }}'"
+                                                         style="cursor: zoom-in;"
+                                                         class="w-32 h-32 object-cover rounded-lg border border-slate-200 hover:opacity-90 transition"
                                                          alt="Reference image for {{ $item->item_name }}">
                                                 </div>
                                             @endif
@@ -93,9 +96,11 @@
                 @if ($replacementRequest->reference_image && !$replacementRequest->hasMultipleItems())
                     <div class="mt-4">
                         <p class="text-sm text-slate-500 mb-2">Foto Referensi</p>
-                        <a href="{{ $replacementRequest->referenceImageUrl() }}" target="_blank">
-                            <img src="{{ $replacementRequest->referenceImageUrl() }}" class="w-48 h-48 object-cover rounded-lg border border-slate-200">
-                        </a>
+                        <img src="{{ $replacementRequest->referenceImageUrl() }}"
+                             @click="zoomImage = '{{ $replacementRequest->referenceImageUrl() }}'"
+                             style="cursor: zoom-in";
+                             class="w-48 h-48 object-cover rounded-lg border border-slate-200 hover:opacity-90 transition"
+                             alt="Foto Referensi">
                     </div>
                 @endif
             </x-card>
@@ -140,8 +145,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            
+                                            </div>     
                                             <x-button type="submit" variant="secondary" size="sm">Update Item</x-button>
                                         </form>
                                     </div>
@@ -352,6 +356,18 @@
                     </div>
                 @endif
             </x-card>
+        </div>
+
+        {{-- Modal Zoom Foto Referensi --}}
+        <div x-show="zoomImage"
+             x-transition.opacity
+             @click="zoomImage = null"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+             style="display: none;">
+            <button type="button" @click="zoomImage = null" class="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 rounded-lg text-white">
+                ✕
+            </button>
+            <img :src="zoomImage" @click.stop class="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl">
         </div>
     </div>
 </x-layout>

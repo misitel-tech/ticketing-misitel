@@ -358,12 +358,11 @@
                                 type: isVideo ? 'video' : 'image',
                                 preview: isVideo ? null : e.target.result,
                             });
+                            this.updateFileInput();
                         };
                         reader.readAsDataURL(file);
                         validFiles.push(file);
                     }
-                    
-                    this.updateFileInput();
                 },
                 
                 removeFile(index) {
