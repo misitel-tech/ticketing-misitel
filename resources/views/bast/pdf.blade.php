@@ -19,17 +19,17 @@
         }
         
         .page {
-            width: 21cm;
-            height: 29.7cm;
+            /* width: 21cm;
+            height: 29.7cm; */
             margin: 0 auto;
-            padding: 1.5cm;
+            padding: 0.5cm 1cm;
             background: white;
         }
         
         .header {
             text-align: center;
-            margin-bottom: 1cm;
-            padding-bottom: 0.5cm;
+            margin-bottom: 0.4cm;
+            padding-bottom: 0.2cm;
         }
         
         .logo {
@@ -57,26 +57,31 @@
             text-align: center;
             font-size: 11pt;
             font-weight: bold;
-            margin-bottom: 1cm;
+            margin-bottom: 0.5cm;
         }
         
         .intro-text {
-            margin-bottom: 1cm;
+            margin-bottom: 0.4cm;
             text-align: justify;
-            line-height: 1.6;
+            line-height: 1.5;
         }
         
         .asset-details {
-            margin-bottom: 1cm;
-            line-height: 1.8;
+            margin-bottom: 0.5cm;
+            line-height: 1.4;
         }
         
         .asset-details p {
-            margin-bottom: 5px;
-            display: grid;
-            grid-template-columns: 0.5cm 4.5cm 1fr;
-            gap: 0.2cm;
-            align-items: start;
+            margin-bottom: 3px;
+        }
+        .asset-details-label {
+            display: inline-block;
+            width: 0.5cm;
+        }
+        .asset-item-label{
+            display: inline-block;
+            width: 4.5cm;
+            font-weight: normal;
         }
         
         .asset-details-label {
@@ -94,38 +99,36 @@
         }
         
         .note-text {
-            margin-bottom: 1cm;
+            margin-bottom: 0.4cm;
             text-align: justify;
-            line-height: 1.6;
+            line-height: 1.5;
         }
         
         .signature-section {
-            margin-top: 1.5cm;
-            display: flex;
-            justify-content: space-between;
+            margin-top: 0.5cm;
+            width: 100%;
+            page-break-inside: avoid;
         }
-        
         .location-date {
-            margin-bottom: 0.3cm;
+            margin-bottom: 0.2cm;
             font-weight: normal;
         }
-        
         .signature-label {
             font-weight: normal;
-            margin-bottom: 0.5cm;
+            margin-bottom: 0.2cm;
         }
-        
         .signature-box {
-            width: 45%;
+            display: inline-block;
+            vertical-align: top;
+            width: 48%;
             text-align: center;
             font-size: 10pt;
-            padding: 0 0.5cm;
         }
         
         .signature-image {
-            width: 85px;
-            height: 85px;
-            margin-bottom: 0.2cm;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 0.1cm;
             padding: 3px;
             border: 1px solid;
         }
@@ -133,7 +136,7 @@
         .signature-name {
             font-weight: bold;
             margin-bottom: 2px;
-            min-height: 1.5cm;
+            /* min-height: 1.5cm; */
         }
         
         .signature-title {
@@ -146,7 +149,7 @@
     <div class="page">
         {{-- Header --}}
         <div class="header">
-            <img src="{{ asset('images/logo_misitel.png') }}" alt="MISITEL" style="width: 60px; height: 60px; margin: 0 auto 10px; display: block;">
+            <img src="{{ public_path('images/logo_misitel.png') }}" alt="MISITEL" style="width: 60px; height: 60px; margin: 0 auto 10px; display: block;">
             <div class="logo">MISITEL</div>
             <div class="company-name">PT Mitra Sinergi Telematika</div>
         </div>
@@ -194,7 +197,7 @@
             {{-- IT Signature --}}
             <div class="signature-box">
                 <div class="signature-label">Diserahkan Oleh,</div>
-                <div style="height: 80px; margin-bottom: 0.3cm; display: flex; align-items: center; justify-content: center;">
+                <div style="height: 85px; margin-bottom: 0.2cm; align-items: center;">
                     @if ($bast->signed_by_it_signature && str_starts_with($bast->signed_by_it_signature, 'data:image'))
                         <img src="{{ $bast->signed_by_it_signature }}" alt="Tanda Tangan IT" class="signature-image">
                     @else
@@ -208,7 +211,7 @@
             {{-- Recipient Signature --}}
             <div class="signature-box">
                 <div class="signature-label">Diterima Oleh,</div>
-                <div style="height: 80px; margin-bottom: 0.3cm; display: flex; align-items: center; justify-content: center;">
+                <div style="height: 80px; margin-bottom: 0.3cm; align-items: center;">
                     @if ($bast->signed_by_recipient_signature && str_starts_with($bast->signed_by_recipient_signature, 'data:image'))
                         <img src="{{ $bast->signed_by_recipient_signature }}" alt="Tanda Tangan Penerima" class="signature-image">
                     @else

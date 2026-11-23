@@ -389,15 +389,16 @@ class BastController extends Controller
     /**
      * Generate PDF BAST document
      */
-    public function downloadPdf(AssetBast $bast)
-    {
-        // Allow IT staff or the recipient to download PDF
-        if (auth()->user()->role === 'it' || auth()->id() === $bast->recipient_id) {
+    public function downloadPdf(AssetBast $bast){
+        if (in_array(auth()
+            ->user()->role, ['it', 'ga']) || auth()->id() === $bast->recipient_id) {
             $bast->load(['assetCodeRequest', 'recipient', 'issuedBy']);
-            return view('bast.pdf', compact('bast'));
-        }
-
-        abort(403, 'Anda tidak memiliki akses untuk melihat PDF BAST ini');
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('bast.pdf', compact('bast'));
+            $fileName = 'BAST-' .str_replace('/', '-', $bast->document_number . '.pdf');
+            
+            return  $pdf->download($fileName);
+            }
+            abort(403, 'Anad todal memiliki akses untuk melihat BAST');
     }
 
     /**
