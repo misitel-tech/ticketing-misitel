@@ -73,8 +73,8 @@ class ReplacementRequest extends Model
      */
     public function totalHarga(): float
     {
-        if ($this->has_multiple_items && $this->items()->exists()) {
-            return (float) $this->items()->sum('total_cost');
+        if ($this->has_multiple_items && $this->items->isNotEmpty()) {
+            return (float) $this->items->sum('total_cost');
         }
         
         return ($this->jumlah ?: 1) * (float) ($this->estimated_replacement_cost ?? 0);
@@ -288,7 +288,7 @@ class ReplacementRequest extends Model
      */
     public function hasMultipleItems(): bool
     {
-        return $this->has_multiple_items && $this->items()->exists();
+        return $this->has_multiple_items && $this->items->isNotEmpty();
     }
 
     /**
@@ -297,7 +297,7 @@ class ReplacementRequest extends Model
     public function totalQuantity(): int
     {
         if ($this->has_multiple_items) {
-            return $this->items()->sum('quantity');
+            return $this->items->sum('quantity');
         }
         
         return $this->jumlah ?: 1;
@@ -317,7 +317,7 @@ class ReplacementRequest extends Model
      */
     public function getItemsForDisplay(): \Illuminate\Support\Collection
     {
-        if ($this->has_multiple_items && $this->items()->exists()) {
+        if ($this->has_multiple_items && $this->items->isNotEmpty()) {
             return $this->items;
         }
         

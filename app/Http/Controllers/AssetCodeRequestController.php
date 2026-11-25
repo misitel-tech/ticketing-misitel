@@ -39,7 +39,8 @@ class AssetCodeRequestController extends Controller
     {
         $this->authorize('create', AssetCodeRequest::class);
 
-        $users = User::where('status_active', true)
+        $users = User::select(['id','name','department', 'email'])
+            ->where('status_active', true)
             ->orderBy('name')
             ->get();
 

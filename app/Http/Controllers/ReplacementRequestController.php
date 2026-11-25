@@ -20,7 +20,7 @@ class ReplacementRequestController extends Controller
 
     public function index(Request $request)
     {
-        $requests = ReplacementRequest::with(['ticket', 'asset', 'requestedBy'])
+        $requests = ReplacementRequest::with(['ticket', 'asset', 'requestedBy', 'items'])
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->latest()
             ->paginate(15)
@@ -141,7 +141,7 @@ class ReplacementRequestController extends Controller
 
     public function show(ReplacementRequest $replacementRequest)
     {
-        $replacementRequest->load(['ticket.asset', 'asset', 'newAsset', 'requestedBy', 'itReviewedBy', 'confirmedBy', 'gaBy', 'hrBy']);
+        $replacementRequest->load(['ticket.asset', 'asset', 'newAsset', 'requestedBy', 'itReviewedBy', 'confirmedBy', 'gaBy', 'hrBy', 'items']);
 
         return view('replacement-requests.show', compact('replacementRequest'));
     }

@@ -63,7 +63,7 @@ class UsersImport implements ToCollection, WithHeadingRow, WithValidation, Skips
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'in:user,it,procurement,User,IT,Procurement'],
+            'role' => ['nullable', 'in:user,it,procurement,ga,hr,accounting'],
             'nik' => ['nullable', 'string', 'max:100', 'unique:users,nik'],
         ];
     }
