@@ -241,13 +241,9 @@ class TicketService
             'notes' => 'Missing data: ' . implode(', ', $missingData),
         ]);
 
-        // Send email to all accounting staff
-        $accountingEmail = User::where('role', 'accounting')
-        ->where('status_active', true)->pluck('email');
-
-        foreach ($accountingEmail as $email){
-            Mail::to($email)->queue(
-                new AssetDataRequestMail($request));
+        // Send email to Accounting (Zimbra group email, or fallback to active accounting users)
+        foreach ($this->emailService->getRecipientsByRole('accounting') as $email) {
+            Mail::to($email)->queue(new AssetDataRequestMail($request));
         }
 
         return false; // Data is incomplete

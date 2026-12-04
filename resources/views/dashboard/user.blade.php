@@ -9,13 +9,13 @@
     <!-- Pending BAST Signatures Widget with Inline Sign Form -->
     @if ($pendingBasts->count() > 0)
         <x-card class="mb-6 border-2 border-blue-200 bg-blue-50">
-            <div class="flex items-start gap-4">
+            <div class="flex flex-col sm:flex-row items-start gap-4">
                 <div class="flex-shrink-0">
                     <div class="flex items-center justify-center h-12 w-12 rounded-md bg-blue-100 text-blue-600">
                         📋
                     </div>
                 </div>
-                <div class="flex-1">
+                <div class="flex-1 min-w-0 w-full">
                     <h3 class="text-lg font-semibold text-blue-900 mb-4">
                         Pending BAST Signatures
                     </h3>
@@ -66,17 +66,17 @@
                                     </p>
                                 </div>
 
-                                <!-- Generate QR Sign -->
-                                <div class="flex gap-2 pt-2">
-                                    <a href="{{ route('bast.user-show', $bast) }}"
-                                       class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                                        ✍️ Buka & Tandatangani BAST (QR Digital)
-                                    </a>
-                                    <a href="{{ route('bast.show', $bast) }}" 
-                                       class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm font-medium">
-                                        Lihat Dokumen BAST
-                                    </a>
-                                </div>
+                              <!-- Generate QR Sign -->
+                              <div class="flex flex-wrap gap-2 pt-2">
+                                  <a href="{{ route('bast.user-show', $bast) }}"
+                                     class="w-full sm:w-auto text-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+                                      ✍️ Buka & Tandatangani BAST (QR Digital)
+                                  </a>
+                                  <a href="{{ route('bast.show', $bast) }}" 
+                                     class="w-full sm:w-auto text-center px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm font-medium">
+                                      Lihat Dokumen BAST
+                                  </a>
+                              </div>
                             </div>
                         @endforeach
                     </div>

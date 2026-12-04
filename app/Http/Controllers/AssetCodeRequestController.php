@@ -75,6 +75,22 @@ class AssetCodeRequestController extends Controller
             'notes' => $request->notes,
         ]);
 
+                app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'ga',
+            subject: 'Request Code Asset Baru - ' . $codeRequest->asset_name,
+            title: 'Permintaan Code Asset Baru',
+            greeting: 'Halo Tim GA,',
+            bodyMessage: 'Tim IT mengajukan permintaan generate Code GA untuk aset baru berikut:',
+            details: [
+                'Nama Aset' => $codeRequest->asset_name,
+                'Kategori' => $codeRequest->category,
+                'Serial Number' => $codeRequest->serial_number ?? '-',
+                'Diminta Oleh (IT)' => auth()->user()->name,
+            ],
+            actionText: 'Proses Generate Code',
+            actionUrl: route('asset-code-requests.pending-approvals'),
+        );
+
         return redirect()
             ->route('asset-code-requests.show', $codeRequest)
             ->with('success', 'Permintaan code asset berhasil dibuat');
@@ -129,6 +145,22 @@ class AssetCodeRequestController extends Controller
                 'approved_by_id' => auth()->id(),
                 'approved_at' => now(),
             ]);
+
+                        app(\App\Services\EmailNotificationService::class)->notifyRole(
+                role: 'it',
+                subject: 'Code Asset Berhasil Di-generate - ' . $code,
+                title: 'Code Asset Siap untuk BAST',
+                greeting: 'Halo Tim IT,',
+                bodyMessage: 'Tim GA telah menyelesaikan generate Code GA. Silakan lanjutkan proses pembuatan BAST.',
+                details: [
+                    'Code GA' => $code,
+                    'Nama Aset' => $codeRequest->asset_name,
+                    'Kategori' => $codeRequest->category,
+                    'Diproses Oleh (GA)' => auth()->user()->name,
+                ],
+                actionText: 'Lihat Detail & Buat BAST',
+                actionUrl: route('asset-code-requests.show', $codeRequest),
+            );
 
             return back()->with('success', "Code '{$code}' berhasil di-generate. Lanjut ke BAST!");
         } catch (\Exception $e) {

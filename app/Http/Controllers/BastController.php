@@ -267,7 +267,7 @@ class BastController extends Controller
             DB::commit();
 
             // Send email to recipient to sign BAST
-            mail::to($bast->recipient->email)->queue(new BastReadyForSigningMail($bast));
+            Mail::to($bast->recipient->email)->queue(new BastReadyForSigningMail($bast));
 
             \Log::info('BAST ready for recipient signature', [
                 'bast_id' => $bast->id,

@@ -14,25 +14,26 @@
                     Disposal ({{ $disposedCount }})
                 </a>
             </div>
-            <form method="GET" class="flex flex-wrap gap-3">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search asset..." class="rounded-lg border-slate-300 text-sm">
-                <select name="status" class="rounded-lg border-slate-300 text-sm">
+            </div>
+            <form method="GET" class="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full lg:w-auto">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search asset..." class="w-full sm:w-auto rounded-lg border-slate-300 text-sm">
+                <select name="status" class="w-full sm:w-auto rounded-lg border-slate-300 text-sm">
                     <option value="">All Status</option>
                     <option value="active" @selected(request('status')=='active')>Active</option>
                     <option value="in_repair" @selected(request('status')=='in_repair')>In Repair</option>
                     <option value="pending_verification" @selected(request('status')=='pending_verification')>Pending Verification</option>
                     <option value="retired" @selected(request('status')=='retired')>Disposal</option>
                 </select>
-                <x-button type="submit" variant="secondary">Filter</x-button>
+                <x-button type="submit" variant="secondary" class="w-full sm:w-auto">Filter</x-button>
             </form>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 @if (auth()->user()->isIt())
-                <a href="{{ route('assets.import') }}">
-                    <x-button type="button" variant="secondary">⬆ Import Excel</x-button>
+                <a href="{{ route('assets.import') }}" class="flex-1 sm:flex-none">
+                    <x-button type="button" variant="secondary" class="w-full sm:w-auto">⬆ Import Excel</x-button>
                 </a>
-                <a href="{{ route('assets.create') }}">
-                    <x-button>+ Add Asset</x-button>
-                </a> 
+                <a href="{{ route('assets.create') }}" class="flex-1 sm:flex-none">
+                    <x-button class="w-full sm:w-auto">+ Add Asset</x-button>
+                </a>
                 @endif
             </div>
         </div>

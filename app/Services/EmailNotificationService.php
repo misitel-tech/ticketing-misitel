@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\WorkflowNotificationMail;
 
 class EmailNotificationService
 {
@@ -28,10 +29,10 @@ class EmailNotificationService
             // Eager load user relation to avoid N+1 in email template
             $ticket->load('user');
             
-            $itUsers = $this->getActiveUsersByRole('it');
+            // $itUsers = $this->getActiveUsersByRole('it');
 
-            foreach ($itUsers as $itUser) {
-                Mail::to($itUser->email)->queue(new TicketCreatedMail($ticket));
+            foreach ($this->getRecipientsByRole('it') as $email) {
+                Mail::to($email)->queue(new TicketCreatedMail($ticket));
             }
         } catch (\Throwable $e) {
             Log::error('Failed to queue new-ticket notification email', [
@@ -49,10 +50,8 @@ class EmailNotificationService
         try {
             $ticket->load('user');
             
-            $procurementUsers = $this->getActiveUsersByRole('procurement');
-
-            foreach ($procurementUsers as $procurementUser) {
-                Mail::to($procurementUser->email)->queue(new TicketForwardedToProcurementMail($ticket));
+            foreach ($this->getRecipientsByRole('procurement') as $email) {
+                Mail::to($email)->queue(new TicketForwardedToProcurementMail($ticket));
             }
         } catch (\Throwable $e) {
             Log::error('Failed to queue procurement notification email', [
@@ -70,10 +69,8 @@ class EmailNotificationService
         try {
             $ticket->load('user');
             
-            $itUsers = $this->getActiveUsersByRole('it');
-
-            foreach ($itUsers as $itUser) {
-                Mail::to($itUser->email)->queue(new TicketItemReturnedMail($ticket));
+            foreach ($this->getRecipientsByRole('it') as $email) {
+                Mail::to($email)->queue(new TicketItemReturnedMail($ticket));
             }
         } catch (\Throwable $e) {
             Log::error('Failed to queue item-returned notification email', [
@@ -102,6 +99,64 @@ class EmailNotificationService
         }
     }
 
+        /**
+     * Kirim notifikasi email serbaguna ke suatu role/divisi (otomatis Hybrid: Grup Zimbra / fallback user aktif).
+     *
+     * @param array<string, string> $details
+     */
+    public function notifyRole(
+        string $role,
+        string $subject,
+        string $title,
+        string $greeting,
+        string $bodyMessage,
+        array $details = [],
+        ?string $actionText = null,
+        ?string $actionUrl = null
+    ): void {
+        try {
+            foreach ($this->getRecipientsByRole($role) as $email) {
+                Mail::to($email)->queue(new WorkflowNotificationMail(
+                    mailSubject: $subject,
+                    title: $title,
+                    greeting: $greeting,
+                    bodyMessage: $bodyMessage,
+                    details: $details,
+                    actionText: $actionText,
+                    actionUrl: $actionUrl,
+                ));
+            }
+        } catch (\Throwable $e) {
+            Log::error("Failed to queue workflow notification email for role [{$role}]", [
+                'subject' => $subject,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Hybrid recipient resolver:
+     * 1. Pakai email grup Zimbra dari config('mail.groups.{role}') jika diisi.
+     * 2. Jika kosong, fallback ke semua user aktif pada role tersebut.
+     *
+     * @return array<int, string>
+     */
+    public function getRecipientsByRole(string $role): array
+    {
+        $groupEmail = trim((string) config("mail.groups.{$role}", ''));
+
+        if ($groupEmail !== '') {
+            return array_values(array_filter(array_map('trim', explode(',', $groupEmail))));
+        }
+
+        return $this->getActiveUsersByRole($role)
+            ->pluck('email')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     /**
      * Get active users by role with caching to reduce DB queries
      * Cache invalidation handled by user model events or time-based expiry
@@ -126,9 +181,9 @@ class EmailNotificationService
         if ($role) {
             Cache::forget("active_users_role_{$role}");
         } else {
-            // Clear all role caches
-            Cache::forget('active_users_role_it');
-            Cache::forget('active_users_role_procurement');
+            foreach (['it', 'procurement', 'ga', 'hr', 'accounting'] as $r) {
+                Cache::forget("active_users_role_{$r}");
+            }
         }
     }
 }

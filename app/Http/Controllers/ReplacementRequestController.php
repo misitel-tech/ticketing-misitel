@@ -57,21 +57,21 @@ class ReplacementRequestController extends Controller
         if ($request->hasFile('reference_image')) {
             $data['reference_image'] = $request->file('reference_image')->store('replacement-requests', 'public');
         }
-     DB::transaction(function () use ($data, $request, $ticket) {
-         $bookValue = $ticket->asset?->bookValue();
-         // Create the main replacement request
-         $replacementRequest = ReplacementRequest::create(array_merge($data, [
-             'ticket_id' => $ticket->id,
-             'asset_id' => $ticket->asset_id,
-             'requested_by' => $ticket->user_id,
-             'book_value_at_request' => $bookValue,
-             'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
-             'status' => 'approved',
-             'deduction_status' => ($bookValue && $bookValue > 0) ? 'pending_ga' : null,
-             'it_reviewed_by' => auth()->id(),
-             'it_reviewed_at' => now(),
-             'it_signer_name' => auth()->user()->name,
-         ]));
+            $replacementRequest = DB::transaction(function () use ($data, $request, $ticket) {
+            $bookValue = $ticket->asset?->bookValue();
+            // Create the main replacement request
+            $replacementRequest = ReplacementRequest::create(array_merge($data, [
+                'ticket_id' => $ticket->id,
+                'asset_id' => $ticket->asset_id,
+                'requested_by' => $ticket->user_id,
+                'book_value_at_request' => $bookValue,
+                'vendor_quote_cost' => $ticket->vendorProcess?->repair_cost,
+                'status' => 'approved',
+                'deduction_status' => ($bookValue && $bookValue > 0) ? 'pending_ga' : null,
+                'it_reviewed_by' => auth()->id(),
+                'it_reviewed_at' => now(),
+                'it_signer_name' => auth()->user()->name,
+            ]));
 
             // Handle multiple items for barang type
             if ($data['request_type'] === 'barang' && !empty($data['items'])) {
@@ -100,7 +100,27 @@ class ReplacementRequestController extends Controller
                 auth()->user(),
                 'Replacement request filled & approved by IT. Waiting for physical purchase.'
             );
+
+            return $replacementRequest;
         });
+
+        if ($replacementRequest->deduction_status === 'pending_ga') {
+            app(\App\Services\EmailNotificationService::class)->notifyRole(
+                role: 'ga',
+                subject: 'Review Potong Gaji Replacement - Ticket #' . $ticket->ticket_number,
+                title: 'Keputusan Potong Gaji Diperlukan (NBV > 0)',
+                greeting: 'Halo Tim GA,',
+                bodyMessage: 'Tim IT telah mengajukan Form Replacement untuk aset dengan Nilai Buku (NBV) > 0. Mohon tentukan apakah dikenakan pemotongan gaji atau tidak.',
+                details: [
+                    'Nomor Ticket' => $ticket->ticket_number,
+                    'Aset' => ($ticket->asset?->code_ga ?? '-') . ' - ' . ($ticket->asset?->asset_name ?? '-'),
+                    'Nilai Buku (NBV)' => 'Rp ' . number_format((float) $replacementRequest->book_value_at_request, 0, ',', '.'),
+                    'Diajukan Oleh (IT)' => auth()->user()->name,
+                ],
+                actionText: 'Tentukan Keputusan GA',
+                actionUrl: route('replacement-requests.show', $replacementRequest),
+            );
+        }
 
         return redirect()->route('tickets.show', $ticket)
             ->with('success', 'Replacement request submitted & approved. You can now preview/download the formal request document.');
@@ -359,6 +379,37 @@ class ReplacementRequestController extends Controller
             'ga_by' => auth()->id(),
         ]);
 
+        if ($isDeduction) {
+            app(\App\Services\EmailNotificationService::class)->notifyRole(
+                role: 'hr',
+                subject: 'Approval IM Pemotongan Gaji - Request #' . $replacementRequest->id,
+                title: 'Permohonan Approval IM Pemotongan Gaji',
+                greeting: 'Halo Tim HR,',
+                bodyMessage: 'Tim GA memilih opsi Pemotongan Gaji untuk penggantian aset berikut. Mohon lakukan Approval IM Pemotongan Gaji.',
+                details: [
+                    'No. Dokumen' => $replacementRequest->documentNumber(),
+                    'Nilai Buku (NBV)' => 'Rp ' . number_format((float) $replacementRequest->book_value_at_request, 0, ',', '.'),
+                    'Diputuskan Oleh (GA)' => auth()->user()->name,
+                ],
+                actionText: 'Buka & Approve IM',
+                actionUrl: route('replacement-requests.show', $replacementRequest),
+            );
+        } else {
+            app(\App\Services\EmailNotificationService::class)->notifyRole(
+                role: 'it',
+                subject: 'Keputusan GA: Tidak Potong Gaji - Request #' . $replacementRequest->id,
+                title: 'Replacement Dapat Dilanjutkan',
+                greeting: 'Halo Tim IT,',
+                bodyMessage: 'Tim GA memutuskan Tidak Potong Gaji. Proses penggantian (Replacement) kini dapat dilanjutkan.',
+                details: [
+                    'No. Dokumen' => $replacementRequest->documentNumber(),
+                    'Diputuskan Oleh (GA)' => auth()->user()->name,
+                ],
+                actionText: 'Lihat Detail Replacement',
+                actionUrl: route('replacement-requests.show', $replacementRequest),
+            );
+        }
+
         return back()->with('success', $isDeduction
             ? 'Dipilih Pemotongan Gaji — diteruskan ke HR untuk Approval IM.'
             : 'Dipilih Tidak Potong Gaji — proses Replace dapat dilanjutkan.');
@@ -373,6 +424,22 @@ class ReplacementRequestController extends Controller
             'deduction_status' => 'hr_approved',
             'hr_by' => auth()->id(),
         ]);
+
+        foreach (['it', 'ga'] as $role) {
+            app(\App\Services\EmailNotificationService::class)->notifyRole(
+                role: $role,
+                subject: 'IM Pemotongan Gaji Disetujui HR - Request #' . $replacementRequest->id,
+                title: 'Approval IM Pemotongan Gaji Selesai',
+                greeting: 'Halo Tim ' . strtoupper($role) . ',',
+                bodyMessage: 'Tim HR telah menyetujui IM Pemotongan Gaji. Proses Replacement kini dapat dilanjutkan.',
+                details: [
+                    'No. Dokumen' => $replacementRequest->documentNumber(),
+                    'Disetujui Oleh (HR)' => auth()->user()->name,
+                ],
+                actionText: 'Lihat Detail Replacement',
+                actionUrl: route('replacement-requests.show', $replacementRequest),
+            );
+        }
 
         return back()->with('success', 'Approval IM Pemotongan Gaji berhasil disetujui oleh HR.');
     }

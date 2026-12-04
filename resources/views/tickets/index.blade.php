@@ -1,26 +1,26 @@
 <x-layout title="Tickets">
     <x-card padding="false">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
-            <form method="GET" class="flex flex-wrap gap-3 items-end">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search ticket # or title" class="rounded-lg border-slate-300 text-sm">
-                <select name="status" class="rounded-lg border-slate-300 text-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+            <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-2.5 items-center w-full lg:w-auto">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search ticket # or title" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+                <select name="status" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
                     <option value="">All Status</option>
                     @foreach (\App\Models\Ticket::STATUSES as $status)
                         <option value="{{ $status }}" @selected(request('status') == $status)>{{ ucwords(str_replace('_',' ',$status)) }}</option>
                     @endforeach
                 </select>
-                <select name="priority" class="rounded-lg border-slate-300 text-sm">
+                <select name="priority" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
                     <option value="">All Priority</option>
                     @foreach (\App\Models\Ticket::PRIORITIES as $priority)
                         <option value="{{ $priority }}" @selected(request('priority') == $priority)>{{ ucfirst($priority) }}</option>
                     @endforeach
                 </select>
-                <input type="date" name="from" value="{{ request('from') }}" class="rounded-lg border-slate-300 text-sm">
-                <input type="date" name="to" value="{{ request('to') }}" class="rounded-lg border-slate-300 text-sm">
-                <x-button type="submit" variant="secondary">Filter</x-button>
+                <input type="date" name="from" value="{{ request('from') }}" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+                <input type="date" name="to" value="{{ request('to') }}" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+                <x-button type="submit" variant="secondary" class="w-full sm:w-auto">Filter</x-button>
             </form>
-            <a href="{{ route('tickets.create') }}">
-                <x-button>+ New Ticket</x-button>
+            <a href="{{ route('tickets.create') }}" class="w-full lg:w-auto shrink-0">
+                <x-button class="w-full lg:w-auto">+ New Ticket</x-button>
             </a>
         </div>
         <div class="overflow-x-auto">

@@ -1,5 +1,5 @@
 <x-layout title="IT Dashboard">
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 mb-6">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-6">
         <x-stat-card label="Total" :value="$stats['total']" color="blue" icon="ticket" />
         <x-stat-card label="Open" :value="$stats['open']" color="blue" icon="inbox" />
         <x-stat-card label="In Progress" :value="$stats['in_progress']" color="yellow" icon="clock" />
@@ -11,39 +11,41 @@
 
     <x-card padding="false">
         <div class="px-5 py-4 border-b border-slate-100">
-            <form method="GET" class="flex flex-wrap gap-3 items-end">
-                <div class="flex-1 min-w-[160px]">
-                    <label class="block text-xs text-slate-500 mb-1">Search</label>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Ticket # or title" class="w-full rounded-lg border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-500 mb-1">Status</label>
-                    <select name="status" class="rounded-lg border-slate-300 text-sm">
-                        <option value="">All</option>
-                        @foreach (\App\Models\Ticket::STATUSES as $status)
-                            <option value="{{ $status }}" @selected(request('status') == $status)>{{ ucwords(str_replace('_',' ',$status)) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-500 mb-1">Priority</label>
-                    <select name="priority" class="rounded-lg border-slate-300 text-sm">
-                        <option value="">All</option>
-                        @foreach (\App\Models\Ticket::PRIORITIES as $priority)
-                            <option value="{{ $priority }}" @selected(request('priority') == $priority)>{{ ucfirst($priority) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-500 mb-1">From</label>
-                    <input type="date" name="from" value="{{ request('from') }}" class="rounded-lg border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-500 mb-1">To</label>
-                    <input type="date" name="to" value="{{ request('to') }}" class="rounded-lg border-slate-300 text-sm">
-                </div>
-                <x-button type="submit" variant="secondary">Filter</x-button>
-            </form>
+           <!-- awal -->
+            <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-3 items-end">
+              <div class="sm:col-span-2 lg:flex-1 lg:min-w-[180px]">
+                  <label class="block text-xs text-slate-500 mb-1">Search</label>
+                  <input type="text" name="search" value="{{ request('search') }}" placeholder="Ticket # or title" class="w-full rounded-lg border-slate-300 text-sm">
+              </div>
+              <div>
+                  <label class="block text-xs text-slate-500 mb-1">Status</label>
+                  <select name="status" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+                      <option value="">All</option>
+                      @foreach (\App\Models\Ticket::STATUSES as $status)
+                          <option value="{{ $status }}" @selected(request('status') == $status)>{{ ucwords(str_replace('_',' ',$status)) }}</option>
+                      @endforeach
+                  </select>
+              </div>
+              <div>
+                  <label class="block text-xs text-slate-500 mb-1">Priority</label>
+                  <select name="priority" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+                      <option value="">All</option>
+                      @foreach (\App\Models\Ticket::PRIORITIES as $priority)
+                          <option value="{{ $priority }}" @selected(request('priority') == $priority)>{{ ucfirst($priority) }}</option>
+                      @endforeach
+                  </select>
+              </div>
+              <div>
+                  <label class="block text-xs text-slate-500 mb-1">From</label>
+                  <input type="date" name="from" value="{{ request('from') }}" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+              </div>
+              <div>
+                  <label class="block text-xs text-slate-500 mb-1">To</label>
+                  <input type="date" name="to" value="{{ request('to') }}" class="w-full lg:w-auto rounded-lg border-slate-300 text-sm">
+              </div>
+              <x-button type="submit" variant="secondary" class="w-full sm:w-auto">Filter</x-button>
+          </form>
+           <!-- Akhir -->
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">

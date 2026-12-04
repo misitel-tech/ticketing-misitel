@@ -115,4 +115,20 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Division Group Emails (Zimbra Distribution Lists)
+    |--------------------------------------------------------------------------
+    | Jika diisi di .env, notifikasi divisi dikirim 1x ke email grup Zimbra.
+    | Jika kosong, otomatis fallback ke daftar email user aktif sesuai role.
+    */
+
+    'groups' => [
+        'it' => env('MAIL_GROUP_IT'),
+        'procurement' => env('MAIL_GROUP_PROCUREMENT'),
+        'ga' => env('MAIL_GROUP_GA'),
+        'hr' => env('MAIL_GROUP_HR'),
+        'accounting' => env('MAIL_GROUP_ACCOUNTING'),
+    ],
+
 ];

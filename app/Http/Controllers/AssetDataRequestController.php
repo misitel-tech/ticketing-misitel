@@ -110,7 +110,7 @@ class AssetDataRequestController extends Controller
                 $assetDataRequest->update(['accounting_id' => auth()->id()]);
                 
                 // Send email to IT staff only on first completion
-                mail::to($assetDataRequest->requestedBy->email)->queue(
+                Mail::to($assetDataRequest->requestedBy->email)->queue(
                     new AssetDataCompletedMail($assetDataRequest)
                 );
                 

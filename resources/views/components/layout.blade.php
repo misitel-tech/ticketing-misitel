@@ -164,7 +164,7 @@
         <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-ink-950/60 backdrop-blur-[2px] z-30 md:hidden" x-cloak></div>
 
         {{-- Main content --}}
-        <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+        <div class="flex-1 min-w-0 md:ml-64 flex flex-col min-h-screen overflow-x-hidden">
 
             {{-- Top navbar --}}                                                                                                          
             <header class="h-16 bg-white/80 backdrop-blur-sm border-b border-slate-200 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20">
@@ -236,7 +236,7 @@
                 @endif
             </div>
 
-            <main class="flex-1 px-4 md:px-8 py-6">
+            <main class="flex-1 px-4 md:px-8 py-6 min-w-0">
                 {{ $slot }}
             </main>
         </div>

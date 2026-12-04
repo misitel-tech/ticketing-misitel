@@ -67,7 +67,21 @@ class AssetDisposalController extends Controller
             'disposal_requested_at' => now(),
         ]);
 
-        // TODO: Send email notification to GA
+        app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'ga',
+            subject: 'Request Approval Disposal Aset - ' . $asset->code_ga,
+            title: 'Pengajuan Disposal Aset',
+            greeting: 'Halo Tim GA,',
+            bodyMessage: 'Tim IT mengajukan permohonan approval disposal untuk aset berikut:',
+            details: [
+                'Code GA' => $asset->code_ga,
+                'Nama Aset' => $asset->asset_name,
+                'Alasan' => $validated['disposal_reason'],
+                'Diajukan Oleh (IT)' => auth()->user()->name,
+            ],
+            actionText: 'Review Pengajuan Disposal',
+            actionUrl: route('ga.disposals.show', $asset),
+        );
 
         return redirect()
             ->route('assets.show', $asset)
@@ -104,7 +118,20 @@ class AssetDisposalController extends Controller
             'disposal_date' => now(),
         ]);
 
-        // TODO: Send email notification to requester
+        app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'it',
+            subject: 'Disposal Aset Disetujui GA - ' . $asset->code_ga,
+            title: 'Pengajuan Disposal Disetujui',
+            greeting: 'Halo Tim IT,',
+            bodyMessage: 'Tim GA telah menyetujui pengajuan disposal aset berikut. Status aset kini berubah menjadi Disposal (Retired).',
+            details: [
+                'Code GA' => $asset->code_ga,
+                'Nama Aset' => $asset->asset_name,
+                'Disetujui Oleh (GA)' => auth()->user()->name,
+            ],
+            actionText: 'Lihat Detail Aset',
+            actionUrl: route('assets.show', $asset),
+        );
 
         return redirect()
             ->route('ga.disposals.show', $asset)
@@ -132,10 +159,24 @@ class AssetDisposalController extends Controller
             'disposal_approved_at' => now(),
         ]);
 
-        // TODO: Send email notification to requester
+        app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'it',
+            subject: 'Disposal Aset Ditolak GA - ' . $asset->code_ga,
+            title: 'Pengajuan Disposal Ditolak',
+            greeting: 'Halo Tim IT,',
+            bodyMessage: 'Tim GA menolak pengajuan disposal aset berikut:',
+            details: [
+                'Code GA' => $asset->code_ga,
+                'Nama Aset' => $asset->asset_name,
+                'Alasan Penolakan' => $validated['rejection_reason'],
+                'Ditolak Oleh (GA)' => auth()->user()->name,
+            ],
+            actionText: 'Lihat Detail Aset',
+            actionUrl: route('assets.show', $asset),
+        );
 
         return redirect()
             ->route('ga.disposals.show', $asset)
             ->with('success', 'Disposal request rejected.');
     }
-}
+};
