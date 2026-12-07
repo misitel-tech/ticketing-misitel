@@ -88,7 +88,7 @@ class UserController extends Controller
 
         return back()->with('success', "Password for {$user->name} has been reset to: {$defaultPassword} (they must change it on next login).");
     }
-
+    
     public function importForm()
     {
         return view('users.import');
