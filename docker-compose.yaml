@@ -1,0 +1,27 @@
+name: ticketing
+
+services:
+  ticketing-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: ticketing-app
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    expose:
+      - "9000"
+
+    volumes:
+      - ./storage/app/public:/var/www/html/storage/app/public
+
+    networks:
+      - laravel-network
+
+networks:
+  laravel-network:
+    external: true
+    name: production_laravel-network

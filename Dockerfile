@@ -1,29 +1,32 @@
-#stage1:build FE
+# Stage 1: Build frontend
 FROM node:22-alpine AS frontend
 
 WORKDIR /app
 
 COPY package*.json ./
-
 RUN npm ci
 
 COPY . .
-
 RUN npm run build
 
-#stage2:build Laravel app
-FROM php:8.3-fpm AS app
+
+# Stage 2: Laravel PHP-FPM
+FROM php:8.4-fpm AS app
 
 WORKDIR /var/www/html
 
-#install depedency
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libzip-dev \
     libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
+    libicu-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install \
     pdo_mysql \
     mbstring \
@@ -46,25 +49,39 @@ RUN { \
     } > /usr/local/etc/php/conf.d/opcache.ini
     
 #install composer
+    intl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-#copy composer files first
+# Copy composer files first for better caching
 COPY composer.json composer.lock ./
 
-#install depedency php
+# Copy application source
+COPY . .
+
+#laravel require directories and permissions
+RUN mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Install production PHP dependencies
 RUN composer install \
     --no-dev \
     --no-interaction \
     --prefer-dist \
     --optimize-autoloader
 
-#COPY APP SOURCE
-COPY . .
 
-#COPY VITE PRODUCTION
+# Copy frontend build
 COPY --from=frontend /app/public/build ./public/build
 
-#LARAVEL PERMISSION
+# Laravel permissions
 RUN chown -R www-data:www-data \
     storage \
     bootstrap/cache
