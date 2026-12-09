@@ -34,6 +34,7 @@ RUN apt-get update && apt-get install -y \
     pcntl \
     bcmath \
     gd \
+    intl \
     zip \
     opcache \
     intl \
