@@ -114,6 +114,24 @@ class TicketService
             $this->emailService->notifyItOfItemReturned($ticket);
         }
 
+        if ($newStatus === 'closed') {
+            $this->emailService->notifyRole(
+                role: 'it',
+                subject: 'Ticket Ditutup (Confirmed Done) - ' . $ticket->ticket_number,
+                title: 'Ticket Telah Dikonfirmasi Selesai oleh User',
+                greeting: 'Halo Tim IT,',
+                bodyMessage: 'User telah mengonfirmasi bahwa penanganan ticket berikut sudah selesai dan status ticket kini resmi Closed.',
+                details: [
+                    'Nomor Ticket' => $ticket->ticket_number,
+                    'Judul' => $ticket->title,
+                    'Dikonfirmasi Oleh' => $actor->name,
+                    'Waktu Selesai' => now()->format('d M Y, H:i'),
+                ],
+                actionText: 'Lihat Detail Ticket',
+                actionUrl: route('tickets.show', $ticket),
+            );
+        }
+
         return $ticket;
     }
 
