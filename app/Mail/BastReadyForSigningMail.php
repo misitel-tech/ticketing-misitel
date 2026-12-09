@@ -39,7 +39,7 @@ class BastReadyForSigningMail extends Mailable implements ShouldQueue
         $signLink = route('bast.sign-recipient-form', $this->bast);
 
         return new Content(
-            view: 'emails.bast-ready-for-signing',
+            markdown: 'emails.bast-ready-for-signing',
             with: [
                 'recipient' => $this->bast->recipient,
                 'bast' => $this->bast,

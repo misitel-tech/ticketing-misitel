@@ -14,7 +14,7 @@ Asset yang Anda terima telah berhasil terdaftar di sistem. Berikut adalah detail
 | **Code GA** | `{{ $asset->code_ga }}` |
 | **Kategori** | {{ $asset->category }} |
 | **Serial Number** | {{ $asset->serial_number ?? '-' }} |
-| **Spesifikasi** | {{ $asset->asset_ram ? "RAM: {$asset->asset_ram}" : '' }} {{ $asset->asset_storage ? "Storage: {$asset->asset_storage}" : '' }} |
+| **Spesifikasi** | {{ $asset->ram ? "RAM: {$asset->ram}" : '' }} {{ $asset->storage ? "Storage: {$asset->storage}" : '' }} |
 | **Merk** | {{ $asset->asset_merk ?? '-' }} |
 | **Warna** | {{ $asset->asset_color ?? '-' }} |
 | **Status** | **ACTIVE** ✓ |

@@ -39,7 +39,7 @@ class AssetRegisteredMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(
-            view: 'emails.asset-registered',
+            markdown: 'emails.asset-registered',
             with: [
                 'recipient' => $this->bast->recipient,
                 'asset' => $this->asset,

@@ -36,6 +36,7 @@ RUN apt-get update && apt-get install -y \
     gd \
     zip \
     opcache \
+    intl \
     && rm -rf /var/lib/apt/lists/*
 
 # Aktifkan PHP OPcache untuk performa Production (turunkan TTFB dari ~3s ke ~0.1s)
@@ -48,10 +49,6 @@ RUN { \
     echo 'opcache.revalidate_freq=0'; \
     } > /usr/local/etc/php/conf.d/opcache.ini
     
-#install composer
-    intl \
-    && rm -rf /var/lib/apt/lists/*
-
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

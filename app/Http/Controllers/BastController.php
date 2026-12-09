@@ -267,7 +267,11 @@ class BastController extends Controller
             DB::commit();
 
             // Send email to recipient to sign BAST
-            Mail::to($bast->recipient->email)->queue(new BastReadyForSigningMail($bast));
+            try {
+              Mail::to($bast->recipient->email)->queue(new BastReadyForSigningMail($bast));
+          } catch (\Throwable $mailError) {
+              \Log::error('Failed to send BAST signing email: ' . $mailError->getMessage());
+          }
 
             \Log::info('BAST ready for recipient signature', [
                 'bast_id' => $bast->id,
@@ -368,9 +372,14 @@ class BastController extends Controller
             $bast->assetCodeRequest->update(['status' => 'completed']);
 
             // Dispatch event to trigger notifications and logging
-            AssetBastCompleted::dispatch($bast, $asset);
-
             DB::commit();
+
+          // Dispatch event SETELAH commit agar gangguan email tidak me-rollback TTD & pendaftaran aset
+          try {
+              AssetBastCompleted::dispatch($bast, $asset);
+          } catch (\Throwable $mailError) {
+              \Log::error('Failed to dispatch AssetBastCompleted email: ' . $mailError->getMessage());
+          }
 
             return redirect()
                 ->route('bast.show', $bast)
