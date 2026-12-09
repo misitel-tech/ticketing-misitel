@@ -34,6 +34,7 @@ RUN apt-get update && apt-get install -y \
     pcntl \
     bcmath \
     gd \
+    intl \
     zip \
     opcache \
     && rm -rf /var/lib/apt/lists/*
@@ -48,10 +49,6 @@ RUN { \
     echo 'opcache.revalidate_freq=0'; \
     } > /usr/local/etc/php/conf.d/opcache.ini
     
-#install composer
-    intl \
-    && rm -rf /var/lib/apt/lists/*
-
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
