@@ -110,6 +110,26 @@ class TicketService
             $this->emailService->notifyProcurementOfNewCase($ticket);
         }
 
+        if ($newStatus === 'sent_to_vendor') {
+            $ticket->load('vendorProcess');
+            $this->emailService->notifyRole(
+                role: 'it',
+                subject: 'Vendor Dipilih Procurement - ' . $ticket->ticket_number,
+                title: 'Vendor Telah Ditentukan — Menunggu Review IT',
+                greeting: 'Halo Tim IT,',
+                bodyMessage: 'Tim Procurement telah memilih vendor untuk perbaikan ticket berikut. Silakan lakukan konsultasi lalu pilih Approve atau Cancel Vendor.',
+                details: [
+                    'Nomor Ticket' => $ticket->ticket_number,
+                    'Judul' => $ticket->title,
+                    'Nama Vendor' => $ticket->vendorProcess?->vendor_name ?? '-',
+                    'Alamat Vendor' => $ticket->vendorProcess?->vendor_address ?? '-',
+                    'Dipilih Oleh (Procurement)' => $actor->name,
+                ],
+                actionText: 'Review & Approve Vendor',
+                actionUrl: route('tickets.show', $ticket),
+            );
+        }
+
         if ($newStatus === 'item_returned') {
             $this->emailService->notifyItOfItemReturned($ticket);
         }
