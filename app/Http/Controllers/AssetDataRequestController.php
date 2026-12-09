@@ -109,10 +109,14 @@ class AssetDataRequestController extends Controller
                 $assetDataRequest->markAsCompleted();
                 $assetDataRequest->update(['accounting_id' => auth()->id()]);
                 
-                // Send email to IT staff only on first completion
-                Mail::to($assetDataRequest->requestedBy->email)->queue(
-                    new AssetDataCompletedMail($assetDataRequest)
-                );
+                // Send email to IT (Zimbra group email MAIL_GROUP_IT, or fallback to active IT users)
+                try {
+                    foreach (app(\App\Services\EmailNotificationService::class)->getRecipientsByRole('it') as $email) {
+                        Mail::to($email)->queue(new AssetDataCompletedMail($assetDataRequest));
+                    }
+                } catch (\Throwable $mailError) {
+                    \Log::error('Failed to send AssetDataCompleted email: ' . $mailError->getMessage());
+                }
                 
                 $message = 'Data aset berhasil disimpan dan IT telah diberitahu.';
             } else {
