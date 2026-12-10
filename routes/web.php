@@ -151,6 +151,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/tickets/{ticket}/replacement-request', [ReplacementRequestController::class, 'store'])->name('replacement-requests.store');
     Route::get('/replacement-requests/{replacementRequest}/edit', [ReplacementRequestController::class, 'edit'])->name('replacement-requests.edit');
     Route::put('/replacement-requests/{replacementRequest}', [ReplacementRequestController::class, 'update'])->name('replacement-requests.update');
+    Route::patch('/replacement-requests/{replacementRequest}/user-deduction-decision', [ReplacementRequestController::class, 'userDeductionDecision'])->name('replacement-requests.user-deduction-decision');
     Route::patch('/replacement-request-items/{item}', [ReplacementRequestController::class, 'updateItem'])->name('replacement-request-items.update');
     Route::get('/replacement-requests/{replacementRequest}/pdf/preview', [ReplacementRequestController::class, 'previewPdf'])->name('replacement-requests.pdf.preview');
     Route::get('/settings/replacement-signers', [ReplacementSignerController::class, 'edit'])->name('settings.replacement-signers.edit');
@@ -168,10 +169,11 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{replacementRequest}/it-signer', [ReplacementRequestController::class, 'updateItSigner'])->name('update-it-signer');
         Route::patch('/{replacementRequest}/confirm-received', [ReplacementRequestController::class, 'confirmReceived'])->name('confirm-received');
         Route::patch('/{replacementRequest}/ga-decision', [ReplacementRequestController::class, 'gaDecision'])->name('ga-decision');
-                Route::patch('/{replacementRequest}/hr-approve', [ReplacementRequestController::class, 'hrApprove'])->name('hr-approve');
+        Route::patch('/{replacementRequest}/hr-approve', [ReplacementRequestController::class, 'hrApprove'])->name('hr-approve');
         Route::patch('/{replacementRequest}/procurement-approve', [ReplacementRequestController::class, 'procurementApprove'])->name('procurement-approve');
         Route::patch('/{replacementRequest}/procurement-reject', [ReplacementRequestController::class, 'procurementReject'])->name('procurement-reject');
         Route::patch('/{replacementRequest}/resubmit', [ReplacementRequestController::class, 'resubmit'])->name('resubmit');
+        Route::patch('/{replacementRequest}/resolve-declined', [ReplacementRequestController::class, 'resolveDeclined'])->name('resolve-declined');
     });
     // User management - IT only (Opsi 1 + Opsi 2: bulk import & manual CRUD)
     Route::middleware('role:it')->prefix('users')->name('users.')->group(function () {

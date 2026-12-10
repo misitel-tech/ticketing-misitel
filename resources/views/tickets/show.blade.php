@@ -702,6 +702,32 @@
                             </p>
                             <x-button type="submit" class="w-full">Confirm Ticket Resolved</x-button>
                         </form>
+                    
+                     @elseif ($ticket->replacementRequest && $ticket->replacementRequest->deduction_status === 'pending_user')
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-3">
+                            <p class="font-semibold">⚠️ Konfirmasi Pemotongan Gaji (NBV &gt; 0)</p>
+                            <p class="text-xs leading-relaxed">
+                                Tim GA menetapkan bahwa penggantian aset ini dikenakan pemotongan gaji sebesar Nilai Buku (NBV):
+                                <strong class="block text-sm mt-1">Rp {{ number_format((float) $ticket->replacementRequest->book_value_at_request, 0, ',', '.') }}</strong>
+                            </p>
+                            <form method="POST" action="{{ route('replacement-requests.user-deduction-decision', $ticket->replacementRequest) }}">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="decision" value="yes">
+                                <x-button type="submit" class="w-full text-xs">✅ Setuju Potong Gaji &amp; Lanjut Penggantian</x-button>
+                            </form>
+                            <form method="POST" action="{{ route('replacement-requests.user-deduction-decision', $ticket->replacementRequest) }}" class="pt-2 border-t border-amber-200 space-y-2">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="decision" value="no">
+                                <x-textarea label="Jika Tidak Setuju, tulis alasannya (opsional)" name="user_notes" rows="2" placeholder="Contoh: Ingin konsultasi dengan GA / pilih servis saja" />
+                                <x-button type="submit" variant="danger" class="w-full text-xs">❌ Tidak Setuju Potong Gaji</x-button>
+                            </form>
+                        </div>
+                    @elseif ($ticket->replacementRequest && $ticket->replacementRequest->deduction_status === 'user_declined' && $ticket->replacementRequest->status !== 'rejected')
+                        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-1">
+                            <p class="font-semibold">❌ Anda Menolak Pemotongan Gaji</p>
+                            <p>Pengajuan penggantian ditahan sementara dan menunggu tindak lanjut dari Tim IT &amp; GA.</p>
+                        </div>    
+                        
                     @elseif ($ticket->status === 'waiting_replacement_form' && ! $ticket->replacementRequest)
                         <p class="text-sm text-slate-400">IT sedang menyiapkan dokumen permohonan penggantian aset Anda.</p>
                     @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'needs_revision')

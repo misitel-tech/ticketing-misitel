@@ -254,7 +254,7 @@
                     </div>
                 @endif
 
-                                {{-- Alur GA (Pemotongan Gaji) & HR (Approval IM) khusus NBV > 0 --}}
+                {{-- Alur GA (Pemotongan Gaji) & HR (Approval IM) khusus NBV > 0 --}}
                 @if ($replacementRequest->deduction_status === 'pending_ga')
                     <div class="mt-4 p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-800 space-y-2">
                         <p class="font-semibold">⏳ Menunggu Keputusan GA (Pemotongan Gaji)</p>
@@ -274,6 +274,49 @@
                             </div>
                         @endif
                     </div>
+                 
+                 @elseif ($replacementRequest->deduction_status === 'pending_user')
+                    <div class="mt-4 p-3 rounded-lg border border-blue-200 bg-blue-50 text-xs text-blue-800 space-y-1">
+                        <p class="font-semibold">⏳ Menunggu Persetujuan Pemotongan Gaji dari User</p>
+                        <p>GA ({{ $replacementRequest->gaBy->name ?? '-' }}) memilih Potong Gaji (NBV: <strong>Rp {{ number_format($replacementRequest->book_value_at_request, 0, ',', '.') }}</strong>). Email konfirmasi telah dikirim ke User ({{ $replacementRequest->requestedBy->name ?? '-' }}).</p>
+                    </div>
+                @elseif ($replacementRequest->deduction_status === 'user_declined')
+                    <div class="mt-4 p-3 rounded-lg border border-red-200 bg-red-50 text-xs text-red-800 space-y-2">
+                        <p class="font-semibold">❌ User Menolak Pemotongan Gaji</p>
+                        @if ($replacementRequest->notes)
+                            <p><strong>Alasan User:</strong> {{ $replacementRequest->notes }}</p>
+                        @endif
+
+                        @if ($replacementRequest->status !== 'rejected')
+                            @if (auth()->user()->isGa())
+                                <form method="POST" action="{{ route('replacement-requests.ga-decision', $replacementRequest) }}" class="pt-2 border-t border-red-200">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="decision" value="no">
+                                    <p class="mb-2 text-red-700">Jika ada dispensasi dari manajemen, GA dapat mengubah keputusan:</p>
+                                    <x-button type="submit" variant="secondary" class="w-full text-xs">Ubah ke Tidak Potong Gaji (Lanjut Replace)</x-button>
+                                </form>
+                            @endif
+
+                            @if (auth()->user()->isIt())
+                                <div class="pt-2 border-t border-red-200 space-y-2">
+                                    <p class="text-red-700">Tindak lanjut IT untuk tiket ini:</p>
+                                    <form method="POST" action="{{ route('replacement-requests.resolve-declined', $replacementRequest) }}">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="action" value="repair">
+                                        <x-button type="submit" variant="secondary" class="w-full text-xs">🔧 Batalkan Replace &amp; Kembali ke Perbaikan</x-button>
+                                    </form>
+                                    <form method="POST" action="{{ route('replacement-requests.resolve-declined', $replacementRequest) }}">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="action" value="close">
+                                        <x-button type="submit" variant="danger" class="w-full text-xs">🔒 Batalkan Replace &amp; Tutup Tiket</x-button>
+                                    </form>
+                                </div>
+                            @endif
+                        @else
+                            <p class="italic text-red-700 pt-1">Pengajuan Replacement ini telah dibatalkan oleh IT.</p>
+                        @endif
+                    </div>    
+                    
                 @elseif ($replacementRequest->deduction_status === 'pending_hr')
                     <div class="mt-4 p-3 rounded-lg border border-orange-200 bg-orange-50 text-xs text-orange-800 space-y-2">
                         <p class="font-semibold">⏳ Menunggu Approval IM Pemotongan Gaji (HR)</p>
