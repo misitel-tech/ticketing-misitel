@@ -83,7 +83,9 @@ class Ticket extends Model
 
     public function replacementRequest(): HasOne
     {
-        return $this->hasOne(ReplacementRequest::class);
+        return $this->hasOne(ReplacementRequest::class)
+            ->where('status', '!=', 'rejected')
+            ->latest('id');
     }
 
     public function assetDataRequest(): HasOne
