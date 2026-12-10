@@ -120,7 +120,24 @@ class ReplacementRequestController extends Controller
                 actionText: 'Tentukan Keputusan GA',
                 actionUrl: route('replacement-requests.show', $replacementRequest),
             );
+          } else {
+            app(\App\Services\EmailNotificationService::class)->notifyRole(
+                role: 'procurement',
+                subject: 'Perlu Approval Replacement (FR & BA) - Ticket #' . $ticket->ticket_number,
+                title: 'Form Request & BA Kerusakan Siap Di-Approve',
+                greeting: 'Halo Tim Procurement,',
+                bodyMessage: 'Tim IT telah membuat Form Request & BA Kerusakan untuk penggantian aset berikut. Mohon cek dokumen dan klik Approve untuk memproses pembelian.',
+                details: [
+                    'Nomor Ticket' => $ticket->ticket_number,
+                    'No. Dokumen FR' => $replacementRequest->documentNumber(),
+                    'Aset Lama' => ($ticket->asset?->code_ga ?? '-') . ' - ' . ($ticket->asset?->asset_name ?? '-'),
+                    'Diajukan Oleh (IT)' => auth()->user()->name,
+                ],
+                actionText: 'Review & Approve Replacement',
+                actionUrl: route('replacement-requests.show', $replacementRequest),
+            );
         }
+        // akhir
 
         return redirect()->route('tickets.show', $ticket)
             ->with('success', 'Replacement request submitted & approved. You can now preview/download the formal request document.');
@@ -215,15 +232,14 @@ class ReplacementRequestController extends Controller
      * IT confirms the physical new item has been received and handed over to user.
      * Simple confirmation without linking to a specific asset record.
      */
-    public function confirmReceived(Request $request, ReplacementRequest $replacementRequest)
+        public function confirmReceived(Request $request, ReplacementRequest $replacementRequest)
     {
         abort_unless(auth()->user()->isIt(), 403);
         abort_unless($replacementRequest->status === 'approved', 400);
+        abort_unless($replacementRequest->isProcurementApproved(), 400, 'Replacement harus di-approve Procurement terlebih dahulu.');
 
         $replacementRequest->update([
             'status' => 'purchased',
-            'approved_by' => auth()->id(),
-            'approved_at' => now(),
         ]);
 
         $this->ticketService->transition(
@@ -236,7 +252,6 @@ class ReplacementRequestController extends Controller
         return redirect()->route('tickets.show', $replacementRequest->ticket)
             ->with('success', 'Replacement confirmed as received. Ticket marked completed.');
     }
-
     /**
      * IT can finalize/adjust the request detail (spec wording, quantity,
      * unit price) any time before the item is purchased — the requester
@@ -440,7 +455,36 @@ class ReplacementRequestController extends Controller
                 actionUrl: route('replacement-requests.show', $replacementRequest),
             );
         }
+    
+           return back()->with('success', 'Approval IM Pemotongan Gaji berhasil disetujui oleh HR.');
+    }
 
-        return back()->with('success', 'Approval IM Pemotongan Gaji berhasil disetujui oleh HR.');
+    public function procurementApprove(ReplacementRequest $replacementRequest)
+    {
+        abort_unless(auth()->user()->isProcurement(), 403);
+        abort_unless($replacementRequest->status === 'approved', 400);
+        abort_if($replacementRequest->isWaitingGaOrHr(), 400, 'Menunggu proses GA/HR selesai terlebih dahulu.');
+        abort_if($replacementRequest->isProcurementApproved(), 400, 'Replacement sudah di-approve oleh Procurement.');
+
+        $replacementRequest->update([
+            'approved_by' => auth()->id(),
+            'approved_at' => now(),
+        ]);
+
+        app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'it',
+            subject: 'Replacement Disetujui Procurement - ' . $replacementRequest->documentNumber(),
+            title: 'Pengajuan Replacement Disetujui Procurement',
+            greeting: 'Halo Tim IT,',
+            bodyMessage: 'Tim Procurement telah menyetujui Form Request & BA Kerusakan. Setelah barang pengganti diterima, silakan klik tombol "Barang Telah Diterima".',
+            details: [
+                'No. Dokumen FR' => $replacementRequest->documentNumber(),
+                'Disetujui Oleh (Procurement)' => auth()->user()->name,
+            ],
+            actionText: 'Buka Detail Replacement',
+            actionUrl: route('replacement-requests.show', $replacementRequest),
+        );
+
+        return back()->with('success', 'Replacement berhasil di-approve. Tim IT telah diberitahu.');
     }
 }

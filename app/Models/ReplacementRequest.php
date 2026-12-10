@@ -135,6 +135,10 @@ class ReplacementRequest extends Model
     {
         return in_array($this->deduction_status, ['pending_ga', 'pending_hr']);
     }
+    public function isProcurementApproved(): bool
+    {
+        return !is_null($this->approved_at);
+    }
 
     public function referenceImageUrl(): ?string
     {

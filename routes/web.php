@@ -169,6 +169,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{replacementRequest}/confirm-received', [ReplacementRequestController::class, 'confirmReceived'])->name('confirm-received');
         Route::patch('/{replacementRequest}/ga-decision', [ReplacementRequestController::class, 'gaDecision'])->name('ga-decision');
         Route::patch('/{replacementRequest}/hr-approve', [ReplacementRequestController::class, 'hrApprove'])->name('hr-approve');
+        Route::patch('/{replacementRequest}/procurement-approve', [ReplacementRequestController::class, 'procurementApprove'])->name('procurement-approve');
     });
 
     // User management - IT only (Opsi 1 + Opsi 2: bulk import & manual CRUD)

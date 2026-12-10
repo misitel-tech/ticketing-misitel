@@ -314,17 +314,35 @@
                         </div>
                     </div>
 
-                    @if (auth()->user()->isIt())
-                        <form method="POST" action="{{ route('replacement-requests.confirm-received', $replacementRequest) }}" class="mt-4 border-t border-slate-200 pt-4">
-                            @csrf @method('PATCH')
-                            <p class="text-sm text-slate-600 mb-3">Konfirmasi bahwa barang pengganti sudah diterima dan diserahkan ke user.</p>
-                            <x-button type="submit" class="w-full">Barang Telah Diterima</x-button>
-                        </form>
-                    @else
-                        <p class="text-sm text-slate-400 mt-4">Waiting for IT to confirm the new unit has physically arrived.</p>
-                    @endif
-                @endif
+                  @if (! $replacementRequest->isProcurementApproved())
+                      @if (auth()->user()->isProcurement())
+                          <form method="POST" action="{{ route('replacement-requests.procurement-approve', $replacementRequest) }}" class="mt-4 border-t border-slate-200 pt-4">
+                              @csrf @method('PATCH')
+                              <p class="text-sm text-slate-600 mb-3">Pastikan dokumen FR &amp; BA Kerusakan sudah sesuai, lalu klik Approve untuk memproses pembelian.</p>
+                              <x-button type="submit" class="w-full">✅ Approve Replacement</x-button>
+                          </form>
+                      @else
+                          <div class="mt-4 p-3 rounded-lg border border-blue-200 bg-blue-50 text-xs text-blue-800">
+                              ⏳ <strong>Menunggu Approval Procurement.</strong> Tombol "Barang Telah Diterima" akan muncul setelah Procurement menyetujui pengajuan ini.
+                          </div>
+                      @endif
+                  @else
+                      <div class="mt-4 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-800">
+                          ✓ <strong>Approved by Procurement</strong> ({{ $replacementRequest->confirmedBy->name ?? '-' }} — {{ $replacementRequest->approved_at->format('d M Y, H:i') }})
+                      </div>
 
+                      @if (auth()->user()->isIt())
+                          <form method="POST" action="{{ route('replacement-requests.confirm-received', $replacementRequest) }}" class="mt-4 border-t border-slate-200 pt-4">
+                              @csrf @method('PATCH')
+                              <p class="text-sm text-slate-600 mb-3">Konfirmasi bahwa barang pengganti sudah diterima dan diserahkan ke user.</p>
+                              <x-button type="submit" class="w-full">Barang Telah Diterima</x-button>
+                          </form>
+                      @else
+                          <p class="text-sm text-slate-400 mt-4">Waiting for IT to confirm the new unit has physically arrived.</p>
+                      @endif
+                  @endif
+                @endif  
+                
                 @if ($replacementRequest->status === 'purchased')
                     <div class="mt-4 space-y-2">
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Dokumen Form Request</p>

@@ -490,12 +490,11 @@
             @if (auth()->user()->isProcurement())
                 <x-card title="Procurement Actions">
                     @if ($ticket->replacementRequest)
-                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                            This ticket is being handled as an asset replacement, approved directly by IT — no Procurement action needed here.
-                            <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-primary-600 font-medium hover:underline block mt-1">View Details →</a>
+                        <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                            Tiket ini diajukan sebagai <strong>Replacement Asset</strong>. Silakan cek dokumen FR &amp; BA Kerusakan lalu lakukan Approval.
+                            <a href="{{ route('replacement-requests.show', $ticket->replacementRequest) }}" class="text-primary-700 font-semibold hover:underline block mt-1">Buka Detail FR/BA &amp; Approve →</a>
                         </div>
                     @elseif ($ticket->status === 'waiting_replacement_form')
-                        <p class="text-sm text-slate-400">Waiting for IT/requester to finalize the replacement request.</p>
                     @elseif ($ticket->status === 'waiting_procurement')
                         <div x-data="procurementVendorSelector()" @vendor-changed="selectedVendor = $event.detail.vendor">
                             <form method="POST" action="{{ route('vendor.store', $ticket) }}" class="space-y-4">
