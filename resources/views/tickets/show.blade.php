@@ -688,7 +688,21 @@
             {{-- User confirmation --}}
             @if (auth()->id() === $ticket->user_id)
                 <x-card title="Your Action">
-                    @if ($ticket->status === 'waiting_replacement_form' && ! $ticket->replacementRequest)
+                    @if ($ticket->status === 'closed')
+                        <p class="text-sm text-green-600">✅ Ticket closed. Thank you!</p>
+                    @elseif ($ticket->status === 'completed')
+                        <form method="POST" action="{{ route('tickets.close', $ticket) }}">
+                            @csrf
+                            <p class="text-sm text-slate-600 mb-3">
+                                @if ($ticket->replacementRequest)
+                                    Barang pengganti telah diserahkan oleh IT dan tiket ditandai selesai. Silakan konfirmasi untuk menutup tiket ini.
+                                @else
+                                    IT has marked this ticket as completed. Please confirm it's resolved.
+                                @endif
+                            </p>
+                            <x-button type="submit" class="w-full">Confirm Ticket Resolved</x-button>
+                        </form>
+                    @elseif ($ticket->status === 'waiting_replacement_form' && ! $ticket->replacementRequest)
                         <p class="text-sm text-slate-400">IT sedang menyiapkan dokumen permohonan penggantian aset Anda.</p>
                     @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'needs_revision')
                         <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 mb-3">
@@ -698,8 +712,8 @@
                     @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'pending_it_review')
                         <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sedang diproses.</p>
                         <x-badge :color="$ticket->replacementRequest->statusBadgeColor()">{{ $ticket->replacementRequest->statusLabel() }}</x-badge>
-                    @elseif ($ticket->replacementRequest && in_array($ticket->replacementRequest->status, ['approved', 'purchased']))
-                        <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sudah disetujui.</p>
+                    @elseif ($ticket->replacementRequest && $ticket->replacementRequest->status === 'approved')
+                        <p class="text-sm text-slate-600 mb-2">Permohonan penggantian Anda sedang dalam proses pengadaan.</p>
                         <x-badge :color="$ticket->replacementRequest->statusBadgeColor()">{{ $ticket->replacementRequest->statusLabel() }}</x-badge>
                         <div class="mt-3 space-y-2">
                             <a href="{{ route('replacement-requests.pdf.preview', $ticket->replacementRequest) }}" target="_blank" class="block">
@@ -711,14 +725,6 @@
                                 </x-button>
                             </a>
                         </div>
-                    @elseif ($ticket->status === 'completed')
-                        <form method="POST" action="{{ route('tickets.close', $ticket) }}">
-                            @csrf
-                            <p class="text-sm text-slate-600 mb-3">IT has marked this ticket as completed. Please confirm it's resolved.</p>
-                            <x-button type="submit" class="w-full">Confirm Ticket Resolved</x-button>
-                        </form>
-                    @elseif ($ticket->status === 'closed')
-                        <p class="text-sm text-green-600">✅ Ticket closed. Thank you!</p>
                     @else
                         <p class="text-sm text-slate-400">Your ticket is being processed. We'll update you here.</p>
                     @endif

@@ -484,7 +484,64 @@ class ReplacementRequestController extends Controller
             actionText: 'Buka Detail Replacement',
             actionUrl: route('replacement-requests.show', $replacementRequest),
         );
-
         return back()->with('success', 'Replacement berhasil di-approve. Tim IT telah diberitahu.');
+    }
+
+    public function procurementReject(Request $request, ReplacementRequest $replacementRequest)
+    {
+        abort_unless(auth()->user()->isProcurement(), 403);
+        abort_unless($replacementRequest->status === 'approved' && !$replacementRequest->isProcurementApproved(), 400);
+
+        $validated = $request->validate([
+            'notes' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $replacementRequest->update([
+            'status' => 'needs_revision',
+            'notes' => $validated['notes'],
+        ]);
+
+        app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'it',
+            subject: 'Replacement Ditolak / Perlu Revisi Procurement - ' . $replacementRequest->documentNumber(),
+            title: 'Pengajuan Replacement Dikembalikan oleh Procurement',
+            greeting: 'Halo Tim IT,',
+            bodyMessage: 'Tim Procurement mengembalikan pengajuan Replacement berikut untuk direvisi. Silakan edit detail/harga lalu kirim ulang ke Procurement.',
+            details: [
+                'No. Dokumen FR' => $replacementRequest->documentNumber(),
+                'Catatan Penolakan' => $validated['notes'],
+                'Dikembalikan Oleh (Procurement)' => auth()->user()->name,
+            ],
+            actionText: 'Buka & Revisi Replacement',
+            actionUrl: route('replacement-requests.show', $replacementRequest),
+        );
+
+        return back()->with('success', 'Pengajuan dikembalikan ke IT untuk revisi.');
+    }
+
+    public function resubmit(ReplacementRequest $replacementRequest)
+    {
+        abort_unless(auth()->user()->isIt(), 403);
+        abort_unless($replacementRequest->status === 'needs_revision', 400);
+
+        $replacementRequest->update([
+            'status' => 'approved',
+        ]);
+
+        app(\App\Services\EmailNotificationService::class)->notifyRole(
+            role: 'procurement',
+            subject: 'Revisi Replacement Dikirim Ulang oleh IT - ' . $replacementRequest->documentNumber(),
+            title: 'Form Replacement Telah Direvisi IT',
+            greeting: 'Halo Tim Procurement,',
+            bodyMessage: 'Tim IT telah menyelesaikan revisi pada Form Request & BA Kerusakan. Mohon review kembali dan lakukan Approval.',
+            details: [
+                'No. Dokumen FR' => $replacementRequest->documentNumber(),
+                'Dikirim Ulang Oleh (IT)' => auth()->user()->name,
+            ],
+            actionText: 'Review & Approve Replacement',
+            actionUrl: route('replacement-requests.show', $replacementRequest),
+        );
+
+        return back()->with('success', 'Form Replacement berhasil dikirim ulang ke Procurement untuk approval.');
     }
 }

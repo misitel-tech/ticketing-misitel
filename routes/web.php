@@ -168,10 +168,11 @@ Route::middleware('auth')->group(function () {
         Route::patch('/{replacementRequest}/it-signer', [ReplacementRequestController::class, 'updateItSigner'])->name('update-it-signer');
         Route::patch('/{replacementRequest}/confirm-received', [ReplacementRequestController::class, 'confirmReceived'])->name('confirm-received');
         Route::patch('/{replacementRequest}/ga-decision', [ReplacementRequestController::class, 'gaDecision'])->name('ga-decision');
-        Route::patch('/{replacementRequest}/hr-approve', [ReplacementRequestController::class, 'hrApprove'])->name('hr-approve');
+                Route::patch('/{replacementRequest}/hr-approve', [ReplacementRequestController::class, 'hrApprove'])->name('hr-approve');
         Route::patch('/{replacementRequest}/procurement-approve', [ReplacementRequestController::class, 'procurementApprove'])->name('procurement-approve');
+        Route::patch('/{replacementRequest}/procurement-reject', [ReplacementRequestController::class, 'procurementReject'])->name('procurement-reject');
+        Route::patch('/{replacementRequest}/resubmit', [ReplacementRequestController::class, 'resubmit'])->name('resubmit');
     });
-
     // User management - IT only (Opsi 1 + Opsi 2: bulk import & manual CRUD)
     Route::middleware('role:it')->prefix('users')->name('users.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');

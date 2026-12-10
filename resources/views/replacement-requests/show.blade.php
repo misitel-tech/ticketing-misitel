@@ -239,7 +239,19 @@
                 @endif
 
                 @if ($replacementRequest->status === 'needs_revision')
-                    <p class="text-sm text-slate-400 mt-4">Waiting for the requester to resubmit a revised request.</p>
+                    <div class="mt-4 p-3 rounded-lg border border-red-200 bg-red-50 text-xs text-red-800 space-y-2">
+                        <p class="font-semibold">❌ Dikembalikan Procurement (Perlu Revisi)</p>
+                        @if ($replacementRequest->notes || $replacementRequest->it_review_notes)
+                            <p class="whitespace-pre-line">{{ $replacementRequest->notes ?? $replacementRequest->it_review_notes }}</p>
+                        @endif
+                        @if (auth()->user()->isIt())
+                            <p class="text-red-700 pt-1">Silakan edit detail/harga di sebelah kiri, lalu klik tombol di bawah untuk kirim ulang ke Procurement.</p>
+                            <form method="POST" action="{{ route('replacement-requests.resubmit', $replacementRequest) }}" class="pt-1">
+                                @csrf @method('PATCH')
+                                <x-button type="submit" class="w-full text-xs">🔄 Kirim Ulang ke Procurement</x-button>
+                            </form>
+                        @endif
+                    </div>
                 @endif
 
                                 {{-- Alur GA (Pemotongan Gaji) & HR (Approval IM) khusus NBV > 0 --}}
@@ -316,11 +328,19 @@
 
                   @if (! $replacementRequest->isProcurementApproved())
                       @if (auth()->user()->isProcurement())
-                          <form method="POST" action="{{ route('replacement-requests.procurement-approve', $replacementRequest) }}" class="mt-4 border-t border-slate-200 pt-4">
-                              @csrf @method('PATCH')
-                              <p class="text-sm text-slate-600 mb-3">Pastikan dokumen FR &amp; BA Kerusakan sudah sesuai, lalu klik Approve untuk memproses pembelian.</p>
-                              <x-button type="submit" class="w-full">✅ Approve Replacement</x-button>
-                          </form>
+                          <div class="mt-4 border-t border-slate-200 pt-4 space-y-4">
+                              <form method="POST" action="{{ route('replacement-requests.procurement-approve', $replacementRequest) }}">
+                                  @csrf @method('PATCH')
+                                  <p class="text-sm text-slate-600 mb-3">Pastikan dokumen FR &amp; BA Kerusakan sudah sesuai, lalu klik Approve untuk memproses pembelian.</p>
+                                  <x-button type="submit" class="w-full">✅ Approve Replacement</x-button>
+                              </form>
+
+                              <form method="POST" action="{{ route('replacement-requests.procurement-reject', $replacementRequest) }}" class="pt-3 border-t border-slate-200 space-y-2">
+                                  @csrf @method('PATCH')
+                                  <x-textarea label="Alasan Penolakan / Catatan Revisi" name="notes" required rows="3" placeholder="Tulis alasan jika pengajuan perlu direvisi IT..." />
+                                  <x-button type="submit" variant="danger" class="w-full">❌ Reject &amp; Kembalikan ke IT</x-button>
+                              </form>
+                          </div>
                       @else
                           <div class="mt-4 p-3 rounded-lg border border-blue-200 bg-blue-50 text-xs text-blue-800">
                               ⏳ <strong>Menunggu Approval Procurement.</strong> Tombol "Barang Telah Diterima" akan muncul setelah Procurement menyetujui pengajuan ini.
@@ -342,7 +362,7 @@
                       @endif
                   @endif
                 @endif  
-                
+
                 @if ($replacementRequest->status === 'purchased')
                     <div class="mt-4 space-y-2">
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Dokumen Form Request</p>
