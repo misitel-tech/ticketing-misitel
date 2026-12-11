@@ -37,6 +37,7 @@
             font-weight: bold;
             color: #0099cc;
             margin-bottom: 5px;
+            font-family: 'aria'
         }
         
         .company-name {

@@ -54,16 +54,37 @@
                         @csrf
                         @method('PUT')
 
-                        <div class="space-y-4">
+                        <div class="space-y-5" x-data="{
+                            purchaseDate: '{{ old('purchase_date', $assetDataRequest->asset->purchase_date?->format('Y-m-d')) }}',
+                            warrantyDate: '{{ old('warranty_date', $assetDataRequest->asset->warranty_end_date?->format('Y-m-d')) }}',
+                            selectedYears: 2,
+                            calcWarranty(years) {
+                                this.selectedYears = years;
+                                if (!this.purchaseDate) return;
+                                const parts = this.purchaseDate.split('-');
+                                const target = new Date(parseInt(parts[0], 10) + years, parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                                const yyyy = target.getFullYear();
+                                const mm = String(target.getMonth() + 1).padStart(2, '0');
+                                const dd = String(target.getDate()).padStart(2, '0');
+                                this.warrantyDate = `${yyyy}-${mm}-${dd}`;
+                            },
+                            formatDateId(dateStr) {
+                                if (!dateStr) return '-';
+                                const parts = dateStr.split('-');
+                                const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                                return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                            }
+                        }" x-init="if (purchaseDate && !warrantyDate) calcWarranty(selectedYears)">
                             <!-- Purchase Date -->
                             <div>
                                 <label for="purchase_date" class="block text-sm font-semibold text-slate-900 mb-2">
                                     Tanggal Pembelian <span class="text-red-600">*</span>
                                 </label>
-                                <input type="date" 
+                                <input type="date"
                                        id="purchase_date"
                                        name="purchase_date"
-                                       value="{{ old('purchase_date', $assetDataRequest->asset->purchase_date?->format('Y-m-d')) }}"
+                                       x-model="purchaseDate"
+                                       @change="calcWarranty(selectedYears)"
                                        required
                                        class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 @error('purchase_date')
@@ -71,22 +92,43 @@
                                 @enderror
                             </div>
 
-                            <!-- Warranty Date -->
+                            <!-- Durasi Garansi (Tombol Pilihan + Auto-hitung Tanggal Akhir) -->
                             <div>
-                                <label for="warranty_date" class="block text-sm font-semibold text-slate-900 mb-2">
-                                    Tanggal Akhir Garansi <span class="text-red-600">*</span>
+                                <label class="block text-sm font-semibold text-slate-900 mb-2">
+                                    Durasi Garansi <span class="text-red-600">*</span>
                                 </label>
-                                <input type="date" 
-                                       id="warranty_date"
-                                       name="warranty_date"
-                                       value="{{ old('warranty_date', $assetDataRequest->asset->warranty_end_date?->format('Y-m-d')) }}"
-                                       required
-                                       class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <input type="hidden" name="warranty_date" :value="warrantyDate">
+
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <button type="button" @click="calcWarranty(1)"
+                                        :class="selectedYears === 1 ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'"
+                                        class="py-2.5 px-3 text-sm font-semibold rounded-lg border transition text-center">
+                                        1 Tahun
+                                    </button>
+                                    <button type="button" @click="calcWarranty(2)"
+                                        :class="selectedYears === 2 ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'"
+                                        class="py-2.5 px-3 text-sm font-semibold rounded-lg border transition text-center">
+                                        2 Tahun
+                                    </button>
+                                    <button type="button" @click="calcWarranty(3)"
+                                        :class="selectedYears === 3 ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'"
+                                        class="py-2.5 px-3 text-sm font-semibold rounded-lg border transition text-center">
+                                        3 Tahun
+                                    </button>
+                                </div>
+
+                                <p class="text-xs text-slate-500 mt-2">
+                                    <template x-if="warrantyDate">
+                                        <span>📅 Garansi otomatis berlaku s/d <strong class="text-slate-800" x-text="formatDateId(warrantyDate)"></strong></span>
+                                    </template>
+                                    <template x-if="!warrantyDate">
+                                        <span>Pilih Tanggal Pembelian terlebih dahulu untuk menghitung akhir garansi otomatis.</span>
+                                    </template>
+                                </p>
                                 @error('warranty_date')
                                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
-
                             <!-- Purchase Price -->
                             <div>
                                 <label for="purchase_price" class="block text-sm font-semibold text-slate-900 mb-2">
